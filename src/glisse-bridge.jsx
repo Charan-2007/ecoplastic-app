@@ -283,11 +283,10 @@ export function NavigationDock({ user, currentPath }) {
     // Center: Official Glisse TabBar with Spring Lens Physics
     React.createElement(
       'div',
-      { className: 'nav-links-center', style: { display: 'flex', justifyContent: 'center' } },
+      { className: 'nav-links-center' },
       React.createElement(TabBar, {
         defaultValue: activeValue,
-        items: tabs,
-        style: { height: '38px' }
+        items: tabs
       })
     ),
 
@@ -447,6 +446,27 @@ export function RoleSegmentedControl({ onRoleChange }) {
 }
 
 /**
+ * Real Apple Liquid Glass SegmentedControl for Rewards Category Filter (rewards.html)
+ */
+export function RewardsCategoryControl({ activeCategory = 'all', onCategoryChange }) {
+  const items = [
+    { value: 'all', label: 'All Vouchers' },
+    { value: 'grocery', label: 'Groceries' },
+    { value: 'transport', label: 'Mobility' },
+    { value: 'recharge', label: 'Utilities' }
+  ];
+
+  return React.createElement(SegmentedControl, {
+    defaultValue: activeCategory,
+    items: items,
+    onValueChange: (val) => {
+      if (onCategoryChange) onCategoryChange(val);
+      if (window.filterRewardsByCategory) window.filterRewardsByCategory(val);
+    }
+  });
+}
+
+/**
  * Real Apple Settings Panel for profile.html
  */
 export function AppleSettingsPanel() {
@@ -583,6 +603,7 @@ window.Glisse = {
   MobileTabBar,
   RecycleHubSegmentedControl,
   RoleSegmentedControl,
+  RewardsCategoryControl,
   AppleSettingsPanel,
 
   mount(Component, container, props = {}) {
@@ -622,6 +643,10 @@ window.Glisse = {
 
   mountAppleSettings(container, props) {
     return window.Glisse.mount(AppleSettingsPanel, container, props);
+  },
+
+  mountRewardsCategory(container, props) {
+    return window.Glisse.mount(RewardsCategoryControl, container, props);
   },
 
   mountButton(container, props) {

@@ -56,13 +56,17 @@ async function fetchAPI(endpoint, options = {}) {
     
     const data = await response.json();
     if (!response.ok) {
-      showToast(data.message || 'API request failed', 'error');
+      if (!endpoint.includes('log-action') && !endpoint.startsWith('/api/rewards')) {
+        showToast(data.message || 'API request failed', 'error');
+      }
       return data;
     }
     return data;
   } catch (error) {
     console.error('API Error:', error);
-    showToast('Cannot connect to server. Running in offline/demo mode.', 'info');
+    if (!endpoint.includes('log-action') && !endpoint.startsWith('/api/rewards')) {
+      showToast('Cannot connect to server. Running in offline/demo mode.', 'info');
+    }
     return null;
   }
 }
@@ -93,6 +97,12 @@ async function checkAuth(allowedRoles = []) {
     }
     return user;
   } else {
+    // If user is actively visiting login or signup pages, do not auto-login
+    const isAuthPage = window.location.pathname.includes('login.html') || window.location.pathname.includes('signup.html');
+    if (isAuthPage) {
+      return null;
+    }
+
     // If backend server is offline (e.g. running on purely static preview servers like VS Code Live Server):
     // Fall back to stored session or initialize default demo resident session so dashboard and pages render smoothly
     let user = JSON.parse(localStorage.getItem('ecoplastic_user'));
@@ -235,17 +245,16 @@ function initPageGlisseComponents() {
 
   // 4. Rewards Category Filter (rewards.html)
   const rewardsFilterMount = document.getElementById('rewards-category-filter');
-  if (rewardsFilterMount && typeof window.filterRewardsByCategory === 'function') {
-    window.Glisse.mountSegmentedControl(rewardsFilterMount, {
-      defaultValue: 'all',
-      items: [
-        { value: 'all', label: 'All Vouchers' },
-        { value: 'grocery', label: 'Groceries' },
-        { value: 'transport', label: 'Mobility' },
-        { value: 'recharge', label: 'Utilities' }
-      ],
-      onValueChange: (cat) => window.filterRewardsByCategory(cat)
-    });
+  if (rewardsFilterMount && window.Glisse) {
+    if (window.Glisse.mountRewardsCategory) {
+      window.Glisse.mountRewardsCategory(rewardsFilterMount, {
+        onCategoryChange: (cat) => {
+          if (typeof window.filterRewardsByCategory === 'function') {
+            window.filterRewardsByCategory(cat);
+          }
+        }
+      });
+    }
   }
 
   // 5. Centers Search Field (centers.html)
@@ -392,8 +401,14 @@ function initTheme() {
   }
 }
 
-// Toast Notifications (Quiet, Hairline, Semantic)
+// Toast Notifications (Quiet, Hairline, Semantic, Stack Controlled)
+const activeToastMessages = new Set();
+
 function showToast(message, type = 'success') {
+  if (!message || activeToastMessages.has(message)) return;
+  activeToastMessages.add(message);
+  setTimeout(() => activeToastMessages.delete(message), 2500);
+
   let container = document.getElementById('toastContainer');
   if (!container) {
     container = document.createElement('div');
@@ -402,18 +417,79 @@ function showToast(message, type = 'success') {
     document.body.appendChild(container);
   }
 
+  // Cap at 3 visible toasts
+  while (container.children.length >= 3) {
+    container.removeChild(container.firstChild);
+  }
+
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
   const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info';
-  toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+  toast.innerHTML = `
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <i class="fa-solid ${icon}"></i> 
+      <span>${message}</span>
+    </div>
+    <button class="toast-close" title="Dismiss" aria-label="Dismiss">&times;</button>
+  `;
+
+  const closeBtn = toast.querySelector('.toast-close');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(-6px)';
+      setTimeout(() => toast.remove(), 200);
+    });
+  }
 
   container.appendChild(toast);
   setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(10px)';
-    setTimeout(() => toast.remove(), 250);
-  }, 3500);
+    if (toast.parentElement) {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(-6px)';
+      setTimeout(() => toast.remove(), 250);
+    }
+  }, 4000);
 }
+
+// Universal Apple Liquid Glass Modal Controllers
+window.openModal = function(id) {
+  const m = document.getElementById(id);
+  if (m) {
+    document.querySelectorAll('.modal, .modal-overlay').forEach(other => {
+      if (other.id !== id) other.classList.remove('active');
+    });
+    m.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+};
+
+window.closeModal = function(id) {
+  const m = document.getElementById(id);
+  if (m) {
+    m.classList.remove('active');
+    if (!document.querySelector('.modal.active, .modal-overlay.active')) {
+      document.body.style.overflow = '';
+    }
+  }
+};
+
+// Dismiss modal when clicking backdrop or pressing Escape
+document.addEventListener('click', (e) => {
+  if (e.target.classList.contains('modal') || e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('active');
+    if (!document.querySelector('.modal.active, .modal-overlay.active')) {
+      document.body.style.overflow = '';
+    }
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal.active, .modal-overlay.active').forEach(m => m.classList.remove('active'));
+    document.body.style.overflow = '';
+  }
+});
 
 // Tab Switching Mechanism (Clean, Immediate, No Liquid Jitter)
 function initTabNavigation() {
