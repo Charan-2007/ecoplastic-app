@@ -1,2 +1,14 @@
 node_modules/
 .DS_Store
+.agents/
+scratch/
+full_roadmap.md
+roadmap_prompt.txt
+*.keystore
+*.jks
+*.log
+# Local Firebase credentials and secrets
+frontend/js/firebase-config.js
+EcoPlastic_recovery_package/frontend/js/firebase-config.js
+.env
+.env.local
