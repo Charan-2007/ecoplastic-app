@@ -38,14 +38,11 @@
           <input type="password" id="password" class="form-control" placeholder="••••••••" required minlength="6" autocomplete="new-password">
         </div>
 
-        <!-- Role Selectors -->
+        <!-- Glisse Liquid Glass Segmented Role Control -->
         <div class="form-group">
           <label>Account classification</label>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2);">
-            <button type="button" class="btn btn-secondary role-btn active" data-role="resident" style="font-size: 0.8125rem;">Resident</button>
-            <button type="button" class="btn btn-secondary role-btn" data-role="partner" style="font-size: 0.8125rem;">Collector</button>
-            <button type="button" class="btn btn-secondary role-btn" data-role="business" style="font-size: 0.8125rem;">Sponsor</button>
-          </div>
+          <div id="role-selector-mount" style="margin-top: 4px;"></div>
+          <input type="hidden" id="signup-role" value="resident">
         </div>
 
         <!-- Resident Specific Fields -->

@@ -150,54 +150,8 @@
           </div>
         </div>
 
-        <!-- Apple Appearance & Liquid Glass Settings Card -->
-        <div class="card" id="apple-settings-card">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3);">
-            <div>
-              <h4 style="font-size: 0.9375rem; margin-bottom: 2px;">Apple Liquid Glass</h4>
-              <span style="font-size: 0.75rem; color: var(--text-muted);">Appearance & Material Engine</span>
-            </div>
-            <a href="/glass-lab.html" class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 2px 8px;">
-              <i class="fa-solid fa-flask"></i> Studio
-            </a>
-          </div>
-
-          <!-- Appearance Mode -->
-          <div style="margin-bottom: var(--space-4);">
-            <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px;">Appearance</label>
-            <div class="segmented-nav" style="width: 100%;" id="appearance-segmented">
-              <button type="button" class="segment-item active" style="flex: 1; justify-content: center;" data-appearance="system">System</button>
-              <button type="button" class="segment-item" style="flex: 1; justify-content: center;" data-appearance="light">Light</button>
-              <button type="button" class="segment-item" style="flex: 1; justify-content: center;" data-appearance="dark">Dark</button>
-            </div>
-          </div>
-
-          <!-- Glass Intensity -->
-          <div style="margin-bottom: var(--space-4);">
-            <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px;">Glass Intensity</label>
-            <div class="segmented-nav" style="width: 100%;" id="intensity-segmented">
-              <button type="button" class="segment-item" style="flex: 1; justify-content: center;" data-intensity="subtle">Subtle</button>
-              <button type="button" class="segment-item active" style="flex: 1; justify-content: center;" data-intensity="standard">Standard</button>
-              <button type="button" class="segment-item" style="flex: 1; justify-content: center;" data-intensity="strong">Strong</button>
-            </div>
-          </div>
-
-          <!-- Accessibility Preferences -->
-          <div style="border-top: 0.5px solid var(--border-hairline); padding-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); font-size: 0.8125rem;">
-            <label style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
-              <span>Reduce Transparency</span>
-              <input type="checkbox" id="pref-reduce-transparency">
-            </label>
-            <label style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
-              <span>Reduce Motion</span>
-              <input type="checkbox" id="pref-reduce-motion">
-            </label>
-            <label style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
-              <span>High Contrast</span>
-              <input type="checkbox" id="pref-high-contrast">
-            </label>
-          </div>
-        </div>
+        <!-- Real Apple Liquid Glass Settings Component Mounted Here -->
+        <div id="apple-settings-mount"></div>
 
         <div class="card">
           <h4 style="font-size: 0.875rem; margin-bottom: var(--space-1);">Earned Badges</h4>

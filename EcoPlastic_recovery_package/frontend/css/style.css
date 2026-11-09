@@ -415,6 +415,25 @@ a:hover {
    Apple Floating Liquid Glass Mobile Bottom Navigation Dock
    ========================================================================== */
 
+/* Glisse TabBar & SegmentedControl Responsive Overrides */
+.nav-links-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-4);
+}
+
+@media (max-width: 880px) {
+  .nav-links-center {
+    display: none;
+  }
+}
+
+.lg-tab {
+  white-space: nowrap !important;
+  font-family: var(--font-body);
+}
+
 .mobile-nav {
   display: none;
 }
@@ -430,10 +449,6 @@ a:hover {
     height: 52px;
   }
 
-  .nav-links {
-    display: none;
-  }
-
   body {
     padding-bottom: 84px;
   }
@@ -444,30 +459,26 @@ a:hover {
     bottom: 12px;
     left: 12px;
     right: 12px;
-    height: 60px;
-    background-color: var(--lg-glass);
-    -webkit-backdrop-filter: blur(var(--lg-blur, 20px)) saturate(1.8);
-    backdrop-filter: blur(var(--lg-blur, 20px)) saturate(1.8);
-    border: 0.5px solid var(--lg-edge);
-    border-radius: 30px;
-    box-shadow: 
-      0 8px 32px 0 var(--lg-drop),
-      inset 0 0.5px 0 0 rgba(255, 255, 255, 0.45);
+    height: 58px;
     z-index: 1000;
     align-items: center;
-    justify-content: space-around;
-    padding: 0 var(--space-2);
+    justify-content: center;
+    background: transparent;
+    pointer-events: none;
   }
 
-  .mobile-nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    flex: 1;
-    height: 48px;
-    border-radius: 24px;
+  .mobile-nav > * {
+    pointer-events: auto;
+  }
+
+  .mobile-nav .lg-tab-bar {
+    width: 100%;
+    max-width: 440px;
+    justify-content: space-around;
+    --lg-tab-width: calc((100% - 16px) / 5);
+    box-shadow: 0 8px 32px 0 var(--lg-drop), inset 0 0.5px 0 0 rgba(255, 255, 255, 0.45);
+  }
+}
     color: var(--text-muted);
     font-size: 0.6875rem;
     font-weight: 500;

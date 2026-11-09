@@ -12,56 +12,16 @@ import {
   TabBar
 } from 'glisse';
 
-// Material Preset Definitions
+// ============================================================================
+// 1. Material Engine & Presets
+// ============================================================================
 const PRESETS = {
-  reference: {
-    name: 'Reference Default',
-    bend: 0.45,
-    dispersion: 0.40,
-    blur: 0,
-    rimShine: 0.13,
-    tint: 'transparent'
-  },
-  crystal: {
-    name: 'Crystal',
-    bend: 0.65,
-    dispersion: 0.55,
-    blur: 0,
-    rimShine: 0.25,
-    tint: 'transparent'
-  },
-  frosted: {
-    name: 'Frosted',
-    bend: 0.30,
-    dispersion: 0.20,
-    blur: 16,
-    rimShine: 0.10,
-    tint: 'transparent'
-  },
-  soft: {
-    name: 'Soft',
-    bend: 0.25,
-    dispersion: 0.15,
-    blur: 6,
-    rimShine: 0.08,
-    tint: 'transparent'
-  },
-  liquid: {
-    name: 'Liquid',
-    bend: 0.85,
-    dispersion: 0.60,
-    blur: 0,
-    rimShine: 0.30,
-    tint: 'transparent'
-  },
-  eco: {
-    name: 'Eco Emerald',
-    bend: 0.45,
-    dispersion: 0.40,
-    blur: 2,
-    rimShine: 0.18,
-    tint: '#059669'
-  }
+  reference: { name: 'Reference Default', bend: 0.45, dispersion: 0.40, blur: 0, rimShine: 0.13, tint: 'transparent' },
+  crystal: { name: 'Crystal', bend: 0.65, dispersion: 0.55, blur: 0, rimShine: 0.25, tint: 'transparent' },
+  frosted: { name: 'Frosted', bend: 0.30, dispersion: 0.20, blur: 16, rimShine: 0.10, tint: 'transparent' },
+  soft: { name: 'Soft', bend: 0.25, dispersion: 0.15, blur: 6, rimShine: 0.08, tint: 'transparent' },
+  liquid: { name: 'Liquid', bend: 0.85, dispersion: 0.60, blur: 0, rimShine: 0.30, tint: 'transparent' },
+  eco: { name: 'Eco Emerald', bend: 0.45, dispersion: 0.40, blur: 2, rimShine: 0.18, tint: '#059669' }
 };
 
 class MaterialEngine {
@@ -102,7 +62,6 @@ class MaterialEngine {
       root.style.removeProperty('--lg-tint');
     }
 
-    // Dispatch update event for lab listeners
     window.dispatchEvent(new CustomEvent('glisse-material-change', { detail: this.current }));
   }
 
@@ -119,6 +78,9 @@ class MaterialEngine {
   }
 }
 
+// ============================================================================
+// 2. Settings Manager (Apple Appearance & Accessibility Preferences)
+// ============================================================================
 class SettingsManager {
   constructor() {
     this.preferences = this.loadPreferences();
@@ -164,7 +126,7 @@ class SettingsManager {
     const root = document.documentElement;
     const { appearance, glassIntensity, reduceMotion, reduceTransparency, highContrast } = this.preferences;
 
-    // 1. Theme Appearance
+    // Appearance
     if (appearance === 'dark') {
       root.setAttribute('data-theme', 'dark');
       document.body.classList.add('dark-theme');
@@ -180,7 +142,7 @@ class SettingsManager {
       }
     }
 
-    // 2. Glass Intensity
+    // Glass Intensity
     if (glassIntensity === 'subtle') {
       root.style.setProperty('--lg-blur', '10px');
       root.style.setProperty('--lg-glass', 'rgba(255, 255, 255, 0.85)');
@@ -192,35 +154,414 @@ class SettingsManager {
       root.style.removeProperty('--lg-glass');
     }
 
-    // 3. Accessibility Toggles
-    if (reduceMotion) {
-      root.classList.add('reduce-motion');
-    } else {
-      root.classList.remove('reduce-motion');
-    }
+    // Accessibility
+    if (reduceMotion) root.classList.add('reduce-motion');
+    else root.classList.remove('reduce-motion');
 
-    if (reduceTransparency) {
-      root.classList.add('reduce-transparency');
-    } else {
-      root.classList.remove('reduce-transparency');
-    }
+    if (reduceTransparency) root.classList.add('reduce-transparency');
+    else root.classList.remove('reduce-transparency');
 
-    if (highContrast) {
-      root.classList.add('high-contrast');
-    } else {
-      root.classList.remove('high-contrast');
-    }
+    if (highContrast) root.classList.add('high-contrast');
+    else root.classList.remove('high-contrast');
 
     window.dispatchEvent(new CustomEvent('ecoplastic-settings-change', { detail: this.preferences }));
   }
 }
 
-// Global Export
-window.React = React;
-window.ReactDOM = ReactDOM;
-
 const materialEngine = new MaterialEngine();
 const settingsManager = new SettingsManager();
+
+// ============================================================================
+// 3. Real Application Glisse React Components
+// ============================================================================
+
+/**
+ * Real Apple Liquid Glass Navigation Dock for #main-header
+ */
+export function NavigationDock({ user, currentPath }) {
+  const role = user ? user.role : 'guest';
+  let tabs = [];
+
+  if (role === 'admin') {
+    tabs = [
+      { value: 'admin', label: 'Console', href: '/admin.html', icon: React.createElement('i', { className: 'fa-solid fa-shield-halved' }) },
+      { value: 'centers', label: 'Centers', href: '/centers.html', icon: React.createElement('i', { className: 'fa-solid fa-location-dot' }) },
+      { value: 'profile', label: 'Profile', href: '/profile.html', icon: React.createElement('i', { className: 'fa-solid fa-user' }) }
+    ];
+  } else if (role === 'partner') {
+    tabs = [
+      { value: 'partner', label: 'Console', href: '/partner.html', icon: React.createElement('i', { className: 'fa-solid fa-truck-ramp-box' }) },
+      { value: 'centers', label: 'Centers', href: '/centers.html', icon: React.createElement('i', { className: 'fa-solid fa-location-dot' }) },
+      { value: 'profile', label: 'Profile', href: '/profile.html', icon: React.createElement('i', { className: 'fa-solid fa-user' }) }
+    ];
+  } else if (role === 'business') {
+    tabs = [
+      { value: 'business', label: 'Sponsor Console', href: '/business.html', icon: React.createElement('i', { className: 'fa-solid fa-store' }) },
+      { value: 'profile', label: 'Profile', href: '/profile.html', icon: React.createElement('i', { className: 'fa-solid fa-user' }) }
+    ];
+  } else if (role === 'resident') {
+    tabs = [
+      { value: 'dashboard', label: 'Dashboard', href: '/dashboard.html', icon: React.createElement('i', { className: 'fa-solid fa-chart-pie' }) },
+      { value: 'deposit', label: 'Recycle Hub', href: '/deposit.html', icon: React.createElement('i', { className: 'fa-solid fa-recycle' }) },
+      { value: 'rewards', label: 'Rewards', href: '/rewards.html', icon: React.createElement('i', { className: 'fa-solid fa-gift' }) },
+      { value: 'events', label: 'Events', href: '/events.html', icon: React.createElement('i', { className: 'fa-solid fa-calendar-days' }) },
+      { value: 'profile', label: 'Profile', href: '/profile.html', icon: React.createElement('i', { className: 'fa-solid fa-user' }) }
+    ];
+  } else {
+    tabs = [
+      { value: 'home', label: 'Home', href: '/index.html', icon: React.createElement('i', { className: 'fa-solid fa-house' }) },
+      { value: 'centers', label: 'Centers', href: '/centers.html', icon: React.createElement('i', { className: 'fa-solid fa-location-dot' }) },
+      { value: 'about', label: 'About', href: '/about.html', icon: React.createElement('i', { className: 'fa-solid fa-circle-info' }) },
+      { value: 'login', label: 'Log In', href: '/login.html', icon: React.createElement('i', { className: 'fa-solid fa-arrow-right-to-bracket' }) }
+    ];
+  }
+
+  // Determine active tab value based on URL
+  let activeValue = tabs[0]?.value;
+  for (const t of tabs) {
+    if (currentPath === t.href || currentPath.endsWith(t.href)) {
+      activeValue = t.value;
+      break;
+    }
+  }
+
+  // Profile menu items
+  const menuItems = [
+    { label: user ? user.name : 'Guest User', icon: React.createElement('i', { className: 'fa-solid fa-user' }) },
+    {
+      label: 'Appearance: Toggle Theme',
+      icon: React.createElement('i', { className: 'fa-solid fa-moon' }),
+      onSelect: () => {
+        const isDark = document.body.classList.contains('dark-theme');
+        settingsManager.set('appearance', isDark ? 'light' : 'dark');
+      }
+    },
+    {
+      label: 'Liquid Glass Studio',
+      icon: React.createElement('i', { className: 'fa-solid fa-flask' }),
+      onSelect: () => { window.location.href = '/glass-lab.html'; }
+    },
+    'separator',
+    {
+      label: 'Sign Out Session',
+      icon: React.createElement('i', { className: 'fa-solid fa-right-from-bracket' }),
+      destructive: true,
+      onSelect: () => {
+        localStorage.removeItem('ecoplastic_user');
+        window.location.href = '/login.html';
+      }
+    }
+  ];
+
+  const pointsVal = user?.residentProfile?.points || 0;
+
+  return React.createElement(
+    'div',
+    {
+      className: 'navbar',
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: '100%',
+        padding: '0 16px',
+        position: 'relative'
+      }
+    },
+    // Left: Brand Pill
+    React.createElement(
+      'div',
+      {
+        className: 'brand-logo',
+        onClick: () => { window.location.href = '/index.html'; },
+        style: { cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }
+      },
+      React.createElement('div', { className: 'brand-icon' }, React.createElement('i', { className: 'fa-solid fa-leaf' })),
+      React.createElement('span', { className: 'brand-text' }, 'EcoPlastic')
+    ),
+
+    // Center: Official Glisse TabBar with Spring Lens Physics
+    React.createElement(
+      'div',
+      { className: 'nav-links-center', style: { display: 'flex', justifyContent: 'center' } },
+      React.createElement(TabBar, {
+        defaultValue: activeValue,
+        items: tabs,
+        style: { height: '38px' }
+      })
+    ),
+
+    // Right: Actions (Points pill, Quick Menu, Theme Button)
+    React.createElement(
+      'div',
+      { className: 'nav-actions', style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+      user && user.role === 'resident' && React.createElement(
+        Glass,
+        {
+          className: 'user-points-pill',
+          style: {
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '4px 12px',
+            borderRadius: '16px',
+            fontSize: '13px',
+            fontWeight: 600,
+            fontFamily: 'var(--font-mono)'
+          }
+        },
+        React.createElement('i', { className: 'fa-solid fa-coins', style: { color: '#F59E0B' } }),
+        `${pointsVal.toLocaleString()} pts`
+      ),
+
+      React.createElement(Menu, {
+        'aria-label': 'User & Appearance Menu',
+        align: 'end',
+        icon: React.createElement('i', { className: 'fa-solid fa-ellipsis-vertical' }),
+        items: menuItems
+      }),
+
+      !user && React.createElement(
+        Button,
+        {
+          variant: 'filled',
+          onClick: () => { window.location.href = '/login.html'; },
+          style: { height: '34px', fontSize: '13px', padding: '0 14px' }
+        },
+        'Sign In'
+      )
+    )
+  );
+}
+
+/**
+ * Real Apple Liquid Glass Floating Mobile Navigation Dock
+ */
+export function MobileTabBar({ user, currentPath }) {
+  const role = user ? user.role : 'guest';
+  let tabs = [];
+
+  if (role === 'admin') {
+    tabs = [
+      { value: 'admin', label: 'Console', href: '/admin.html', icon: React.createElement('i', { className: 'fa-solid fa-shield-halved' }) },
+      { value: 'centers', label: 'Centers', href: '/centers.html', icon: React.createElement('i', { className: 'fa-solid fa-location-dot' }) },
+      { value: 'profile', label: 'Profile', href: '/profile.html', icon: React.createElement('i', { className: 'fa-solid fa-user' }) }
+    ];
+  } else if (role === 'partner') {
+    tabs = [
+      { value: 'partner', label: 'Console', href: '/partner.html', icon: React.createElement('i', { className: 'fa-solid fa-truck-ramp-box' }) },
+      { value: 'centers', label: 'Centers', href: '/centers.html', icon: React.createElement('i', { className: 'fa-solid fa-location-dot' }) },
+      { value: 'profile', label: 'Profile', href: '/profile.html', icon: React.createElement('i', { className: 'fa-solid fa-user' }) }
+    ];
+  } else if (role === 'business') {
+    tabs = [
+      { value: 'business', label: 'Sponsor', href: '/business.html', icon: React.createElement('i', { className: 'fa-solid fa-store' }) },
+      { value: 'profile', label: 'Profile', href: '/profile.html', icon: React.createElement('i', { className: 'fa-solid fa-user' }) }
+    ];
+  } else if (role === 'resident') {
+    tabs = [
+      { value: 'dashboard', label: 'Dashboard', href: '/dashboard.html', icon: React.createElement('i', { className: 'fa-solid fa-chart-pie' }) },
+      { value: 'deposit', label: 'Hub', href: '/deposit.html', icon: React.createElement('i', { className: 'fa-solid fa-recycle' }) },
+      { value: 'rewards', label: 'Rewards', href: '/rewards.html', icon: React.createElement('i', { className: 'fa-solid fa-gift' }) },
+      { value: 'events', label: 'Drives', href: '/events.html', icon: React.createElement('i', { className: 'fa-solid fa-calendar-days' }) },
+      { value: 'profile', label: 'Profile', href: '/profile.html', icon: React.createElement('i', { className: 'fa-solid fa-user' }) }
+    ];
+  } else {
+    tabs = [
+      { value: 'home', label: 'Home', href: '/index.html', icon: React.createElement('i', { className: 'fa-solid fa-house' }) },
+      { value: 'centers', label: 'Centers', href: '/centers.html', icon: React.createElement('i', { className: 'fa-solid fa-location-dot' }) },
+      { value: 'about', label: 'About', href: '/about.html', icon: React.createElement('i', { className: 'fa-solid fa-circle-info' }) },
+      { value: 'login', label: 'Log In', href: '/login.html', icon: React.createElement('i', { className: 'fa-solid fa-arrow-right-to-bracket' }) }
+    ];
+  }
+
+  let activeValue = tabs[0]?.value;
+  for (const t of tabs) {
+    if (currentPath === t.href || currentPath.endsWith(t.href)) {
+      activeValue = t.value;
+      break;
+    }
+  }
+
+  return React.createElement(
+    'div',
+    {
+      style: {
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }
+    },
+    React.createElement(TabBar, {
+      defaultValue: activeValue,
+      items: tabs,
+      style: { width: '100%', justifyContent: 'space-around' }
+    })
+  );
+}
+
+/**
+ * Real Apple Liquid Glass SegmentedControl for Recycle Hub (deposit.html, pickup.html, centers.html)
+ */
+export function RecycleHubSegmentedControl({ activeRoute }) {
+  const items = [
+    { value: 'deposit', label: 'Drop-off at Depot' },
+    { value: 'pickup', label: 'Doorstep Pickup' },
+    { value: 'centers', label: 'Depot Directory' }
+  ];
+
+  let active = 'deposit';
+  if (activeRoute.includes('pickup.html')) active = 'pickup';
+  else if (activeRoute.includes('centers.html')) active = 'centers';
+
+  return React.createElement(SegmentedControl, {
+    defaultValue: active,
+    items: items,
+    onValueChange: (val) => {
+      if (val === 'deposit' && !activeRoute.endsWith('deposit.html')) window.location.href = '/deposit.html';
+      else if (val === 'pickup' && !activeRoute.endsWith('pickup.html')) window.location.href = '/pickup.html';
+      else if (val === 'centers' && !activeRoute.endsWith('centers.html')) window.location.href = '/centers.html';
+    }
+  });
+}
+
+/**
+ * Real Apple Liquid Glass SegmentedControl for Signup Role Switcher
+ */
+export function RoleSegmentedControl({ onRoleChange }) {
+  const items = [
+    { value: 'resident', label: 'Resident' },
+    { value: 'partner', label: 'Depot Partner' },
+    { value: 'business', label: 'Corporate Sponsor' }
+  ];
+
+  return React.createElement(SegmentedControl, {
+    defaultValue: 'resident',
+    items: items,
+    onValueChange: (val) => {
+      if (onRoleChange) onRoleChange(val);
+    }
+  });
+}
+
+/**
+ * Real Apple Settings Panel for profile.html
+ */
+export function AppleSettingsPanel() {
+  const [prefs, setPrefs] = useState({ ...settingsManager.preferences });
+
+  const handleAppearance = (val) => {
+    settingsManager.set('appearance', val);
+    setPrefs({ ...settingsManager.preferences });
+  };
+
+  const handleIntensity = (val) => {
+    settingsManager.set('glassIntensity', val);
+    setPrefs({ ...settingsManager.preferences });
+  };
+
+  const handleTransparency = (val) => {
+    settingsManager.set('reduceTransparency', val);
+    setPrefs({ ...settingsManager.preferences });
+  };
+
+  const handleMotion = (val) => {
+    settingsManager.set('reduceMotion', val);
+    setPrefs({ ...settingsManager.preferences });
+  };
+
+  return React.createElement(
+    Glass,
+    {
+      className: 'card',
+      style: { display: 'flex', flexDirection: 'column', gap: '16px' }
+    },
+    React.createElement(
+      'div',
+      { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+      React.createElement(
+        'div',
+        null,
+        React.createElement('h4', { style: { fontSize: '0.9375rem', marginBottom: '2px' } }, 'Apple Liquid Glass'),
+        React.createElement('span', { style: { fontSize: '0.75rem', color: 'var(--text-muted)' } }, 'Material Engine & Appearance')
+      ),
+      React.createElement(
+        Button,
+        {
+          variant: 'glass',
+          onClick: () => { window.location.href = '/glass-lab.html'; },
+          style: { height: '30px', fontSize: '11px', padding: '0 10px' }
+        },
+        React.createElement('i', { className: 'fa-solid fa-flask', style: { marginRight: '4px' } }),
+        'Studio'
+      )
+    ),
+
+    // Appearance SegmentedControl
+    React.createElement(
+      'div',
+      null,
+      React.createElement('label', { className: 'form-label', style: { fontSize: '0.75rem', textTransform: 'uppercase' } }, 'Appearance'),
+      React.createElement(SegmentedControl, {
+        defaultValue: prefs.appearance,
+        items: [
+          { value: 'system', label: 'System' },
+          { value: 'light', label: 'Light' },
+          { value: 'dark', label: 'Dark' }
+        ],
+        onValueChange: handleAppearance
+      })
+    ),
+
+    // Glass Intensity SegmentedControl
+    React.createElement(
+      'div',
+      null,
+      React.createElement('label', { className: 'form-label', style: { fontSize: '0.75rem', textTransform: 'uppercase' } }, 'Glass Intensity'),
+      React.createElement(SegmentedControl, {
+        defaultValue: prefs.glassIntensity,
+        items: [
+          { value: 'subtle', label: 'Subtle' },
+          { value: 'standard', label: 'Standard' },
+          { value: 'strong', label: 'Strong' }
+        ],
+        onValueChange: handleIntensity
+      })
+    ),
+
+    // Accessibility Switches
+    React.createElement(
+      'div',
+      { style: { borderTop: '0.5px solid var(--border-hairline)', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' } },
+      React.createElement(
+        'div',
+        { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8125rem' } },
+        React.createElement('span', null, 'Reduce Transparency'),
+        React.createElement(Switch, {
+          checked: !!prefs.reduceTransparency,
+          onCheckedChange: handleTransparency
+        })
+      ),
+      React.createElement(
+        'div',
+        { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8125rem' } },
+        React.createElement('span', null, 'Reduce Motion'),
+        React.createElement(Switch, {
+          checked: !!prefs.reduceMotion,
+          onCheckedChange: handleMotion
+        })
+      )
+    )
+  );
+}
+
+// ============================================================================
+// 4. Global Export on window.Glisse
+// ============================================================================
+window.React = React;
+window.ReactDOM = ReactDOM;
 
 window.Glisse = {
   Button,
@@ -236,6 +577,13 @@ window.Glisse = {
   settings: settingsManager,
   presets: PRESETS,
   roots: new Map(),
+
+  // React component classes for direct mounting
+  NavigationDock,
+  MobileTabBar,
+  RecycleHubSegmentedControl,
+  RoleSegmentedControl,
+  AppleSettingsPanel,
 
   mount(Component, container, props = {}) {
     if (!container) return null;
@@ -256,7 +604,30 @@ window.Glisse = {
     }
   },
 
-  // Component Mount Helpers
+  mountNavigation(container, props) {
+    return window.Glisse.mount(NavigationDock, container, props);
+  },
+
+  mountMobileNav(container, props) {
+    return window.Glisse.mount(MobileTabBar, container, props);
+  },
+
+  mountRecycleHubSubnav(container, props) {
+    return window.Glisse.mount(RecycleHubSegmentedControl, container, props);
+  },
+
+  mountRoleSegmentedControl(container, props) {
+    return window.Glisse.mount(RoleSegmentedControl, container, props);
+  },
+
+  mountAppleSettings(container, props) {
+    return window.Glisse.mount(AppleSettingsPanel, container, props);
+  },
+
+  mountButton(container, props) {
+    return window.Glisse.mount(Button, container, props);
+  },
+
   mountTabBar(container, props) {
     return window.Glisse.mount(TabBar, container, props);
   },
@@ -271,10 +642,6 @@ window.Glisse = {
 
   mountSlider(container, props) {
     return window.Glisse.mount(Slider, container, props);
-  },
-
-  mountButton(container, props) {
-    return window.Glisse.mount(Button, container, props);
   },
 
   mountMenu(container, props) {
@@ -294,4 +661,4 @@ window.Glisse = {
   }
 };
 
-console.log('[Glisse Bridge] Apple iOS 26 Liquid Glass Engine ready with Live Material controls & Apple Settings.');
+console.log('[Glisse Bridge] Apple Liquid Glass Core Components & Mounting Subsystem ready.');

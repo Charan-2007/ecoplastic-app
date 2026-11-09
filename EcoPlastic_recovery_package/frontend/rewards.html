@@ -102,15 +102,9 @@
       </div>
     </div>
 
-    <!-- Category Filter Chips -->
-    <div>
-      <div class="rewards-filter">
-        <div class="filter-chip active" data-category="all">All Offers</div>
-        <div class="filter-chip" data-category="grocery"><i class="fa-solid fa-basket-shopping"></i> Groceries & Food</div>
-        <div class="filter-chip" data-category="transport"><i class="fa-solid fa-bus"></i> Transit & Fuel</div>
-        <div class="filter-chip" data-category="recharge"><i class="fa-solid fa-mobile-screen"></i> Mobile Recharge</div>
-        <div class="filter-chip" data-category="voucher"><i class="fa-solid fa-gift"></i> Merchant Vouchers</div>
-      </div>
+    <!-- Glisse Liquid Glass Category SegmentedControl -->
+    <div style="margin-bottom: var(--space-6);">
+      <div id="rewards-category-filter"></div>
     </div>
 
     <!-- Rewards Items Grid -->
@@ -215,6 +209,11 @@
       }
     }
 
+    window.filterRewardsByCategory = function(cat) {
+      selectedCategory = cat;
+      filterRewards();
+    };
+
     function filterRewards() {
       const container = document.getElementById('rewards-container');
       const filtered = selectedCategory === 'all' 
@@ -227,7 +226,7 @@
       }
 
       container.innerHTML = filtered.map(r => `
-        <div class="reward-card">
+        <div class="reward-card glass-card">
           <div class="reward-body">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span class="badge ${getCategoryBadgeClass(r.category)}">
@@ -245,7 +244,7 @@
             <div style="font-family: var(--font-mono); font-weight: 600; color: var(--accent); font-size: 1.125rem;">
               ${r.costPoints} <span style="font-size: 0.75rem; font-weight: 400; color: var(--text-muted);">pts</span>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openRedeemConfirm('${r._id}', '${r.title}', ${r.costPoints})">
+            <button class="btn btn-primary btn-sm lg-button" data-variant="filled" onclick="openRedeemConfirm('${r._id}', '${r.title}', ${r.costPoints})">
               Redeem
             </button>
           </div>

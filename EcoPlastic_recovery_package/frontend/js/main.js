@@ -168,84 +168,95 @@ function injectNavigation() {
   const mobileNav = document.getElementById('mobile-nav');
   
   const user = JSON.parse(localStorage.getItem('ecoplastic_user'));
-  const role = user ? user.role : 'guest';
-  const links = getNavLinks(role);
   const currentPath = window.location.pathname;
 
+  // 1. Mount Official Glisse Liquid Glass Navigation on Desktop
   if (header) {
-    let linksHtml = '';
-    links.forEach(l => {
-      if (l.url === '/login.html' && role !== 'guest') return;
-      const activeClass = (currentPath === l.url || currentPath.endsWith(l.url)) ? 'active' : '';
-      linksHtml += `<a href="${l.url}" class="nav-link ${activeClass}"><i class="fa-solid ${l.icon}"></i> <span>${l.name}</span></a>`;
-    });
-
-    const initials = user ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) : 'EW';
-    const pointsVal = user && user.residentProfile ? (user.residentProfile.points || 0).toLocaleString() : 0;
-
-    header.innerHTML = `
-      <nav class="navbar">
-        <div class="brand-logo" onclick="window.location.href='/index.html'">
-          <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
-          <span class="brand-text">EcoPlastic</span>
-        </div>
-        
-        <div class="nav-links">
-          ${linksHtml}
-        </div>
-
-        <div class="nav-actions">
-          <div class="user-points-pill" id="header-user-points" style="display: ${user && user.role === 'resident' ? 'inline-flex' : 'none'}">
-            <i class="fa-solid fa-coins"></i>
-            <span class="num">${pointsVal} pts</span>
-          </div>
-
-          <button class="theme-toggle" id="themeToggleBtn" title="Toggle color theme" aria-label="Toggle color theme">
-            <i class="fa-solid fa-moon"></i>
-          </button>
-
-          <div class="user-badge" id="header-user-badge" style="display: ${user ? 'flex' : 'none'}" onclick="window.location.href='/profile.html'">
-            <div class="user-badge-avatar">${initials}</div>
-            <span style="font-weight: 500; font-size: 0.875rem;" id="header-username-val">${user ? user.name : 'Eco Warrior'}</span>
-          </div>
-          
-          <a href="/login.html" class="btn btn-secondary btn-sm" id="header-login-btn" style="display: ${!user ? 'inline-flex' : 'none'}">
-            Log In
-          </a>
-        </div>
-      </nav>
-    `;
-    
-    // Wire up theme toggle
-    const toggle = header.querySelector('#themeToggleBtn');
-    if (toggle) {
-      toggle.addEventListener('click', () => {
-        document.body.classList.toggle('dark-theme');
-        const isDark = document.body.classList.contains('dark-theme');
-        localStorage.setItem('ecoplastic_theme', isDark ? 'dark' : 'light');
-        if (window.Glisse && window.Glisse.settings) {
-          window.Glisse.settings.set('appearance', isDark ? 'dark' : 'light');
-        }
-        showToast(isDark ? 'Switched to Dark Glass theme' : 'Switched to Light Glass theme', 'info');
-        logClientAction(`Theme toggled to ${isDark ? 'dark' : 'light'}`);
-      });
+    if (window.Glisse && window.Glisse.mountNavigation) {
+      window.Glisse.mountNavigation(header, { user, currentPath });
     }
   }
 
+  // 2. Mount Official Glisse Liquid Glass Floating Mobile Dock
   if (mobileNav) {
-    let mobileHtml = '';
-    // Consolidate mobile bottom navigation to 4 primary anchors
-    const mobileLinks = links.slice(0, 4);
-    mobileLinks.forEach(l => {
-      const activeClass = (currentPath === l.url || currentPath.endsWith(l.url)) ? 'active' : '';
-      mobileHtml += `
-        <a href="${l.url}" class="mobile-nav-item ${activeClass}">
-          <i class="fa-solid ${l.icon}"></i>
-          <span>${l.name.replace(' Console', '').replace(' Hub', '')}</span>
-        </a>
-      `;
+    if (window.Glisse && window.Glisse.mountMobileNav) {
+      window.Glisse.mountMobileNav(mobileNav, { user, currentPath });
+    }
+  }
+}
+
+function initPageGlisseComponents() {
+  if (!window.Glisse) return;
+
+  // 1. Recycle Hub Subnavigation (deposit.html, pickup.html, centers.html)
+  const subnavEl = document.getElementById('recycle-hub-subnav') || document.querySelector('.subnav-tabs');
+  if (subnavEl) {
+    window.Glisse.mountRecycleHubSubnav(subnavEl, { activeRoute: window.location.pathname });
+  }
+
+  // 2. Signup Role Selector (signup.html)
+  const roleMount = document.getElementById('role-selector-mount');
+  if (roleMount) {
+    window.Glisse.mountRoleSegmentedControl(roleMount, {
+      onRoleChange: (role) => {
+        const roleInput = document.getElementById('signup-role');
+        if (roleInput) roleInput.value = role;
+
+        document.querySelectorAll('.role-fields').forEach(f => f.style.display = 'none');
+        const activeFields = document.getElementById(`fields-${role}`);
+        if (activeFields) activeFields.style.display = 'block';
+      }
     });
-    mobileNav.innerHTML = mobileHtml;
+  }
+
+  // 3. Apple Settings Panel (profile.html)
+  const settingsMount = document.getElementById('apple-settings-mount');
+  if (settingsMount) {
+    window.Glisse.mountAppleSettings(settingsMount);
+  }
+
+  // 4. Rewards Category Filter (rewards.html)
+  const rewardsFilterMount = document.getElementById('rewards-category-filter');
+  if (rewardsFilterMount && typeof window.filterRewardsByCategory === 'function') {
+    window.Glisse.mountSegmentedControl(rewardsFilterMount, {
+      defaultValue: 'all',
+      items: [
+        { value: 'all', label: 'All Vouchers' },
+        { value: 'grocery', label: 'Groceries' },
+        { value: 'transport', label: 'Mobility' },
+        { value: 'recharge', label: 'Utilities' }
+      ],
+      onValueChange: (cat) => window.filterRewardsByCategory(cat)
+    });
+  }
+
+  // 5. Centers Search Field (centers.html)
+  const centerSearchMount = document.getElementById('center-search-mount');
+  if (centerSearchMount && typeof window.filterCenters === 'function') {
+    window.Glisse.mountSearchField(centerSearchMount, {
+      placeholder: 'Search depot by name, district, or polymer type...',
+      onValueChange: (q) => window.filterCenters(q)
+    });
+  }
+
+  // 6. Admin Panel Navigation (admin.html)
+  const adminNavMount = document.getElementById('admin-nav-mount');
+  if (adminNavMount) {
+    window.Glisse.mountTabBar(adminNavMount, {
+      defaultValue: 'panel-pickups',
+      items: [
+        { value: 'panel-pickups', label: 'Pickups', icon: React.createElement('i', { className: 'fa-solid fa-truck-ramp-box' }) },
+        { value: 'panel-users', label: 'Users', icon: React.createElement('i', { className: 'fa-solid fa-users-gear' }) },
+        { value: 'panel-events', label: 'Drives', icon: React.createElement('i', { className: 'fa-solid fa-calendar-plus' }) },
+        { value: 'panel-centers', label: 'Centers', icon: React.createElement('i', { className: 'fa-solid fa-location-dot' }) },
+        { value: 'panel-logs', label: 'Audit Logs', icon: React.createElement('i', { className: 'fa-solid fa-list-check' }) }
+      ],
+      onValueChange: (panelId) => {
+        document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById(panelId);
+        if (target) target.classList.add('active');
+      }
+    });
   }
 }
 
@@ -308,10 +319,12 @@ const EcoState = {
 document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
   injectNavigation();
+  initPageGlisseComponents();
   
   const authUser = await checkAuth();
   if (authUser) {
     injectNavigation();
+    initPageGlisseComponents();
   }
   
   await logClientAction(`Visited: ${document.title}`);

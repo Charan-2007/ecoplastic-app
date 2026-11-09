@@ -143,8 +143,8 @@
       <!-- Split Layout: Navigation Sidebar + Active Workspace -->
       <div class="admin-layout">
         
-        <!-- Sidebar Navigation -->
-        <nav class="admin-nav" aria-label="Admin Sections">
+        <!-- Sidebar Navigation (Glisse Liquid Glass Mounted) -->
+        <div id="admin-nav-mount" class="admin-nav" aria-label="Admin Sections">
           <button type="button" class="admin-menu-item active" data-target="panel-pickups">
             <i class="fas fa-truck-ramp-box"></i> Doorstep Pickups
           </button>
@@ -160,7 +160,7 @@
           <button type="button" class="admin-menu-item" data-target="panel-logs">
             <i class="fas fa-list-check"></i> Audit Activity Logs
           </button>
-        </nav>
+        </div>
 
         <!-- Main Content Panes -->
         <div>
@@ -489,8 +489,8 @@
           if (p.status === 'pending') {
             btnHTML = `
               <div style="display: flex; gap: var(--space-2);">
-                <button class="btn btn-primary btn-sm" onclick="updatePickupStatus('${p._id}', 'approved')">Approve</button>
-                <button class="btn btn-secondary btn-sm" onclick="updatePickupStatus('${p._id}', 'cancelled')" style="color: var(--danger);">Cancel</button>
+                <button class="btn btn-primary btn-sm lg-button" data-variant="filled" onclick="updatePickupStatus('${p._id}', 'approved')">Approve</button>
+                <button class="btn btn-secondary btn-sm lg-button" data-variant="glass" data-destructive="true" onclick="updatePickupStatus('${p._id}', 'cancelled')">Cancel</button>
               </div>
             `;
           } else {
