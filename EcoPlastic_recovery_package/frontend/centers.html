@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collection Centers - Plastic Exchange</title>
+  <link rel="stylesheet" href="/css/style.css">
+  
+  <!-- Leaflet.js for interactive map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <style>
+    .locator-layout {
+      display: grid;
+      gap: 30px;
+      padding: 30px 0;
+    }
+    @media (min-width: 992px) {
+      .locator-layout {
+        grid-template-columns: 1fr 1.2fr;
+        height: calc(100vh - var(--header-height) - 100px);
+      }
+    }
+    .centers-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+    .map-panel {
+      height: 350px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    @media (min-width: 992px) {
+      .map-panel {
+        height: 100%;
+      }
+    }
+    .center-card-locator {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      background: var(--bg-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .center-card-locator:hover, .center-card-locator.selected {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .center-card-locator.selected {
+      background: rgba(16, 185, 129, 0.03);
+    }
+    .search-container {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg-primary);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="main-header" class="header"></header>
+
+  <div class="container" style="padding-top: 20px;">
+    <div class="locator-layout">
+      <!-- Left side: Search & list -->
+      <div class="centers-panel">
+        <div class="search-container">
+          <h2 class="text-gradient-primary" style="margin-bottom: 8px;">Collection Centers</h2>
+          <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 15px;">Drop off clean plastic waste to earn points instantly</p>
+          <div class="form-group" style="margin-bottom: 0;">
+            <input type="text" id="center-search" class="form-control" placeholder="🔍 Search center by name or address...">
+          </div>
+        </div>
+
+        <div id="centers-list" style="display: flex; flex-direction: column; gap: 15px;">
+          <!-- Centers dynamic loading -->
+          <div class="text-center text-muted" style="padding: 40px 0;">
+            <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 10px;"></i>
+            <p>Loading collection centers...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side: Leaflet Map -->
+      <div class="map-panel" id="map"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <!-- Leaflet.js script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/js/main.js"></script>
+  
+  <script>
+    let map;
+    let markers = [];
+    let centersData = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Allow viewing without login, but check if user exists for correct navs
+      const user = await checkAuth();
+      
+      // Initialize Map
+      initMap();
+
+      // Load Centers from Database
+      await loadCenters();
+
+      // Setup Search filter
+      const search = document.getElementById('center-search');
+      search.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        filterCenters(query);
+      });
+    });
+
+    function initMap() {
+      // Default centered in Tokyo (seed coordinates lat: 35.6895, lng: 139.6917)
+      map = L.map('map').setView([35.6895, 139.6917], 13);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+    }
+
+    async function loadCenters() {
+      const data = await fetchAPI('/api/centers');
+      const container = document.getElementById('centers-list');
+
+      if (data && data.success) {
+        centersData = data.centers;
+        
+        if (centersData.length === 0) {
+          container.innerHTML = `<p class="text-muted text-center" style="padding: 40px 0;">No active collection centers available right now.</p>`;
+          return;
+        }
+
+        renderCentersList(centersData);
+        addMapMarkers(centersData);
+        
+        // Auto fit map to markers if there are any
+        if (markers.length > 0) {
+          const group = new L.featureGroup(markers.map(m => m.marker));
+          map.fitBounds(group.getBounds().pad(0.1));
+        }
+      } else {
+        container.innerHTML = `<p class="text-danger text-center" style="padding: 40px 0;">Failed to load centers. Please try again later.</p>`;
+      }
+    }
+
+    function renderCentersList(centers) {
+      const container = document.getElementById('centers-list');
+      
+      container.innerHTML = centers.map(c => `
+        <div class="center-card-locator" id="center-card-${c._id}" onclick="selectCenter('${c._id}', ${c.coordinates.lat}, ${c.coordinates.lng})">
+          <h3 style="font-size: 1.05rem; margin-bottom: 6px; color: var(--primary);">${c.name}</h3>
+          <p class="text-secondary" style="font-size: 0.85rem; margin-bottom: 8px;"><i class="fas fa-map-marker-alt"></i> ${c.address}</p>
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">
+            <span><i class="fas fa-clock"></i> ${c.timings}</span>
+            <span><i class="fas fa-phone-alt"></i> ${c.contactNumber}</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            ${c.acceptedTypes.map(t => `<span class="badge badge-secondary">${t}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addMapMarkers(centers) {
+      // Clear existing markers
+      markers.forEach(m => map.removeLayer(m.marker));
+      markers = [];
+
+      // Add new markers
+      centers.forEach(c => {
+        const marker = L.marker([c.coordinates.lat, c.coordinates.lng]).addTo(map);
+        
+        // Leaflet popup content
+        const popupContent = `
+          <div style="font-family: var(--font);">
+            <strong style="color: var(--primary);">${c.name}</strong><br>
+            <span style="font-size: 0.8rem;">${c.address}</span><br>
+            <span style="font-size: 0.75rem; color: #64748b;">${c.timings}</span>
+          </div>
+        `;
+        
+        marker.bindPopup(popupContent);
+        
+        markers.push({
+          id: c._id,
+          marker: marker
+        });
+
+        // Trigger list click when clicking marker
+        marker.on('click', () => {
+          document.querySelectorAll('.center-card-locator').forEach(card => card.classList.remove('selected'));
+          const card = document.getElementById(`center-card-${c._id}`);
+          if (card) {
+            card.classList.add('selected');
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+    }
+
+    function selectCenter(id, lat, lng) {
+      // Highlight card
+      document.querySelectorAll('.center-card-locator').forEach(card => card.classList.remove('selected'));
+      document.getElementById(`center-card-${id}`).classList.add('selected');
+
+      // Focus map on marker
+      map.setView([lat, lng], 15);
+      
+      const found = markers.find(m => m.id === id);
+      if (found) {
+        found.marker.openPopup();
+      }
+    }
+
+    function filterCenters(query) {
+      const filtered = centersData.filter(c => 
+        c.name.toLowerCase().includes(query) || 
+        c.address.toLowerCase().includes(query) ||
+        c.acceptedTypes.some(t => t.toLowerCase().includes(query))
+      );
+
+      renderCentersList(filtered);
+      addMapMarkers(filtered);
+    }
+  </script>
+</body>
+</html>

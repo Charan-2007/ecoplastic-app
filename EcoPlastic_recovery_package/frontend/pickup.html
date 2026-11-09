@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doorstep Pickup - Plastic Exchange</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .pickup-layout {
+      display: grid;
+      gap: 30px;
+      padding: 30px 0;
+    }
+    @media (min-width: 992px) {
+      .pickup-layout {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .status-timeline {
+      margin-top: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .timeline-item {
+      display: flex;
+      gap: 15px;
+      padding: 15px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      position: relative;
+    }
+    .timeline-icon-wrap {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .timeline-item.completed .timeline-icon-wrap {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .timeline-content {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="main-header" class="header"></header>
+
+  <div class="container" style="padding-top: 20px;">
+    
+    <!-- Back to Dashboard -->
+    <a href="/dashboard" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-secondary); margin-bottom: 20px;">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+
+    <div class="pickup-layout">
+      <!-- Left column: Pickup Request Form -->
+      <div class="card card-premium" style="height: fit-content;">
+        <h2 style="margin-bottom: 5px;" class="text-gradient-primary">Bulk Doorstep Pickup</h2>
+        <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 24px;">Got bulk plastic waste (10kg+)? Request a home pickup and we'll collect it.</p>
+
+        <form id="pickup-form">
+          <div class="form-group">
+            <label class="form-label" for="weightEstimate">Estimated Weight (kg) - Min. 10 kg</label>
+            <input type="number" id="weightEstimate" class="form-control" placeholder="e.g. 15" min="10" step="1" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="plasticType">Predominant Plastic Material</label>
+            <select id="plasticType" class="form-control" required>
+              <option value="">Select plastic type...</option>
+              <option value="PET">PET (Soda/Water Bottles)</option>
+              <option value="HDPE">HDPE (Milk/Shampoo Bottles)</option>
+              <option value="LDPE">LDPE (Plastic Bags/Wraps)</option>
+              <option value="PP">PP (Bottle Caps/Tubs)</option>
+              <option value="Other">Mixed Plastics</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pickupDate">Preferred Pickup Date</label>
+            <input type="date" id="pickupDate" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="address">Pickup Address</label>
+            <input type="text" id="address" class="form-control" placeholder="123 Evergreen St, Springfield" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contactNumber">Contact Phone Number</label>
+            <input type="text" id="contactNumber" class="form-control" placeholder="+1 (555) 000-0000" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="notes">Special Instructions (Optional)</label>
+            <textarea id="notes" class="form-control" placeholder="Enter directions, gate codes, etc." style="resize: vertical; min-height: 80px;"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top: 10px;">
+            Submit Pickup Request <i class="fas fa-truck"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right column: Active requests -->
+      <div>
+        <h3 style="font-size: 1.15rem; margin-bottom: 5px;">My Pickup Requests</h3>
+        <p class="text-muted" style="font-size: 0.8rem; margin-bottom: 20px;">Track the status of your doorstep collection requests</p>
+        
+        <div class="status-timeline" id="pickups-list">
+          <p class="text-muted text-center" style="padding: 40px 0;">No pickup requests logged yet.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await checkAuth(['resident']);
+      if (!user) return;
+
+      // Prefill profile details if any
+      if (user.residentProfile.address) {
+        document.getElementById('address').value = user.residentProfile.address;
+      }
+      if (user.residentProfile.phone) {
+        document.getElementById('contactNumber').value = user.residentProfile.phone;
+      }
+
+      // Restrict date picker to tomorrow onwards
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      document.getElementById('pickupDate').min = tomorrow.toISOString().split('T')[0];
+
+      // Load pickups list
+      loadPickups();
+
+      // Submit request handler
+      const form = document.getElementById('pickup-form');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const weightKgEstimate = document.getElementById('weightEstimate').value;
+        const plasticType = document.getElementById('plasticType').value;
+        const pickupDate = document.getElementById('pickupDate').value;
+        const address = document.getElementById('address').value.trim();
+        const contactNumber = document.getElementById('contactNumber').value.trim();
+        const notes = document.getElementById('notes').value.trim();
+
+        showToast('Submitting request...');
+
+        const data = await fetchAPI('/api/pickups', {
+          method: 'POST',
+          body: JSON.stringify({ weightKgEstimate, plasticType, pickupDate, address, contactNumber, notes })
+        });
+
+        if (data && data.success) {
+          showToast('Pickup request submitted successfully!');
+          form.reset();
+          
+          // Refill prefilled details
+          if (user.residentProfile.address) document.getElementById('address').value = user.residentProfile.address;
+          if (user.residentProfile.phone) document.getElementById('contactNumber').value = user.residentProfile.phone;
+
+          loadPickups();
+        }
+      });
+    });
+
+    async function loadPickups() {
+      const container = document.getElementById('pickups-list');
+      const data = await fetchAPI('/api/pickups/my-pickups');
+
+      if (data && data.success) {
+        if (data.pickups.length === 0) {
+          container.innerHTML = `<p class="text-muted text-center" style="padding: 40px 0;">No doorstep collection requests found.</p>`;
+          return;
+        }
+
+        container.innerHTML = data.pickups.map(p => {
+          const status = p.status;
+          let statusBadge = '';
+          let itemClass = '';
+
+          if (status === 'completed') {
+            statusBadge = '<span class="badge badge-success">Completed</span>';
+            itemClass = 'completed';
+          } else if (status === 'pending') {
+            statusBadge = '<span class="badge badge-secondary">Pending Approval</span>';
+          } else if (status === 'approved') {
+            statusBadge = '<span class="badge badge-warning">Approved</span>';
+          } else if (status === 'assigned') {
+            statusBadge = `<span class="badge badge-success">Assigned to ${p.assignedPartnerId ? p.assignedPartnerId.name : 'Collector'}</span>`;
+          } else {
+            statusBadge = '<span class="badge badge-danger">Cancelled</span>';
+          }
+
+          return `
+            <div class="timeline-item ${itemClass}">
+              <div class="timeline-icon-wrap">
+                <i class="fas ${status === 'completed' ? 'fa-check' : 'fa-shipping-fast'}"></i>
+              </div>
+              <div class="timeline-content">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+                  <h4 style="font-size: 0.95rem; font-weight: 700;">${p.plasticType} Collection (~${p.weightKgEstimate} kg)</h4>
+                  ${statusBadge}
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">
+                  <i class="fas fa-calendar-day"></i> Preferred Date: ${formatDate(p.pickupDate)}
+                </p>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">
+                  <i class="fas fa-map-marker-alt"></i> Address: ${p.address}
+                </p>
+                ${p.notes ? `<p style="font-size: 0.75rem; color: var(--text-muted); font-style: italic; margin-top: 6px;">Note: "${p.notes}"</p>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  </script>
+</body>
+</html>

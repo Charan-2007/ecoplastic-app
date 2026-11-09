@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - Plastic Exchange</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .about-layout {
+      padding: 40px 0;
+      display: grid;
+      gap: 40px;
+    }
+    @media (min-width: 768px) {
+      .about-layout {
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+      }
+    }
+    .value-card {
+      text-align: center;
+      padding: 30px 20px;
+    }
+    .value-icon {
+      font-size: 2.5rem;
+      color: var(--primary);
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="main-header" class="header"></header>
+
+  <div class="container" style="padding-top: 20px;">
+    
+    <!-- Hero Header -->
+    <div style="text-align: center; margin-bottom: 50px;">
+      <h1 class="text-gradient-primary" style="font-size: 2.5rem; margin-bottom: 12px;">Our Mission</h1>
+      <p class="text-secondary" style="max-width: 600px; margin: 0 auto; font-size: 1.05rem;">Plastic Exchange is a platform dedicated to empowering local communities to clean up plastic waste through gamified incentives and localized circular economies.</p>
+    </div>
+
+    <!-- Details split layout -->
+    <div class="about-layout">
+      <div>
+        <img src="https://images.unsplash.com/photo-1595275311893-c4d6824209a7?auto=format&fit=crop&q=80&w=600" alt="Recycling plastic products" style="border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+      </div>
+      <div>
+        <h2 style="font-size: 1.8rem; margin-bottom: 15px;" class="semibold">Why We Do It</h2>
+        <p class="text-secondary" style="margin-bottom: 15px; line-height: 1.6;">Globally, millions of tons of plastic waste are generated annually, with only a fraction being properly recycled. Plastic Exchange was built for a high-school/college CSP project to demonstrate a scalable, real-world social impact solution.</p>
+        <p class="text-secondary" style="line-height: 1.6;">By connecting residents with collector partners and business sponsors, we provide direct financial and social value to recycling actions, keeping plastics out of waterways and into circular reuse paths.</p>
+      </div>
+    </div>
+
+    <!-- Core Values -->
+    <div style="margin-top: 60px;">
+      <h2 class="text-center" style="font-size: 1.8rem; margin-bottom: 40px;">Our Core Values</h2>
+      <div class="grid grid-3">
+        <div class="card value-card">
+          <i class="fas fa-handshake value-icon"></i>
+          <h3 style="margin-bottom: 8px;">Trust & Clarity</h3>
+          <p class="text-muted" style="font-size: 0.85rem;">All collection weights are verified by licensed collector partners using transparent rates.</p>
+        </div>
+        <div class="card value-card">
+          <i class="fas fa-globe-americas value-icon"></i>
+          <h3 style="margin-bottom: 8px;">Local Impact</h3>
+          <p class="text-muted" style="font-size: 0.85rem;">Eco points spend directly in local shops, supporting community businesses and local circularity.</p>
+        </div>
+        <div class="card value-card">
+          <i class="fas fa-chart-line value-icon"></i>
+          <h3 style="margin-bottom: 8px;">Measurable CO2</h3>
+          <p class="text-muted" style="font-size: 0.85rem;">Every gram recycled is translated to a concrete reduction in greenhouse gas emissions saved.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

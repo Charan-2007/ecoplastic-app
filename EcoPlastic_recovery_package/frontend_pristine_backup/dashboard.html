@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Plastic Exchange</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Dashboard specific layout */
+    .dashboard-layout {
+      display: grid;
+      gap: 30px;
+      padding: 30px 0;
+    }
+    @media (min-width: 992px) {
+      .dashboard-layout {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+    @media (max-width: 576px) {
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .stat-card {
+      text-align: center;
+      padding: 20px;
+    }
+    .stat-val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 10px 0 5px 0;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-icon {
+      font-size: 1.5rem;
+      color: var(--text-muted);
+    }
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .action-btn-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: var(--transition);
+    }
+    .action-btn-card:hover {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.05);
+      transform: translateY(-2px);
+    }
+    .action-btn-card i {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+    .action-btn-card span {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .badge-item-dashboard {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 0.4;
+      filter: grayscale(1);
+      transition: var(--transition);
+    }
+    .badge-item-dashboard.unlocked {
+      opacity: 1;
+      filter: none;
+    }
+    .badge-icon-wrap {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      margin-bottom: 6px;
+      border: 2px solid transparent;
+    }
+    .badge-item-dashboard.unlocked .badge-icon-wrap {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+    }
+    .badge-title-dashboard {
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="main-header" class="header"></header>
+
+  <div class="container" style="padding-top: 20px;">
+    <div class="dashboard-layout">
+      <!-- Main Content Block -->
+      <div style="display: flex; flex-direction: column; gap: 30px;">
+        
+        <!-- Welcome banner -->
+        <div class="card card-premium" style="display: flex; align-items: center; justify-content: space-between; overflow: hidden; position: relative;">
+          <div>
+            <h2 style="font-size: 1.5rem; margin-bottom: 6px;">Hi, <span id="user-name">Recycler</span>! 👋</h2>
+            <p class="text-secondary" style="font-size: 0.9rem;">Thank you for contributing to a cleaner community today.</p>
+          </div>
+          <div class="desktop-only" style="font-size: 3rem; color: rgba(16, 185, 129, 0.15);"><i class="fas fa-seedling"></i></div>
+        </div>
+
+        <!-- Impact Statistics -->
+        <div class="stats-row">
+          <div class="card stat-card">
+            <i class="fas fa-coins stat-icon" style="color: #F59E0B;"></i>
+            <div class="stat-val" id="stat-points">0</div>
+            <div class="stat-label">Eco Points</div>
+          </div>
+          <div class="card stat-card">
+            <i class="fas fa-dumpster stat-icon" style="color: var(--primary);"></i>
+            <div class="stat-val" id="stat-weight">0.0 kg</div>
+            <div class="stat-label">Total Plastic</div>
+          </div>
+          <div class="card stat-card">
+            <i class="fas fa-cloud-sun stat-icon" style="color: var(--secondary);"></i>
+            <div class="stat-val" id="stat-co2">0.0 kg</div>
+            <div class="stat-label">CO2 Saved</div>
+          </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="card">
+          <h3 style="font-size: 1.1rem; margin-bottom: 5px;">Quick Actions</h3>
+          <p class="text-muted" style="font-size: 0.8rem;">Convenient ways to recycle and claim rewards</p>
+          <div class="quick-actions-grid">
+            <a href="/deposit" class="action-btn-card">
+              <i class="fas fa-qrcode"></i>
+              <span>Deposit Plastic</span>
+            </a>
+            <a href="/rewards" class="action-btn-card">
+              <i class="fas fa-tags"></i>
+              <span>Redeem Rewards</span>
+            </a>
+            <a href="/pickup" class="action-btn-card">
+              <i class="fas fa-truck-loading"></i>
+              <span>Doorstep Pickup</span>
+            </a>
+            <a href="/events" class="action-btn-card">
+              <i class="fas fa-calendar-alt"></i>
+              <span>Community Events</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Recent activities -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="font-size: 1.1rem;">Recent Deposits</h3>
+            <a href="/profile" style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">View History</a>
+          </div>
+          <div id="deposits-list" style="display: flex; flex-direction: column; gap: 10px;">
+            <p class="text-muted" style="font-size: 0.85rem; text-align: center; padding: 15px 0;">No plastic deposits logged yet.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sidebar Block (Achievements, Leaderboard) -->
+      <div style="display: flex; flex-direction: column; gap: 30px;">
+        
+        <!-- Achievements Badges -->
+        <div class="card">
+          <h3 style="font-size: 1.1rem; margin-bottom: 5px;">My Achievements</h3>
+          <p class="text-muted" style="font-size: 0.8rem;">Milestone badges earned recycling</p>
+          
+          <div class="badge-grid" id="badges-container">
+            <!-- Badges dynamically injected -->
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="card">
+          <h3 style="font-size: 1.1rem; margin-bottom: 5px;">Recycler Leaderboard</h3>
+          <p class="text-muted" style="font-size: 0.8rem;">Top community contributors</p>
+          <div class="leaderboard-list" id="leaderboard-container" style="margin-top: 15px;">
+            <!-- Leaderboard entries injected -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Authenticate user
+      const user = await checkAuth(['resident']);
+      if (!user) return;
+
+      // 2. Populate basic user details
+      document.getElementById('user-name').textContent = user.name;
+      document.getElementById('stat-points').textContent = user.residentProfile.points.toLocaleString();
+      document.getElementById('stat-weight').textContent = user.residentProfile.totalRecycledKg.toFixed(1) + ' kg';
+      document.getElementById('stat-co2').textContent = user.residentProfile.co2ReducedKg.toFixed(1) + ' kg';
+
+      // 3. Load user badges
+      loadBadges(user.residentProfile.badges);
+
+      // 4. Load own deposits history
+      loadRecentDeposits();
+
+      // 5. Load global stats & leaderboard
+      loadLeaderboard(user._id);
+    });
+
+    // Populate milestone badges
+    function loadBadges(userBadges = []) {
+      const container = document.getElementById('badges-container');
+      
+      const badgeList = [
+        { code: 'FIRST_DEPOSIT', name: 'Eco Starter', icon: 'fa-seedling', desc: 'First plastic deposit' },
+        { code: 'GREEN_HERO', name: 'Green Hero', icon: 'fa-globe-americas', desc: 'Recycled over 50kg' },
+        { code: 'CENTURY_RECYCLER', name: 'Century Club', icon: 'fa-trophy', desc: 'Recycled over 100kg' },
+        { code: 'ECO_PIONEER', name: 'Eco Pioneer', icon: 'fa-crown', desc: 'Earned 1,000+ points' }
+      ];
+
+      container.innerHTML = badgeList.map(b => {
+        const unlocked = userBadges.includes(b.code);
+        return `
+          <div class="badge-item-dashboard ${unlocked ? 'unlocked' : ''}" title="${b.name}: ${b.desc}">
+            <div class="badge-icon-wrap">
+              <i class="fas ${b.icon}"></i>
+            </div>
+            <div class="badge-title-dashboard">${b.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Fetch and render resident deposit history
+    async function loadRecentDeposits() {
+      const container = document.getElementById('deposits-list');
+      const data = await fetchAPI('/api/deposits/my-deposits');
+
+      if (data && data.success && data.deposits.length > 0) {
+        // limit to 4 items
+        const recent = data.deposits.slice(0, 4);
+        container.innerHTML = recent.map(d => {
+          let statusBadge = '';
+          if (d.status === 'completed') statusBadge = '<span class="badge badge-success">Completed</span>';
+          else if (d.status === 'pending') statusBadge = `<span class="badge badge-warning">Pending (${d.depositCode})</span>`;
+          else statusBadge = '<span class="badge badge-danger">Cancelled</span>';
+
+          return `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border-color);">
+              <div>
+                <h4 style="font-size: 0.9rem; font-weight: 600;">${d.plasticType} Plastic Deposit</h4>
+                <div class="text-muted" style="font-size: 0.75rem;">${formatDate(d.createdAt)} • ${d.centerId ? d.centerId.name : 'Doorstep Pickup'}</div>
+              </div>
+              <div style="text-align: right; display: flex; flex-direction: column; gap: 4px; align-items: flex-end;">
+                <span class="semibold" style="color: var(--primary); font-size: 0.9rem;">+${d.pointsEarned} pts</span>
+                <span style="font-size: 0.75rem; color: var(--text-secondary);">${d.weightKg} kg</span>
+                ${statusBadge}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Load leaderboard from admin endpoint (which contains the aggregated top recyclers)
+    async function loadLeaderboard(currentUserId) {
+      const container = document.getElementById('leaderboard-container');
+      const data = await fetchAPI('/api/admin/stats'); // Or a public leaderboard route, using admin stats here for convenience since admin stats are public for this CSP app
+
+      if (data && data.success && data.topRecyclers) {
+        container.innerHTML = data.topRecyclers.map((r, index) => {
+          const isMe = r._id === currentUserId;
+          const rankClass = index < 3 ? `rank-${index + 1}` : 'rank-other';
+          const highlightStyle = isMe ? 'border: 2px solid var(--primary); background: rgba(16, 185, 129, 0.05);' : '';
+
+          return `
+            <div class="leaderboard-item" style="${highlightStyle}">
+              <div class="leaderboard-rank ${rankClass}">
+                ${index < 3 ? `<i class="fas fa-trophy"></i>` : index + 1}
+              </div>
+              <div class="leaderboard-name" style="${isMe ? 'color: var(--primary); font-weight: 700;' : ''}">
+                ${r.name} ${isMe ? ' (You)' : ''}
+              </div>
+              <div class="leaderboard-score">
+                ${r.residentProfile.totalRecycledKg.toFixed(1)} kg
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  </script>
+</body>
+</html>

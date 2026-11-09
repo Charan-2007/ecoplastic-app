@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - Plastic Exchange</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .profile-layout {
+      display: grid;
+      gap: 30px;
+      padding: 30px 0;
+    }
+    @media (min-width: 992px) {
+      .profile-layout {
+        grid-template-columns: 1fr 2.5fr;
+      }
+    }
+    .profile-avatar-wrap {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0 auto 15px auto;
+      box-shadow: var(--shadow-md);
+    }
+    .history-tabs {
+      display: flex;
+      border-bottom: 2px solid var(--border-color);
+      margin-bottom: 20px;
+      gap: 15px;
+    }
+    .history-tab-btn {
+      padding: 10px 5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .history-tab-btn:hover, .history-tab-btn.active {
+      color: var(--primary);
+    }
+    .history-tab-btn.active {
+      border-bottom-color: var(--primary);
+    }
+    .history-tab-panel {
+      display: none;
+    }
+    .history-tab-panel.active {
+      display: block;
+      animation: tabFadeIn 0.3s ease-in-out;
+    }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .badge-grid-profile {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .badge-item-profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 0.3;
+      filter: grayscale(1);
+      transition: var(--transition);
+    }
+    .badge-item-profile.unlocked {
+      opacity: 1;
+      filter: none;
+    }
+    .badge-icon-profile {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      border: 2px solid transparent;
+    }
+    .badge-item-profile.unlocked .badge-icon-profile {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+    }
+    .badge-label-profile {
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="main-header" class="header"></header>
+
+  <div class="container" style="padding-top: 20px;">
+    
+    <!-- Back button -->
+    <a href="/dashboard" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-secondary); margin-bottom: 20px;">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+
+    <div class="profile-layout">
+      <!-- Left side: avatar & details card -->
+      <div style="display: flex; flex-direction: column; gap: 30px;">
+        <div class="card text-center">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="avatar-initials">R</div>
+            <h3 id="profile-name">User Name</h3>
+            <p class="badge badge-success" style="margin-top: 6px;">Resident User</p>
+          </div>
+          
+          <div style="text-align: left; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px; display: grid; gap: 12px; font-size: 0.85rem;">
+            <div>
+              <span class="text-muted" style="display:block; font-size: 0.75rem;">EMAIL ADDRESS</span>
+              <strong id="profile-email">name@example.com</strong>
+            </div>
+            <div>
+              <span class="text-muted" style="display:block; font-size: 0.75rem;">PHONE NUMBER</span>
+              <strong id="profile-phone">+1 (555) 000-0000</strong>
+            </div>
+            <div>
+              <span class="text-muted" style="display:block; font-size: 0.75rem;">HOME ADDRESS</span>
+              <strong id="profile-address">Springfield address</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges Card -->
+        <div class="card">
+          <h3 style="font-size: 1.05rem; margin-bottom: 5px;">Achievements</h3>
+          <p class="text-muted" style="font-size: 0.75rem;">My eco badges milestones</p>
+          <div class="badge-grid-profile" id="profile-badges">
+            <!-- Badges dynamically injected -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side: History Logs (Tabs) -->
+      <div class="card">
+        <h3 style="font-size: 1.15rem; margin-bottom: 15px;">Recycling History</h3>
+        
+        <div class="history-tabs">
+          <div class="history-tab-btn active" data-tab="tab-deposits">Plastic Deposits</div>
+          <div class="history-tab-btn" data-tab="tab-pickups">Doorstep Pickups</div>
+          <div class="history-tab-btn" data-tab="tab-vouchers">Claimed Vouchers</div>
+          <div class="history-tab-btn" data-tab="tab-logs">Activity History</div>
+        </div>
+
+        <!-- Deposits Panel -->
+        <div class="history-tab-panel active" id="tab-deposits">
+          <div id="deposits-log-list" style="display: flex; flex-direction: column; gap: 12px;">
+            <p class="text-muted text-center" style="padding: 30px 0;">No plastic deposits logged yet.</p>
+          </div>
+        </div>
+
+        <!-- Pickups Panel -->
+        <div class="history-tab-panel" id="tab-pickups">
+          <div id="pickups-log-list" style="display: flex; flex-direction: column; gap: 12px;">
+            <p class="text-muted text-center" style="padding: 30px 0;">No doorstep pickups requested yet.</p>
+          </div>
+        </div>
+
+        <!-- Vouchers Panel -->
+        <div class="history-tab-panel" id="tab-vouchers">
+          <div id="vouchers-log-list" style="display: flex; flex-direction: column; gap: 12px;">
+            <p class="text-muted text-center" style="padding: 30px 0;">No rewards redeemed yet.</p>
+          </div>
+        </div>
+
+        <!-- Activity Logs Panel -->
+        <div class="history-tab-panel" id="tab-logs">
+          <div class="activity-feed-container" id="user-logs-list" style="margin-top:0;">
+            <p class="text-muted text-center" style="padding: 30px 0;">No activities logged yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await checkAuth(['resident']);
+      if (!user) return;
+
+      // Fill user profile info
+      document.getElementById('profile-name').textContent = user.name;
+      document.getElementById('profile-email').textContent = user.email;
+      document.getElementById('avatar-initials').textContent = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+      document.getElementById('profile-phone').textContent = user.residentProfile.phone || 'Not provided';
+      document.getElementById('profile-address').textContent = user.residentProfile.address || 'Not provided';
+
+      // Load badges
+      loadBadges(user.residentProfile.badges);
+
+      // Load historical data
+      loadDepositsLog();
+      loadPickupsLog();
+      loadVouchersLog();
+      loadUserLogs();
+
+      // Tab switcher logic
+      const tabBtns = document.querySelectorAll('.history-tab-btn');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          document.querySelectorAll('.history-tab-panel').forEach(p => p.classList.remove('active'));
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+      });
+    });
+
+    function loadBadges(userBadges = []) {
+      const container = document.getElementById('profile-badges');
+      
+      const badgeList = [
+        { code: 'FIRST_DEPOSIT', name: 'Eco Starter', icon: 'fa-seedling', desc: 'First deposit' },
+        { code: 'GREEN_HERO', name: 'Green Hero', icon: 'fa-globe-americas', desc: 'Over 50kg' },
+        { code: 'CENTURY_RECYCLER', name: 'Century Club', icon: 'fa-trophy', desc: 'Over 100kg' },
+        { code: 'ECO_PIONEER', name: 'Eco Pioneer', icon: 'fa-crown', desc: '1,000+ points' },
+        { code: 'EVENT_CHAMPION', name: 'Champion', icon: 'fa-users', desc: 'Joined 3 events' }
+      ];
+
+      container.innerHTML = badgeList.map(b => {
+        const unlocked = userBadges.includes(b.code);
+        return `
+          <div class="badge-item-profile ${unlocked ? 'unlocked' : ''}" title="${b.name}: ${b.desc}">
+            <div class="badge-icon-profile">
+              <i class="fas ${b.icon}"></i>
+            </div>
+            <div class="badge-label-profile">${b.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadDepositsLog() {
+      const container = document.getElementById('deposits-log-list');
+      const data = await fetchAPI('/api/deposits/my-deposits');
+
+      if (data && data.success && data.deposits.length > 0) {
+        container.innerHTML = data.deposits.map(d => {
+          let statusBadge = '';
+          if (d.status === 'completed') statusBadge = '<span class="badge badge-success">Verified</span>';
+          else if (d.status === 'pending') statusBadge = `<span class="badge badge-warning">Pending (${d.depositCode})</span>`;
+          else statusBadge = '<span class="badge badge-danger">Cancelled</span>';
+
+          return `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+              <div>
+                <h4 style="font-size: 0.9rem; font-weight: 700;">${d.plasticType} Plastic Deposit</h4>
+                <div class="text-muted" style="font-size: 0.75rem;">
+                  Center: ${d.centerId ? d.centerId.name : 'Doorstep Pickup'} • Created: ${formatDate(d.createdAt)}
+                </div>
+              </div>
+              <div style="text-align: right; display: flex; flex-direction: column; gap: 4px; align-items: flex-end;">
+                <span style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">+${d.pointsEarned} pts</span>
+                <span style="font-size: 0.75rem; color: var(--text-secondary);">${d.weightKg} kg</span>
+                ${statusBadge}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function loadPickupsLog() {
+      const container = document.getElementById('pickups-log-list');
+      const data = await fetchAPI('/api/pickups/my-pickups');
+
+      if (data && data.success && data.pickups.length > 0) {
+        container.innerHTML = data.pickups.map(p => {
+          let statusBadge = '';
+          if (p.status === 'completed') statusBadge = '<span class="badge badge-success">Completed</span>';
+          else if (p.status === 'pending') statusBadge = '<span class="badge badge-secondary">Pending Approval</span>';
+          else if (p.status === 'approved') statusBadge = '<span class="badge badge-warning">Approved</span>';
+          else if (p.status === 'assigned') statusBadge = `<span class="badge badge-success">Assigned</span>`;
+          else statusBadge = '<span class="badge badge-danger">Cancelled</span>';
+
+          return `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+              <div>
+                <h4 style="font-size: 0.9rem; font-weight: 700;"> door-step pickup (~${p.weightKgEstimate} kg)</h4>
+                <div class="text-muted" style="font-size: 0.75rem;">
+                  Plastic: ${p.plasticType} • Date: ${formatDate(p.pickupDate)}
+                </div>
+              </div>
+              <div style="text-align: right;">
+                ${statusBadge}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function loadVouchersLog() {
+      const container = document.getElementById('vouchers-log-list');
+      const data = await fetchAPI('/api/rewards/my-redemptions');
+
+      if (data && data.success && data.redemptions.length > 0) {
+        container.innerHTML = data.redemptions.map(v => {
+          if (!v.rewardId) return '';
+          return `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+              <div>
+                <h4 style="font-size: 0.9rem; font-weight: 700;">${v.rewardId.title}</h4>
+                <div class="text-muted" style="font-size: 0.75rem;">
+                  Sponsor: ${v.rewardId.sponsorId ? v.rewardId.sponsorId.name : 'Platform'} • Claimed: ${formatDate(v.redeemedAt)}
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: var(--primary); display:block;">${v.voucherCode}</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">Spent: ${v.pointsSpent} pts</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+    async function loadUserLogs() {
+      const container = document.getElementById('user-logs-list');
+      if (!container) return;
+      
+      const data = await fetchAPI('/api/auth/my-logs');
+      if (data && data.success && data.logs) {
+        if (data.logs.length === 0) {
+          container.innerHTML = '<p class="text-muted text-center" style="padding: 30px 0;">No activities logged yet.</p>';
+          return;
+        }
+        
+        let html = '';
+        data.logs.forEach(log => {
+          const dateStr = new Date(log.timestamp).toLocaleString();
+          let icon = 'fa-circle-info';
+          if (log.action.includes('Logged in')) icon = 'fa-right-to-bracket';
+          else if (log.action.includes('Logged out')) icon = 'fa-right-from-bracket';
+          else if (log.action.includes('Registered')) icon = 'fa-user-plus';
+          else if (log.action.includes('deposit')) icon = 'fa-plus-circle';
+          else if (log.action.includes('Verified')) icon = 'fa-circle-check';
+          else if (log.action.includes('Redeemed')) icon = 'fa-gift';
+          else if (log.action.includes('pickup')) icon = 'fa-truck';
+          else if (log.action.includes('event')) icon = 'fa-calendar-day';
+          
+          html += `
+            <div class="activity-feed-item">
+              <i class="fa-solid ${icon}"></i>
+              <div class="activity-content">
+                <div class="activity-desc">${log.action}</div>
+                <div class="activity-time">${dateStr}</div>
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      }
+    }
+  </script>
+</body>
+</html>

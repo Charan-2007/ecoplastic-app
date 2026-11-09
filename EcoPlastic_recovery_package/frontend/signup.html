@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - Plastic Exchange</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .auth-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - var(--header-height) - 100px);
+      padding: 30px 0;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+    }
+    .role-selectors {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .role-btn {
+      padding: 10px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .role-btn:hover {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.05);
+    }
+    .role-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+    }
+    .role-fields {
+      display: none;
+      animation: fadeIn 0.3s forwards;
+    }
+    .role-fields.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="main-header" class="header"></header>
+
+  <div class="container auth-container">
+    <div class="card auth-card card-premium">
+      <h2 style="margin-bottom: 8px; text-align: center;" class="text-gradient-primary">Create Account</h2>
+      <p class="text-muted text-center" style="font-size: 0.9rem; margin-bottom: 24px;">Join Plastic Exchange and start earning</p>
+      
+      <form id="signup-form">
+        <!-- Common fields -->
+        <div class="form-group">
+          <label class="form-label" for="name">Full Name</label>
+          <input type="text" id="name" class="form-control" placeholder="John Doe" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" class="form-control" placeholder="john@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Min. 6 characters" required minlength="6">
+        </div>
+
+        <!-- Role Selectors -->
+        <div class="form-group">
+          <label class="form-label">I want to register as a:</label>
+          <div class="role-selectors">
+            <div class="role-btn active" data-role="resident">Resident</div>
+            <div class="role-btn" data-role="partner">Collector</div>
+            <div class="role-btn" data-role="business">Sponsor</div>
+          </div>
+        </div>
+
+        <!-- Resident Specific Fields -->
+        <div id="fields-resident" class="role-fields active">
+          <div class="form-group">
+            <label class="form-label" for="address">Home Address</label>
+            <input type="text" id="address" class="form-control" placeholder="123 Green St, Springfield">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input type="text" id="phone" class="form-control" placeholder="+1 (555) 000-0000">
+          </div>
+        </div>
+
+        <!-- Collector Specific Fields -->
+        <div id="fields-partner" class="role-fields">
+          <div class="form-group">
+            <label class="form-label" for="centerId">Associated Collection Center</label>
+            <select id="centerId" class="form-control">
+              <option value="">Select center...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone-partner">Phone Number</label>
+            <input type="text" id="phone-partner" class="form-control" placeholder="+1 (555) 000-0000">
+          </div>
+        </div>
+
+        <!-- Sponsor Specific Fields -->
+        <div id="fields-business" class="role-fields">
+          <div class="form-group">
+            <label class="form-label" for="companyName">Company / Shop Name</label>
+            <input type="text" id="companyName" class="form-control" placeholder="Eco Grocery Shop">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="website">Website URL</label>
+            <input type="url" id="website" class="form-control" placeholder="https://ecoshop.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="description">Company Description</label>
+            <textarea id="description" class="form-control" placeholder="What does your company do?" style="resize: vertical; min-height: 80px;"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 15px;">
+          Register Account <i class="fas fa-user-plus"></i>
+        </button>
+      </form>
+
+      <div style="margin-top: 24px; text-align: center; font-size: 0.9rem;">
+        <span class="text-muted">Already have an account?</span> 
+        <a href="/login" style="color: var(--primary); font-weight: 600; margin-left: 4px;">Log In</a>
+      </div>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let selectedRole = 'resident';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // If already logged in, redirect away
+      const user = await checkAuth();
+      if (user) {
+        window.location.href = user.role === 'resident' ? '/dashboard' : '/' + user.role;
+      }
+
+      // Load collection centers for partners
+      loadCenters();
+
+      // Role tabs handler
+      const btns = document.querySelectorAll('.role-btn');
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          
+          selectedRole = btn.dataset.role;
+          
+          // Switch fields
+          document.querySelectorAll('.role-fields').forEach(f => f.classList.remove('active'));
+          document.getElementById(`fields-${selectedRole}`).classList.add('active');
+        });
+      });
+
+      // Submit Form
+      const form = document.getElementById('signup-form');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        const bodyData = { name, email, password, role: selectedRole };
+
+        if (selectedRole === 'resident') {
+          bodyData.address = document.getElementById('address').value.trim();
+          bodyData.phone = document.getElementById('phone').value.trim();
+        } else if (selectedRole === 'partner') {
+          bodyData.centerId = document.getElementById('centerId').value;
+          bodyData.phone = document.getElementById('phone-partner').value.trim();
+          
+          if (!bodyData.centerId) {
+            showToast('Please select a collection center', true);
+            return;
+          }
+        } else if (selectedRole === 'business') {
+          bodyData.companyName = document.getElementById('companyName').value.trim();
+          bodyData.website = document.getElementById('website').value.trim();
+          bodyData.description = document.getElementById('description').value.trim();
+        }
+
+        showToast('Registering account...');
+        
+        const data = await fetchAPI('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify(bodyData)
+        });
+
+        if (data && data.success) {
+          showToast('Registration successful! Logging you in...');
+          setTimeout(() => {
+            if (selectedRole === 'resident') window.location.href = '/dashboard';
+            else window.location.href = `/${selectedRole}`;
+          }, 800);
+        }
+      });
+    });
+
+    async function loadCenters() {
+      const data = await fetchAPI('/api/centers');
+      if (data && data.success) {
+        const select = document.getElementById('centerId');
+        data.centers.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c._id;
+          opt.textContent = `${c.name} (${c.address})`;
+          select.appendChild(opt);
+        });
+      }
+    }
+  </script>
+</body>
+</html>

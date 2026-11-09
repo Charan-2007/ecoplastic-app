@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Events - Plastic Exchange</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .events-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      padding: 30px 0;
+    }
+    .events-grid {
+      display: grid;
+      gap: 20px;
+    }
+    @media (min-width: 768px) {
+      .events-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .event-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .event-header {
+      background: rgba(16, 185, 129, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    .event-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="main-header" class="header"></header>
+
+  <div class="container" style="padding-top: 20px;">
+    
+    <!-- Back to Dashboard -->
+    <a href="/dashboard" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-secondary); margin-bottom: 20px;">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+
+    <div class="events-layout">
+      
+      <!-- Welcome Intro -->
+      <div>
+        <h2 class="text-gradient-primary" style="margin-bottom: 5px;">Community Cleanup Events</h2>
+        <p class="text-secondary" style="font-size: 0.9rem;">Join local campaigns, volunteer to clean up trash, and earn bonus Eco Points while building a cleaner community.</p>
+      </div>
+
+      <!-- Events List -->
+      <div class="events-grid" id="events-container">
+        <!-- Dynamic loading -->
+        <div class="text-center text-muted" style="grid-column: 1 / -1; padding: 40px 0;">
+          <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 10px;"></i>
+          <p>Loading upcoming campaigns...</p>
+        </div>
+      </div>
+
+      <!-- Joined Events list -->
+      <div class="card" style="margin-top: 20px;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 15px;"><i class="fas fa-calendar-check"></i> My Registered Campaigns</h3>
+        <div id="joined-events-list" style="display: flex; flex-direction: column; gap: 12px;">
+          <p class="text-muted" style="font-size: 0.85rem; text-align: center; padding: 20px 0;">You haven't registered for any cleanup drives yet.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let registeredEventIds = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await checkAuth(['resident']);
+      if (!user) return;
+
+      // Load registered events list first to check statuses
+      await loadMyRegisteredEvents();
+
+      // Load active events
+      await loadEvents();
+    });
+
+    async function loadMyRegisteredEvents() {
+      const data = await fetchAPI('/api/events/my-events');
+      const container = document.getElementById('joined-events-list');
+
+      if (data && data.success) {
+        registeredEventIds = data.registrations.map(r => r.eventId ? r.eventId._id : null);
+        
+        if (data.registrations.length === 0) {
+          container.innerHTML = `<p class="text-muted text-center" style="padding: 20px 0;">You haven't registered for any cleanup drives yet.</p>`;
+          return;
+        }
+
+        container.innerHTML = data.registrations.map(r => {
+          if (!r.eventId) return '';
+          const ev = r.eventId;
+          const statusBadge = r.attended 
+            ? '<span class="badge badge-success">Attended (+Points Awarded)</span>' 
+            : '<span class="badge badge-warning">Registered</span>';
+
+          return `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h4 style="font-size: 0.9rem; font-weight: 700;">${ev.title}</h4>
+                <div class="text-muted" style="font-size: 0.75rem;">
+                  <i class="fas fa-calendar-day"></i> ${formatDate(ev.date)} at ${ev.time} • <i class="fas fa-map-marker-alt"></i> ${ev.location}
+                </div>
+              </div>
+              <div>
+                ${statusBadge}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function loadEvents() {
+      const container = document.getElementById('events-container');
+      const data = await fetchAPI('/api/events');
+
+      if (data && data.success) {
+        if (data.events.length === 0) {
+          container.innerHTML = `<p class="text-muted text-center" style="grid-column: 1 / -1; padding: 40px 0;">No active community campaigns scheduled right now. Check back soon!</p>`;
+          return;
+        }
+
+        container.innerHTML = data.events.map(ev => {
+          const isRegistered = registeredEventIds.includes(ev._id);
+          const isFull = ev.participantsCount >= ev.maxParticipants;
+          
+          let btnHTML = '';
+          if (isRegistered) {
+            btnHTML = `<button class="btn btn-secondary btn-sm" disabled style="opacity: 0.8; width: 100%;"><i class="fas fa-check"></i> Registered</button>`;
+          } else if (isFull) {
+            btnHTML = `<button class="btn btn-secondary btn-sm" disabled style="opacity: 0.5; width: 100%;">Full Capacity</button>`;
+          } else {
+            btnHTML = `<button class="btn btn-primary btn-sm" style="width: 100%;" onclick="registerEvent('${ev._id}')">Join Drive</button>`;
+          }
+
+          return `
+            <div class="card event-card">
+              <div class="event-header">
+                <span class="badge badge-warning" style="margin-bottom: 6px;">
+                  <i class="fas fa-star"></i> Earn ${ev.pointsReward} Eco Pts
+                </span>
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-top: 4px;">${ev.title}</h3>
+              </div>
+              <div class="event-body">
+                <p class="text-secondary" style="font-size: 0.85rem; flex: 1; line-height: 1.4;">${ev.description}</p>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); display: grid; gap: 4px; border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 10px;">
+                  <div><i class="fas fa-calendar-alt" style="color: var(--primary);"></i> Date: ${formatDate(ev.date)}</div>
+                  <div><i class="fas fa-clock" style="color: var(--primary);"></i> Time: ${ev.time}</div>
+                  <div><i class="fas fa-map-marker-alt" style="color: var(--primary);"></i> Location: ${ev.location}</div>
+                  <div><i class="fas fa-users" style="color: var(--primary);"></i> Spot: ${ev.participantsCount} / ${ev.maxParticipants} registered</div>
+                </div>
+              </div>
+              <div style="margin-top: 20px;">
+                ${btnHTML}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = `<p class="text-danger text-center" style="grid-column: 1 / -1; padding: 40px 0;">Failed to load events. Please try again.</p>`;
+      }
+    }
+
+    async function registerEvent(id) {
+      showToast('Registering for event...');
+
+      const data = await fetchAPI(`/api/events/register/${id}`, {
+        method: 'POST'
+      });
+
+      if (data && data.success) {
+        showToast('Successfully registered for campaign!', false);
+        
+        // Reload layouts
+        await loadMyRegisteredEvents();
+        await loadEvents();
+      }
+    }
+  </script>
+</body>
+</html>

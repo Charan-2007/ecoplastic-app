@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deposit Plastic - Plastic Exchange</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .deposit-container {
+      max-width: 600px;
+      margin: 30px auto;
+    }
+    .code-display-card {
+      text-align: center;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+      padding: 40px 30px;
+      border-radius: var(--radius-lg);
+      margin-top: 30px;
+      display: none;
+      animation: popIn 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      box-shadow: var(--shadow-premium);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .deposit-code-text {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      margin: 20px 0;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-md);
+      display: inline-block;
+      border: 1px dashed rgba(255, 255, 255, 0.4);
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 20px;
+      text-align: left;
+    }
+    .info-lbl {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+    .info-val {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    /* Demo Simulator CSS */
+    .demo-simulator {
+      background-color: var(--bg-tertiary);
+      border: 1px dashed var(--primary);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="main-header" class="header"></header>
+
+  <div class="container" style="padding-top: 20px;">
+    <div class="deposit-container">
+      
+      <!-- Back button -->
+      <a href="/dashboard" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-secondary); margin-bottom: 20px;">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </a>
+
+      <div class="card" id="form-card">
+        <h2 style="margin-bottom: 5px;" class="text-gradient-primary">Recycle Plastic</h2>
+        <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 24px;">Enter details to generate your collection code</p>
+
+        <form id="deposit-form">
+          <div class="form-group">
+            <label class="form-label" for="centerSelect">Collection Center</label>
+            <select id="centerSelect" class="form-control" required>
+              <option value="">Choose nearest center...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="plasticType">Plastic Material</label>
+            <select id="plasticType" class="form-control" required>
+              <option value="">Select plastic type...</option>
+              <option value="PET">PET (e.g. Soda/Water Bottles) [15 pts/kg]</option>
+              <option value="HDPE">HDPE (e.g. Milk Jugs, Shampoo Bottles) [15 pts/kg]</option>
+              <option value="LDPE">LDPE (e.g. Squeeze Bottles, Trash Bags) [10 pts/kg]</option>
+              <option value="PP">PP (e.g. Yogurt Containers, Bottle Caps) [10 pts/kg]</option>
+              <option value="PS">PS (e.g. Styrofoam, Plastic Cutlery) [5 pts/kg]</option>
+              <option value="Other">Other / Mixed Plastics [5 pts/kg]</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="weightEstimate">Estimated Weight (kg)</label>
+            <input type="number" id="weightEstimate" class="form-control" placeholder="e.g. 2.5" min="0.1" step="0.1" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top: 10px;">
+            Generate Deposit Code <i class="fas fa-qrcode"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Generated Code display -->
+      <div class="code-display-card" id="code-card">
+        <i class="fas fa-check-circle" style="font-size: 2.5rem; margin-bottom: 10px;"></i>
+        <h3>Deposit Registered!</h3>
+        <p style="font-size: 0.85rem; opacity: 0.9;">Show this code to the collector at the recycling center.</p>
+
+        <div>
+          <div class="deposit-code-text" id="display-code">------</div>
+        </div>
+
+        <div class="info-grid">
+          <div>
+            <span class="info-lbl">Center</span>
+            <div class="info-val" id="display-center">Center Name</div>
+          </div>
+          <div>
+            <span class="info-lbl">Plastic Type</span>
+            <div class="info-val" id="display-type">PET</div>
+          </div>
+          <div>
+            <span class="info-lbl">Est. Weight</span>
+            <div class="info-val" id="display-weight">0 kg</div>
+          </div>
+          <div>
+            <span class="info-lbl">Points Est.</span>
+            <div class="info-val" id="display-points">0 pts</div>
+          </div>
+        </div>
+
+        <button class="btn btn-secondary btn-sm" onclick="resetDepositForm()" style="margin-top: 30px; background: rgba(255,255,255,0.15); border: none; color: #FFFFFF;">
+          Create New Deposit
+        </button>
+      </div>
+
+      <!-- Developer Demo Simulator -->
+      <div class="demo-simulator">
+        <h4 style="margin-bottom: 8px; color: var(--primary);"><i class="fas fa-laptop-code"></i> Presentation Simulator</h4>
+        <p style="font-size: 0.8rem; margin-bottom: 12px; color: var(--text-secondary);">For exam demonstration purposes: simulate how a collection partner scans and verifies this code without logging out.</p>
+        <button id="sim-btn" class="btn btn-secondary btn-sm btn-full" disabled style="opacity: 0.6;">
+          Claim & Verify Code Automatically
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let activeDepositCode = '';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await checkAuth(['resident']);
+      if (!user) return;
+
+      // Load collection centers
+      loadCenters();
+
+      // Submit form
+      const form = document.getElementById('deposit-form');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const centerId = document.getElementById('centerSelect').value;
+        const plasticType = document.getElementById('plasticType').value;
+        const weightKg = document.getElementById('weightEstimate').value;
+
+        showToast('Initiating deposit...');
+
+        const data = await fetchAPI('/api/deposits', {
+          method: 'POST',
+          body: JSON.stringify({ centerId, plasticType, weightKg })
+        });
+
+        if (data && data.success) {
+          activeDepositCode = data.deposit.depositCode;
+          
+          // Fill card details
+          document.getElementById('display-code').textContent = data.deposit.depositCode;
+          document.getElementById('display-center').textContent = document.getElementById('centerSelect').options[document.getElementById('centerSelect').selectedIndex].text.split(' (')[0];
+          document.getElementById('display-type').textContent = data.deposit.plasticType;
+          document.getElementById('display-weight').textContent = data.deposit.weightKg + ' kg';
+          document.getElementById('display-points').textContent = data.deposit.pointsEarned + ' pts';
+
+          // Toggle UI display
+          document.getElementById('form-card').style.display = 'none';
+          document.getElementById('code-card').style.display = 'block';
+
+          // Enable simulator
+          const simBtn = document.getElementById('sim-btn');
+          simBtn.disabled = false;
+          simBtn.style.opacity = '1';
+          
+          showToast('Deposit code generated!', false);
+        }
+      });
+
+      // Presentation Simulator trigger
+      const simBtn = document.getElementById('sim-btn');
+      simBtn.addEventListener('click', async () => {
+        if (!activeDepositCode) return;
+
+        showToast('Simulating collection partner verification...');
+        
+        // We will execute the verification endpoint using a mock collector verification payload.
+        // Wait, the endpoint `/api/deposits/verify` requires a collection partner session.
+        // For demonstration, let's allow it in a testing endpoint, or simulate logging in as collector
+        // and calling verify, then coming back.
+        // To make it fully functional and standard: we can temporarily hit a developer verification API
+        // which bypasses collector check IF the environment is in development, or we can use the regular
+        // `/api/deposits/verify` endpoint. Let's see: if `/api/deposits/verify` checks req.user.role === 'partner',
+        // it will fail for resident user Sarah.
+        // How can we solve this elegantly? We can add a developer presentation endpoint `/api/deposits/sim-verify`
+        // which is open in development mode! That is extremely clean and works. Or we can just log in
+        // as the collector in the background, run the verification, and logout!
+        // Wait, a development developer bypass endpoint `/api/admin/sim-verify` is much simpler and faster.
+        // Let's add this endpoint to `controllers/depositController.js` and `routes/depositRoutes.js`?
+        // Wait! In `controllers/depositController.js` we can add a bypass or we can just make `verifyDeposit` allow admin role too.
+        // Wait! If the simulator hits `/api/deposits/verify`, it expects a partner cookie.
+        // Let's check how we can do it. We can add a bypass route `/api/deposits/sim-verify` that finds the pending deposit,
+        // gets John Collector's user account, and processes the deposit. This is a very clean way to do it!
+        // Let's add that. Let's write the handler first.
+        const res = await fetchAPI('/api/deposits/sim-verify', {
+          method: 'POST',
+          body: JSON.stringify({ depositCode: activeDepositCode })
+        });
+
+        if (res && res.success) {
+          showToast('Simulator: Deposit verified by collector successfully!');
+          setTimeout(() => {
+            window.location.href = '/dashboard';
+          }, 1500);
+        }
+      });
+    });
+
+    async function loadCenters() {
+      const data = await fetchAPI('/api/centers');
+      if (data && data.success) {
+        const select = document.getElementById('centerSelect');
+        data.centers.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c._id;
+          opt.textContent = `${c.name} (${c.address})`;
+          select.appendChild(opt);
+        });
+      }
+    }
+
+    function resetDepositForm() {
+      document.getElementById('deposit-form').reset();
+      document.getElementById('code-card').style.display = 'none';
+      document.getElementById('form-card').style.display = 'block';
+      const simBtn = document.getElementById('sim-btn');
+      simBtn.disabled = true;
+      simBtn.style.opacity = '0.6';
+      activeDepositCode = '';
+    }
+  </script>
+</body>
+</html>
