@@ -3,54 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rewards Store - Plastic Exchange</title>
+  <title>Rewards Marketplace — EcoPlastic</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
   <style>
-    .rewards-layout {
-      display: flex;
-      flex-direction: column;
-      gap: 30px;
-      padding: 30px 0;
-    }
-    .points-balance-card {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-      color: #FFFFFF;
-      padding: 24px;
-      border-radius: var(--radius-md);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: var(--shadow-premium);
-    }
     .rewards-filter {
       display: flex;
-      gap: 10px;
+      gap: var(--space-2);
       overflow-x: auto;
-      padding-bottom: 8px;
+      padding-bottom: var(--space-2);
+      margin-bottom: var(--space-6);
     }
     .filter-chip {
-      padding: 8px 16px;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: 99px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      padding: 6px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
       white-space: nowrap;
       cursor: pointer;
-      transition: var(--transition);
+      transition: all var(--duration-fast) var(--ease-out);
     }
-    .filter-chip:hover, .filter-chip.active {
-      border-color: var(--primary);
-      color: var(--primary);
+    .filter-chip:hover {
+      border-color: var(--border-subtle);
+      background: var(--surface-raised);
     }
     .filter-chip.active {
-      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-surface);
+      font-weight: 600;
     }
     .rewards-grid {
       display: grid;
-      gap: 20px;
+      gap: var(--space-6);
     }
-    @media (min-width: 576px) {
+    @media (min-width: 600px) {
       .rewards-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (min-width: 992px) {
@@ -60,110 +50,124 @@
       display: flex;
       flex-direction: column;
       height: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: var(--space-5);
     }
     .reward-body {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
     }
     .voucher-banner {
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px dashed var(--primary);
-      border-radius: var(--radius-sm);
-      padding: 15px;
+      background: var(--surface-raised);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-control);
+      padding: var(--space-4);
       text-align: center;
-      margin-top: 15px;
+      margin: var(--space-4) 0;
     }
     .voucher-code {
       font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--primary);
-      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-top: var(--space-2);
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <div class="container" style="padding-top: 20px;">
-    <div class="rewards-layout">
-      
-      <!-- Points Banner -->
-      <div class="points-balance-card">
-        <div>
-          <span style="font-size: 0.85rem; uppercase; opacity: 0.9; letter-spacing: 0.5px;">My Wallet Balance</span>
-          <h2 style="font-size: 2rem; margin-top: 4px;" id="user-points">0 pts</h2>
-        </div>
-        <div style="font-size: 2.5rem; opacity: 0.2;"><i class="fas fa-wallet"></i></div>
-      </div>
-
-      <!-- Filters -->
+  <main class="main-wrapper">
+    
+    <!-- Balance Header Card -->
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-8); padding: var(--space-6);">
       <div>
-        <h3 style="font-size: 1.1rem; margin-bottom: 12px;">Browse Rewards</h3>
-        <div class="rewards-filter">
-          <div class="filter-chip active" data-category="all">All Rewards</div>
-          <div class="filter-chip" data-category="grocery"><i class="fas fa-shopping-basket"></i> Groceries</div>
-          <div class="filter-chip" data-category="transport"><i class="fas fa-bus-alt"></i> Transport</div>
-          <div class="filter-chip" data-category="recharge"><i class="fas fa-mobile-alt"></i> Mobile Recharge</div>
-          <div class="filter-chip" data-category="voucher"><i class="fas fa-gift"></i> Gift Vouchers</div>
-        </div>
+        <span class="material-stamp" style="margin-bottom: var(--space-2);"><i class="fa-solid fa-wallet"></i> Verified Balance</span>
+        <h1 style="font-size: 1.75rem; margin-top: var(--space-2); margin-bottom: 2px;">Community Rewards Store</h1>
+        <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0;">Redeem verified recycling points for local merchant discounts.</p>
       </div>
 
-      <!-- Rewards Items Grid -->
-      <div class="rewards-grid" id="rewards-container">
-        <!-- DynLoading -->
-        <div class="text-center text-muted" style="grid-column: 1 / -1; padding: 40px 0;">
-          <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 10px;"></i>
-          <p>Loading available rewards...</p>
-        </div>
+      <div style="text-align: right;">
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Available Points</span>
+        <div class="stat-number num" id="user-points" style="color: var(--accent); font-size: 2rem;">0 pts</div>
       </div>
-
-      <!-- Claimed Vouchers history -->
-      <div class="card" style="margin-top: 20px;">
-        <h3 style="font-size: 1.1rem; margin-bottom: 15px;"><i class="fas fa-history"></i> My Claimed Vouchers</h3>
-        <div id="vouchers-history-container" style="display: flex; flex-direction: column; gap: 12px;">
-          <p class="text-muted" style="font-size: 0.85rem; text-align: center; padding: 20px 0;">You haven't claimed any reward vouchers yet.</p>
-        </div>
-      </div>
-
     </div>
-  </div>
+
+    <!-- Category Filter Chips -->
+    <div>
+      <div class="rewards-filter">
+        <div class="filter-chip active" data-category="all">All Offers</div>
+        <div class="filter-chip" data-category="grocery"><i class="fa-solid fa-basket-shopping"></i> Groceries & Food</div>
+        <div class="filter-chip" data-category="transport"><i class="fa-solid fa-bus"></i> Transit & Fuel</div>
+        <div class="filter-chip" data-category="recharge"><i class="fa-solid fa-mobile-screen"></i> Mobile Recharge</div>
+        <div class="filter-chip" data-category="voucher"><i class="fa-solid fa-gift"></i> Merchant Vouchers</div>
+      </div>
+    </div>
+
+    <!-- Rewards Items Grid -->
+    <div class="rewards-grid" id="rewards-container" style="margin-bottom: var(--space-12);">
+      <div class="text-center text-muted" style="grid-column: 1 / -1; padding: 40px 0; font-size: 0.875rem;">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.25rem; margin-bottom: 10px; display: block;"></i>
+        <span>Loading merchant reward inventory...</span>
+      </div>
+    </div>
+
+    <!-- Claimed Vouchers History -->
+    <div class="card">
+      <div style="margin-bottom: var(--space-4);">
+        <h3 style="font-size: 1.125rem; margin-bottom: 2px;">Claimed Merchant Vouchers</h3>
+        <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0;">Active discount codes to present at participating businesses.</p>
+      </div>
+      <div id="vouchers-history-container" style="display: flex; flex-direction: column;">
+        <p class="text-muted text-center" style="font-size: 0.875rem; padding: 24px 0;">No vouchers redeemed yet.</p>
+      </div>
+    </div>
+
+  </main>
 
   <!-- Confirm Redemption Modal -->
   <div class="modal" id="confirm-modal">
     <div class="modal-content">
-      <i class="fas fa-times modal-close" onclick="closeModal('confirm-modal')"></i>
-      <h3 style="margin-bottom: 10px;" class="text-gradient-primary">Confirm Redemption</h3>
-      <p class="text-secondary" style="font-size: 0.9rem;" id="confirm-modal-text">Are you sure you want to redeem this reward?</p>
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
+      <div class="modal-header">
+        <h3 style="font-size: 1.125rem; margin: 0;">Confirm Voucher Redemption</h3>
+        <button class="modal-close-btn" onclick="closeModal('confirm-modal')">&times;</button>
+      </div>
+      <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;" id="confirm-modal-text">
+        Are you sure you want to redeem this reward?
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6);">
         <button class="btn btn-secondary btn-sm" onclick="closeModal('confirm-modal')">Cancel</button>
-        <button class="btn btn-primary btn-sm" id="confirm-redeem-btn">Redeem Now</button>
+        <button class="btn btn-primary btn-sm" id="confirm-redeem-btn">Confirm Redemption</button>
       </div>
     </div>
   </div>
 
   <!-- Success Modal -->
   <div class="modal" id="success-modal">
-    <div class="modal-content text-center" style="max-width: 400px;">
-      <i class="fas fa-times modal-close" onclick="closeModal('success-modal')"></i>
-      <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 10px auto 20px auto;">
-        <i class="fas fa-gift"></i>
+    <div class="modal-content text-center" style="max-width: 420px;">
+      <div class="modal-header">
+        <span class="material-stamp" style="margin: 0;">[VOUCHER MINTED]</span>
+        <button class="modal-close-btn" onclick="closeModal('success-modal')">&times;</button>
       </div>
-      <h3 style="margin-bottom: 8px;">Redemption Successful!</h3>
-      <p class="text-secondary" style="font-size: 0.85rem;">Use this voucher code at checkout to claim your discount.</p>
+      
+      <h3 style="font-size: 1.25rem; margin-top: var(--space-3); margin-bottom: var(--space-1);">Redemption Successful</h3>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">Present this coupon code at checkout to claim your discount.</p>
       
       <div class="voucher-banner">
-        <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.5px;">Your Voucher Code</span>
-        <div class="voucher-code" id="success-voucher-code">GM-ORG15-XXXXX</div>
+        <span style="font-size: 0.6875rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; display: block;">Authorized Coupon Code</span>
+        <div class="voucher-code" id="success-voucher-code">ECO-XXXXXX</div>
       </div>
       
-      <button class="btn btn-primary btn-sm btn-full" style="margin-top: 24px;" onclick="closeModal('success-modal')">
-        Great, Thank You!
+      <button class="btn btn-primary btn-sm btn-full" onclick="closeModal('success-modal')">
+        Done
       </button>
     </div>
   </div>
@@ -181,16 +185,11 @@
       const user = await checkAuth(['resident']);
       if (!user) return;
 
-      // Set points text
-      document.getElementById('user-points').textContent = user.residentProfile.points.toLocaleString() + ' pts';
+      document.getElementById('user-points').textContent = (user.residentProfile.points || 0).toLocaleString() + ' pts';
 
-      // Load rewards from database
       loadRewards();
-
-      // Load claimed vouchers
       loadVouchersHistory();
 
-      // Setup filter chip click listeners
       const chips = document.querySelectorAll('.filter-chip');
       chips.forEach(chip => {
         chip.addEventListener('click', () => {
@@ -201,7 +200,6 @@
         });
       });
 
-      // Confirm button handler
       document.getElementById('confirm-redeem-btn').addEventListener('click', processRedeem);
     });
 
@@ -211,7 +209,7 @@
         activeRewards = data.rewards;
         filterRewards();
       } else {
-        document.getElementById('rewards-container').innerHTML = `<p class="text-danger text-center" style="grid-column: 1 / -1; padding: 40px 0;">Failed to load rewards store.</p>`;
+        document.getElementById('rewards-container').innerHTML = `<p class="text-danger text-center" style="grid-column: 1 / -1; padding: 40px 0; font-size: 0.875rem;">Unable to load rewards store.</p>`;
       }
     }
 
@@ -222,26 +220,28 @@
         : activeRewards.filter(r => r.category === selectedCategory);
 
       if (filtered.length === 0) {
-        container.innerHTML = `<p class="text-muted text-center" style="grid-column: 1 / -1; padding: 40px 0;">No rewards found in this category.</p>`;
+        container.innerHTML = `<p class="text-muted text-center" style="grid-column: 1 / -1; padding: 40px 0; font-size: 0.875rem;">No rewards found in this category.</p>`;
         return;
       }
 
       container.innerHTML = filtered.map(r => `
-        <div class="card reward-card">
+        <div class="reward-card">
           <div class="reward-body">
-            <span class="badge ${getCategoryBadgeClass(r.category)}" style="align-self: flex-start;">
-              ${r.category.toUpperCase()}
-            </span>
-            <h3 style="font-size: 1.1rem; margin-top: 5px;">${r.title}</h3>
-            <p class="text-secondary" style="font-size: 0.85rem; flex: 1;">${r.description}</p>
-            <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between;">
-              <span>Sponsor: ${r.sponsorId ? r.sponsorId.name : 'Platform'}</span>
-              <span>Stock: ${r.stock} left</span>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="badge ${getCategoryBadgeClass(r.category)}">
+                ${r.category.toUpperCase()}
+              </span>
+              <span class="num text-muted" style="font-size: 0.75rem;">Stock: ${r.stock} left</span>
+            </div>
+            <h3 style="font-size: 1.0625rem; margin-top: 4px;">${r.title}</h3>
+            <p style="font-size: 0.8125rem; color: var(--text-secondary); flex: 1;">${r.description}</p>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">
+              Sponsor: <strong>${r.sponsorId ? r.sponsorId.name : 'Platform'}</strong>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: auto;">
-            <div style="font-weight: 800; color: var(--primary); font-size: 1.15rem;">
-              ${r.costPoints} <span style="font-size: 0.75rem; font-weight: 500;">pts</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-hairline); padding-top: var(--space-3); margin-top: auto;">
+            <div style="font-family: var(--font-mono); font-weight: 600; color: var(--accent); font-size: 1.125rem;">
+              ${r.costPoints} <span style="font-size: 0.75rem; font-weight: 400; color: var(--text-muted);">pts</span>
             </div>
             <button class="btn btn-primary btn-sm" onclick="openRedeemConfirm('${r._id}', '${r.title}', ${r.costPoints})">
               Redeem
@@ -255,35 +255,30 @@
       if (cat === 'grocery') return 'badge-success';
       if (cat === 'transport') return 'badge-secondary';
       if (cat === 'recharge') return 'badge-warning';
-      return 'badge-danger';
+      return 'badge-secondary';
     }
 
     function openRedeemConfirm(id, title, cost) {
       selectedRewardId = id;
-      document.getElementById('confirm-modal-text').innerHTML = `Are you sure you want to redeem <strong>${title}</strong> for <strong>${cost} Eco Points</strong>? This points will be deducted immediately.`;
+      document.getElementById('confirm-modal-text').innerHTML = `Redeem <strong>${title}</strong> for <strong>${cost} Eco Points</strong>? Points will be deducted immediately from your balance.`;
       openModal('confirm-modal');
     }
 
     async function processRedeem() {
       if (!selectedRewardId) return;
       closeModal('confirm-modal');
-      showToast('Processing redemption...');
+      showToast('Processing voucher claim...', 'info');
 
       const data = await fetchAPI(`/api/rewards/redeem/${selectedRewardId}`, {
         method: 'POST'
       });
 
       if (data && data.success) {
-        showToast('Redemption successful!', false);
-        
-        // Update Points display
+        showToast('Voucher redeemed successfully.', 'success');
         document.getElementById('user-points').textContent = data.pointsRemaining.toLocaleString() + ' pts';
-        
-        // Show success code
         document.getElementById('success-voucher-code').textContent = data.voucherCode;
         openModal('success-modal');
 
-        // Reload data
         loadRewards();
         loadVouchersHistory();
       }
@@ -300,17 +295,17 @@
           const badgeText = isExpired ? 'Expired' : 'Active';
 
           return `
-            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border-color);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--border-hairline);">
               <div style="flex: 1; min-width: 200px;">
-                <h4 style="font-size: 0.9rem; font-weight: 600;">${v.rewardId.title}</h4>
-                <div class="text-muted" style="font-size: 0.75rem;">
+                <h4 style="font-size: 0.875rem;">${v.rewardId.title}</h4>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">
                   Sponsor: ${v.rewardId.sponsorId ? v.rewardId.sponsorId.name : 'Platform'} • Claimed: ${formatDate(v.redeemedAt)}
                 </div>
               </div>
-              <div style="display: flex; gap: 15px; align-items: center;">
+              <div style="display: flex; gap: var(--space-4); align-items: center;">
                 <div style="text-align: right;">
-                  <div style="font-family: monospace; font-size: 1rem; font-weight: 700; color: var(--primary);">${v.voucherCode}</div>
-                  <div style="font-size: 0.7rem; color: var(--text-muted);">Expiry: ${formatDate(v.rewardId.expiryDate)}</div>
+                  <div class="mono num" style="font-weight: 600; color: var(--accent); font-size: 0.9375rem;">${v.voucherCode}</div>
+                  <div style="font-size: 0.6875rem; color: var(--text-muted);">Expires: ${formatDate(v.rewardId.expiryDate)}</div>
                 </div>
                 <span class="badge ${badgeClass}">${badgeText}</span>
               </div>
@@ -320,7 +315,6 @@
       }
     }
 
-    // Modal Helpers
     function openModal(id) {
       document.getElementById(id).classList.add('active');
     }

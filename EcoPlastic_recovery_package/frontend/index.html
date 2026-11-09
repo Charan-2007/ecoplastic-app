@@ -3,705 +3,352 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoPlastic — Reduce, Refill, Recycle & Earn Rewards</title>
-  <meta name="description" content="EcoPlastic helps students, households, shopkeepers, and vendors reduce single-use plastic usage through tracking, eco-alternatives, refill hubs, community challenges, and rewards.">
+  <title>EcoPlastic — Verified Municipal Plastics Exchange</title>
+  <meta name="description" content="EcoPlastic connects residents, collection depots, and local businesses to verify plastic recycling and reward measurable community impact.">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#10B981">
-  <link rel="apple-touch-icon" href="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=192">
+  <meta name="theme-color" content="#059669">
 </head>
 <body>
 
-  <!-- Ambient Animated Background Blobs -->
-  <div class="bg-blob bg-blob-1"></div>
-  <div class="bg-blob bg-blob-2"></div>
-  <div class="bg-blob bg-blob-3"></div>
-
-  <!-- Top Glassmorphism Navigation -->
-  <nav class="navbar">
-    <div class="brand-logo">
-      <i class="fa-solid fa-leaf"></i>
-      <span>EcoPlastic</span>
-    </div>
-
-    <div class="nav-actions">
-      <a href="/apk-generator.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.85rem;" title="Download Android APK">
-        <i class="fa-solid fa-mobile-screen-button"></i> Get APK
-      </a>
-
-      <div class="user-points-pill" title="Your Eco Points">
-        <i class="fa-solid fa-coins"></i>
-        <span id="userPointsDisplay">380 pts</span>
-      </div>
-
-      <button class="theme-toggle" id="themeToggleBtn" title="Toggle Light/Dark Theme">
-        <i class="fa-solid fa-moon"></i>
-      </button>
-
-      <div class="user-badge" id="userProfileBadge">
-        <div class="user-badge-avatar">EW</div>
-        <span style="font-weight: 600; font-size: 0.9rem;" id="userNameDisplay">Eco Warrior</span>
-      </div>
-    </div>
-  </nav>
+  <!-- Top Navigation Bar -->
+  <header id="main-header" class="header"></header>
 
   <!-- Main Container -->
   <main class="main-wrapper">
 
-    <!-- Hero Header & Section Title -->
-    <div class="section-title-wrap">
-      <span class="section-tag"><i class="fa-solid fa-seedling"></i> Sustainable Living Platform</span>
-      <h1 class="section-title">Reduce Plastic. Earn Rewards. Build a Cleaner World.</h1>
-      <p class="section-subtitle">Empowering students, households, shopkeepers, street vendors, and communities to eliminate single-use plastic.</p>
-    </div>
-
-    <!-- Live Impact Summary Banner Cards -->
-    <div class="grid-4" style="margin-bottom: 36px;">
-      <div class="glass-card stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-award"></i></div>
-        <div>
-          <div class="stat-number" id="userPointsStat">380</div>
-          <div class="stat-label">Eco Points Earned</div>
+    <!-- Hero Section (Unslop Split Layout) -->
+    <section style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--space-8); align-items: center; margin-bottom: var(--space-12);" class="grid-2">
+      <div>
+        <div style="margin-bottom: var(--space-3);">
+          <span class="material-stamp"><i class="fa-solid fa-scale-balanced"></i> Verified Circular Exchange</span>
+        </div>
+        <h1 style="font-size: 2.25rem; font-weight: 600; line-height: 1.2; margin-bottom: var(--space-4);">
+          Turn sorted plastics into verified community rewards.
+        </h1>
+        <p style="font-size: 1rem; color: var(--text-secondary); margin-bottom: var(--space-6); max-width: 500px;">
+          EcoPlastic connects households and local vendors with licensed collection depots. Weigh your recyclables at drop-off or doorstep pickup, verify kilograms, and redeem local discounts.
+        </p>
+        <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+          <a href="/signup.html" class="btn btn-primary">
+            <span>Create Resident Account</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="/centers.html" class="btn btn-secondary">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Find Collection Centers</span>
+          </a>
         </div>
       </div>
 
-      <div class="glass-card stat-card">
-        <div class="stat-icon cyan"><i class="fa-solid fa-shield-cat"></i></div>
-        <div>
-          <div class="stat-number">70 Items</div>
-          <div class="stat-label">Plastics Avoided</div>
-        </div>
-      </div>
-
-      <div class="glass-card stat-card">
-        <div class="stat-icon amber"><i class="fa-solid fa-cloud-sun"></i></div>
-        <div>
-          <div class="stat-number" id="userCo2Display">18.5 kg</div>
-          <div class="stat-label">CO₂ Offset</div>
-        </div>
-      </div>
-
-      <div class="glass-card stat-card">
-        <div class="stat-icon purple"><i class="fa-solid fa-fire"></i></div>
-        <div>
-          <div class="stat-number" id="userStreakDisplay">5 Days</div>
-          <div class="stat-label">Active Eco Streak</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Inline SVG Filter for Real Gooey Liquid Surface Tension Effect -->
-    <svg style="visibility: hidden; position: absolute; width: 0; height: 0;" aria-hidden="true">
-      <defs>
-        <filter id="gooey-morph-filter">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
-          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo" />
-          <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
-        </filter>
-      </defs>
-    </svg>
-
-    <!-- Feature Navigation Tabs with Gooey Liquid Pill Backdrop -->
-    <div class="feature-tabs-wrapper">
-      <div class="feature-tabs" id="featureTabsContainer">
-        <div class="gooey-bg-layer" id="gooeyBgLayer">
-          <div class="gooey-bubble-main" id="gooeyBubbleMain"></div>
-          <div class="gooey-bubble-target" id="gooeyBubbleTarget"></div>
-          <div class="gooey-bubble-bridge" id="gooeyBubbleBridge"></div>
-        </div>
-
-        <button class="tab-btn active" data-tab="tracker"><i class="fa-solid fa-chart-line"></i> Plastic Tracker</button>
-        <button class="tab-btn" data-tab="alternatives"><i class="fa-solid fa-bag-shopping"></i> Eco Alternatives</button>
-        <button class="tab-btn" data-tab="refill"><i class="fa-solid fa-location-dot"></i> Refill & Recycling</button>
-        <button class="tab-btn" data-tab="rewards"><i class="fa-solid fa-gift"></i> Rewards</button>
-        <button class="tab-btn" data-tab="challenges"><i class="fa-solid fa-trophy"></i> Community Challenges</button>
-        <button class="tab-btn" data-tab="segregation"><i class="fa-solid fa-recycle"></i> Waste Segregation</button>
-        <button class="tab-btn" data-tab="report"><i class="fa-solid fa-camera-retro"></i> Report Pollution</button>
-        <button class="tab-btn" data-tab="learn"><i class="fa-solid fa-graduation-cap"></i> Learning Hub</button>
-      </div>
-    </div>
-
-    <!-- FEATURE 1: PLASTIC USAGE TRACKER -->
-    <div class="tab-content active" id="tab-tracker">
-      <div class="grid-2">
-        <div class="glass-card">
-          <h3 style="font-size: 1.3rem; margin-bottom: 6px;"><i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> Daily Plastic Usage Logger</h3>
-          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Record how many single-use plastic items you used today.</p>
-
-          <div class="tracker-item-card">
-            <div class="tracker-item-info">
-              <div class="tracker-item-icon"><i class="fa-solid fa-box-tissue"></i></div>
-              <div>
-                <div style="font-weight: 700;">Plastic Carry Bags</div>
-                <div style="font-size: 0.8rem; color: var(--text-muted);">Grocery & retail bags</div>
-              </div>
+      <!-- Real Product Preview in Code (The Moment: Calibrated Intake Balance) -->
+      <div>
+        <div class="card" style="border: 1px solid var(--border-subtle); background: var(--surface);">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-hairline); padding-bottom: var(--space-3); margin-bottom: var(--space-4);">
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+              <i class="fa-solid fa-circle-check" style="color: var(--accent);"></i>
+              <span style="font-weight: 600; font-size: 0.875rem;">Intake Balance Slip</span>
             </div>
-            <div class="qty-counter">
-              <button class="qty-btn tracker-qty-btn" data-type="bags" data-action="minus">-</button>
-              <span class="qty-value" id="qty-bags">0</span>
-              <button class="qty-btn tracker-qty-btn" data-type="bags" data-action="plus">+</button>
+            <span class="material-stamp">[PETE-01 // SCALE 04]</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-4);">
+            <div style="background: var(--surface-raised); padding: var(--space-3); border-radius: var(--radius-control);">
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">VERIFIED WEIGHT</span>
+              <strong style="font-size: 1.375rem; font-family: var(--font-mono); color: var(--text-primary);">4.2 <span style="font-size: 0.875rem; font-weight: 400; color: var(--text-muted);">kg</span></strong>
+            </div>
+            <div style="background: var(--surface-raised); padding: var(--space-3); border-radius: var(--radius-control);">
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">REWARD CREDITED</span>
+              <strong style="font-size: 1.375rem; font-family: var(--font-mono); color: var(--accent);">+84 <span style="font-size: 0.875rem; font-weight: 400; color: var(--text-muted);">pts</span></strong>
             </div>
           </div>
 
-          <div class="tracker-item-card">
-            <div class="tracker-item-info">
-              <div class="tracker-item-icon"><i class="fa-solid fa-bottle-water"></i></div>
-              <div>
-                <div style="font-weight: 700;">Plastic Water Bottles</div>
-                <div style="font-size: 0.8rem; color: var(--text-muted);">Disposable PET bottles</div>
-              </div>
-            </div>
-            <div class="qty-counter">
-              <button class="qty-btn tracker-qty-btn" data-type="bottles" data-action="minus">-</button>
-              <span class="qty-value" id="qty-bottles">0</span>
-              <button class="qty-btn tracker-qty-btn" data-type="bottles" data-action="plus">+</button>
-            </div>
-          </div>
-
-          <div class="tracker-item-card">
-            <div class="tracker-item-info">
-              <div class="tracker-item-icon"><i class="fa-solid fa-cup-togo"></i></div>
-              <div>
-                <div style="font-weight: 700;">Plastic Cups & Straws</div>
-                <div style="font-size: 0.8rem; color: var(--text-muted);">Beverage cups & cutlery</div>
-              </div>
-            </div>
-            <div class="qty-counter">
-              <button class="qty-btn tracker-qty-btn" data-type="cups" data-action="minus">-</button>
-              <span class="qty-value" id="qty-cups">0</span>
-              <button class="qty-btn tracker-qty-btn" data-type="cups" data-action="plus">+</button>
-            </div>
-          </div>
-
-          <div class="tracker-item-card">
-            <div class="tracker-item-info">
-              <div class="tracker-item-icon"><i class="fa-solid fa-utensils"></i></div>
-              <div>
-                <div style="font-weight: 700;">Food Packaging & Wrappers</div>
-                <div style="font-size: 0.8rem; color: var(--text-muted);">Takeout containers</div>
-              </div>
-            </div>
-            <div class="qty-counter">
-              <button class="qty-btn tracker-qty-btn" data-type="packaging" data-action="minus">-</button>
-              <span class="qty-value" id="qty-packaging">0</span>
-              <button class="qty-btn tracker-qty-btn" data-type="packaging" data-action="plus">+</button>
-            </div>
-          </div>
-
-          <button class="btn btn-primary" id="saveDailyLogBtn" style="width: 100%; margin-top: 10px;">
-            <i class="fa-solid fa-floppy-disk"></i> Save Today's Log
-          </button>
-        </div>
-
-        <div class="glass-card">
-          <h3 style="font-size: 1.3rem; margin-bottom: 6px;"><i class="fa-solid fa-chart-area" style="color: var(--secondary);"></i> Weekly Reduction Report</h3>
-          <p style="color: var(--text-muted); font-size: 0.9rem;">Your plastic consumption trend over the past 7 days.</p>
-
-          <div class="chart-box">
-            <svg class="chart-svg" id="trackerChartSvg" viewBox="0 0 600 180"></svg>
-          </div>
-
-          <div style="margin-top: 20px; padding: 16px; background: rgba(16,185,129,0.1); border-radius: var(--radius-md); border-left: 4px solid var(--primary);">
-            <div style="font-weight: 700; color: var(--primary-dark);">💡 Eco Insight</div>
-            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">You used 45% less plastic this week compared to last week! You are on track to earn the <strong>"Zero Plastic Hero"</strong> badge!</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8125rem; color: var(--text-secondary); border-top: 1px solid var(--border-hairline); padding-top: var(--space-3);">
+            <span>Depot: <strong>Central Tokyo Center</strong></span>
+            <span class="mono text-muted">ID: DEP-4912</span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- FEATURE 2: ECO-FRIENDLY ALTERNATIVES -->
-    <div class="tab-content" id="tab-alternatives">
-      <div class="section-title-wrap">
-        <h2 style="font-size: 1.8rem; margin-bottom: 6px;">Smart Eco-Friendly Alternatives</h2>
-        <p class="section-subtitle">Make easy everyday swaps to eliminate single-use plastic waste.</p>
-      </div>
-
-      <div class="grid-4">
-        <div class="glass-card alt-card">
-          <div>
-            <span class="alt-badge">Saves ~300 Bags/yr</span>
-            <img src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=400" class="alt-img" alt="Cloth Bag">
-            <h4 style="font-size: 1.15rem; margin-bottom: 6px;">Cotton Cloth Tote Bag</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Replace plastic shopping bags with durable, washable organic cotton totes.</p>
+    <!-- Factual Impact Ledger Cards -->
+    <section style="margin-bottom: var(--space-12);">
+      <div class="grid-4 grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Eco Points Balance</span>
+            <i class="fa-solid fa-coins stat-icon"></i>
           </div>
-          <button class="btn btn-secondary swap-pledge-btn" data-id="s1"><i class="fa-solid fa-plus"></i> Pledge Swap</button>
+          <div class="stat-number num" id="userPointsStat">380</div>
+          <span class="stat-subtext">Verified resident ledger</span>
         </div>
 
-        <div class="glass-card alt-card">
-          <div>
-            <span class="alt-badge">Saves ~160 Bottles/yr</span>
-            <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&q=80&w=400" class="alt-img" alt="Steel Bottle">
-            <h4 style="font-size: 1.15rem; margin-bottom: 6px;">Stainless Steel Insulated Bottle</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Keeps water cold for 24 hours while eliminating disposable PET water bottles.</p>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Plastics Avoided</span>
+            <i class="fa-solid fa-cube stat-icon"></i>
           </div>
-          <button class="btn btn-secondary swap-pledge-btn" data-id="s2"><i class="fa-solid fa-plus"></i> Pledge Swap</button>
+          <div class="stat-number num">70 Items</div>
+          <span class="stat-subtext">Logged by household</span>
         </div>
 
-        <div class="glass-card alt-card">
-          <div>
-            <span class="alt-badge">100% Biodegradable</span>
-            <img src="https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?auto=format&fit=crop&q=80&w=400" class="alt-img" alt="Bamboo Toothbrush">
-            <h4 style="font-size: 1.15rem; margin-bottom: 6px;">Bamboo Toothbrush</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Replace plastic handles that take 500+ years to decompose in landfills.</p>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">CO₂ Offset</span>
+            <i class="fa-solid fa-leaf stat-icon"></i>
           </div>
-          <button class="btn btn-secondary swap-pledge-btn" data-id="s3"><i class="fa-solid fa-plus"></i> Pledge Swap</button>
+          <div class="stat-number num" id="userCo2Display">18.5 kg</div>
+          <span class="stat-subtext">Calculated reduction</span>
         </div>
 
-        <div class="glass-card alt-card">
-          <div>
-            <span class="alt-badge">Zero Waste Packaging</span>
-            <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400" class="alt-img" alt="Beeswax Wraps">
-            <h4 style="font-size: 1.15rem; margin-bottom: 6px;">Reusable Beeswax Wraps</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Natural alternative to plastic cling wrap for food storage and lunchboxes.</p>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Active Streak</span>
+            <i class="fa-solid fa-calendar-check stat-icon"></i>
           </div>
-          <button class="btn btn-secondary swap-pledge-btn" data-id="s4"><i class="fa-solid fa-plus"></i> Pledge Swap</button>
-        </div>
-
-        <div class="glass-card alt-card">
-          <div>
-            <span class="alt-badge">100% Recyclable</span>
-            <img src="https://images.unsplash.com/photo-1543083503-4f9342555511?auto=format&fit=crop&q=80&w=400" class="alt-img" alt="Glass Containers">
-            <h4 style="font-size: 1.15rem; margin-bottom: 6px;">Glass Meal Prep Containers</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Replace takeaway plastic containers with safe, durable, and clean borosilicate glass.</p>
-          </div>
-          <button class="btn btn-secondary swap-pledge-btn" data-id="s5"><i class="fa-solid fa-plus"></i> Pledge Swap</button>
-        </div>
-
-        <div class="glass-card alt-card">
-          <div>
-            <span class="alt-badge">Travel Friendly</span>
-            <img src="https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?auto=format&fit=crop&q=80&w=400" class="alt-img" alt="Bamboo Cutlery">
-            <h4 style="font-size: 1.15rem; margin-bottom: 6px;">Reusable Bamboo Cutlery</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Stop using single-use plastic forks and spoons. Includes travel canvas pouch.</p>
-          </div>
-          <button class="btn btn-secondary swap-pledge-btn" data-id="s6"><i class="fa-solid fa-plus"></i> Pledge Swap</button>
-        </div>
-
-        <div class="glass-card alt-card">
-          <div>
-            <span class="alt-badge">Saves ~3 Bottles</span>
-            <img src="https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&q=80&w=400" class="alt-img" alt="Shampoo Bar">
-            <h4 style="font-size: 1.15rem; margin-bottom: 6px;">Zero-Waste Shampoo Bar</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Highly concentrated solid shampoo bar. Eliminates plastic bottles entirely.</p>
-          </div>
-          <button class="btn btn-secondary swap-pledge-btn" data-id="s7"><i class="fa-solid fa-plus"></i> Pledge Swap</button>
-        </div>
-
-        <div class="glass-card alt-card">
-          <div>
-            <span class="alt-badge">Saves ~500 Ziplocks</span>
-            <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&q=80&w=400" class="alt-img" alt="Silicone Bags">
-            <h4 style="font-size: 1.15rem; margin-bottom: 6px;">Reusable Silicone Stasher Bags</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Leakproof, washable replacement for single-use plastic ziplock storage bags.</p>
-          </div>
-          <button class="btn btn-secondary swap-pledge-btn" data-id="s8"><i class="fa-solid fa-plus"></i> Pledge Swap</button>
+          <div class="stat-number num" id="userStreakDisplay">5 Days</div>
+          <span class="stat-subtext">Consecutive participation</span>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- FEATURE 3: NEARBY REFILL & RECYCLING HUBS -->
-    <div class="tab-content" id="tab-refill">
-      <div class="section-title-wrap">
-        <h2 style="font-size: 1.8rem; margin-bottom: 6px;">Nearby Refill & Recycling Centers</h2>
-        <p class="section-subtitle">Find local water refill stations, zero-waste bulk grocery stores, and plastic recycling points.</p>
+    <!-- Clean Tool Tabs Navigation -->
+    <section>
+      <div class="subnav-tabs" id="featureTabsContainer">
+        <button class="subnav-tab-btn tab-btn active" data-tab="tracker">
+          <i class="fa-solid fa-chart-line"></i> Daily Tracker
+        </button>
+        <button class="subnav-tab-btn tab-btn" data-tab="segregation">
+          <i class="fa-solid fa-magnifying-glass"></i> Waste Sorter & AI
+        </button>
+        <button class="subnav-tab-btn tab-btn" data-tab="alternatives">
+          <i class="fa-solid fa-repeat"></i> Eco Swaps
+        </button>
+        <button class="subnav-tab-btn tab-btn" data-tab="report">
+          <i class="fa-solid fa-camera"></i> Pollution Reports
+        </button>
+        <button class="subnav-tab-btn tab-btn" data-tab="learn">
+          <i class="fa-solid fa-book-open"></i> Waste Knowledge
+        </button>
       </div>
 
-      <div class="feature-tabs" style="margin-bottom: 24px;">
-        <button class="tab-btn active hub-filter-btn" data-filter="all">All Locations</button>
-        <button class="tab-btn hub-filter-btn" data-filter="refill"><i class="fa-solid fa-droplet"></i> Water Refill</button>
-        <button class="tab-btn hub-filter-btn" data-filter="bulk"><i class="fa-solid fa-wheat-awn"></i> Zero-Waste Grocery</button>
-        <button class="tab-btn hub-filter-btn" data-filter="recycle"><i class="fa-solid fa-recycle"></i> Recycling Hub</button>
-      </div>
+      <!-- TAB 1: PLASTIC USAGE TRACKER -->
+      <div class="tab-content active" id="tab-tracker">
+        <div class="grid-2 grid">
+          <div class="card">
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--space-2);">Log Single-Use Items</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-4);">Track items used today to audit your plastic footprint.</p>
 
-      <div class="grid-3" id="hubsContainer">
-        <div class="glass-card hub-card" data-type="refill">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <span class="alt-badge" style="background: rgba(6,182,212,0.15); color: var(--secondary);"><i class="fa-solid fa-droplet"></i> Free Water Refill</span>
-            <span style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">0.4 km away</span>
-          </div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">PureFlow Public Water Station</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;"><i class="fa-solid fa-location-dot"></i> Gate 2, Central Metro Station, Sector 12</p>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 4px;"><i class="fa-solid fa-clock"></i> <strong>Hours:</strong> Mon-Sun: 6:00 AM - 11:00 PM</div>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;"><i class="fa-solid fa-phone"></i> <strong>Phone:</strong> +1 (555) 789-0123</div>
-          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;"><strong>Services:</strong> Chilled RO Water, Bring Your Own Bottle (BYOB)</div>
-          <button class="btn btn-secondary" style="width: 100%;" onclick="alert('Navigating to PureFlow Station...')"><i class="fa-solid fa-diamond-turn-right"></i> Get Directions</button>
-        </div>
-
-        <div class="glass-card hub-card" data-type="bulk">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <span class="alt-badge" style="background: rgba(245,158,11,0.15); color: var(--accent);"><i class="fa-solid fa-wheat-awn"></i> Zero-Waste Grocery</span>
-            <span style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">1.2 km away</span>
-          </div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">EarthFirst Package-Free Store</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;"><i class="fa-solid fa-location-dot"></i> Shop 45, Green Park Market, Sector 5</p>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 4px;"><i class="fa-solid fa-clock"></i> <strong>Hours:</strong> Mon-Sat: 10:00 AM - 8:00 PM</div>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;"><i class="fa-solid fa-phone"></i> <strong>Phone:</strong> +1 (555) 234-5678</div>
-          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;"><strong>Services:</strong> Grains, Oils, Shampoos by weight in cloth/glass</div>
-          <button class="btn btn-secondary" style="width: 100%;" onclick="alert('Navigating to EarthFirst Store...')"><i class="fa-solid fa-diamond-turn-right"></i> Get Directions</button>
-        </div>
-
-        <div class="glass-card hub-card" data-type="recycle">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <span class="alt-badge" style="background: rgba(16,185,129,0.15); color: var(--primary);"><i class="fa-solid fa-recycle"></i> Plastic Recycling Hub</span>
-            <span style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">2.0 km away</span>
-          </div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">GreenLife Recycling Center</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;"><i class="fa-solid fa-location-dot"></i> 12 Elm Street, Downtown District</p>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 4px;"><i class="fa-solid fa-clock"></i> <strong>Hours:</strong> Mon-Sat: 8:00 AM - 6:00 PM</div>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;"><i class="fa-solid fa-phone"></i> <strong>Phone:</strong> +1 (555) 123-4567</div>
-          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;"><strong>Accepts:</strong> PET Bottles, HDPE Jugs, Plastic Wrappers, LDPE Bags</div>
-          <button class="btn btn-secondary" style="width: 100%;" onclick="alert('Navigating to GreenLife Recycling Center...')"><i class="fa-solid fa-diamond-turn-right"></i> Get Directions</button>
-        </div>
-
-        <div class="glass-card hub-card" data-type="bulk">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <span class="alt-badge" style="background: rgba(245,158,11,0.15); color: var(--accent);"><i class="fa-solid fa-wheat-awn"></i> Zero-Waste Grocery</span>
-            <span style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">1.8 km away</span>
-          </div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">EcoRecharge Zero-Waste Hub</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;"><i class="fa-solid fa-location-dot"></i> 78 Maple Avenue, Industrial Estate</p>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 4px;"><i class="fa-solid fa-clock"></i> <strong>Hours:</strong> Mon-Sat: 8:00 AM - 5:00 PM</div>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;"><i class="fa-solid fa-phone"></i> <strong>Phone:</strong> +1 (555) 456-7890</div>
-          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;"><strong>Services:</strong> Liquid detergents, dish soaps, and body wash refills.</div>
-          <button class="btn btn-secondary" style="width: 100%;" onclick="alert('Navigating to EcoRecharge Hub...')"><i class="fa-solid fa-diamond-turn-right"></i> Get Directions</button>
-        </div>
-
-        <div class="glass-card hub-card" data-type="recycle">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <span class="alt-badge" style="background: rgba(16,185,129,0.15); color: var(--primary);"><i class="fa-solid fa-recycle"></i> Plastic Recycling Hub</span>
-            <span style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">2.5 km away</span>
-          </div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">SmartRecycle Depot</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;"><i class="fa-solid fa-location-dot"></i> Shop 12, Sector 8 Civic Plaza</p>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 4px;"><i class="fa-solid fa-clock"></i> <strong>Hours:</strong> Mon-Sat: 9:00 AM - 7:00 PM</div>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;"><i class="fa-solid fa-phone"></i> <strong>Phone:</strong> +1 (555) 345-6789</div>
-          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;"><strong>Accepts:</strong> Hard plastics, buckets, crates, plant pots, and toys.</div>
-          <button class="btn btn-secondary" style="width: 100%;" onclick="alert('Navigating to SmartRecycle Depot...')"><i class="fa-solid fa-diamond-turn-right"></i> Get Directions</button>
-        </div>
-
-        <div class="glass-card hub-card" data-type="refill">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <span class="alt-badge" style="background: rgba(6,182,212,0.15); color: var(--secondary);"><i class="fa-solid fa-droplet"></i> Free Water Refill</span>
-            <span style="font-weight: 700; font-size: 0.85rem; color: var(--primary);">0.9 km away</span>
-          </div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">HydroSave Dispensing Kiosk</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;"><i class="fa-solid fa-location-dot"></i> Main Boulevard, Sector 10 Bus Terminal</p>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 4px;"><i class="fa-solid fa-clock"></i> <strong>Hours:</strong> Mon-Sun: 24/7 Automated</div>
-          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;"><i class="fa-solid fa-phone"></i> <strong>Phone:</strong> +1 (555) 901-2345</div>
-          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;"><strong>Services:</strong> Ultra-filtered alkaline RO water. Bring Your Own Bottle (BYOB).</div>
-          <button class="btn btn-secondary" style="width: 100%;" onclick="alert('Navigating to HydroSave Dispensing Kiosk...')"><i class="fa-solid fa-diamond-turn-right"></i> Get Directions</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- FEATURE 4: REWARDS SYSTEM -->
-    <div class="tab-content" id="tab-rewards">
-      <div class="section-title-wrap">
-        <h2 style="font-size: 1.8rem; margin-bottom: 6px;">Eco Points Rewards Catalog</h2>
-        <p class="section-subtitle">Redeem your hard-earned points for discounts at local partner stores and eco-friendly brands.</p>
-      </div>
-
-      <div class="grid-3">
-        <div class="glass-card">
-          <div style="font-size: 2.5rem; color: var(--accent); margin-bottom: 10px;"><i class="fa-solid fa-mug-hot"></i></div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">Free Coffee in BYO Mug</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Get 100% off any espresso beverage at Green Leaf Cafe when bringing your reusable mug.</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-            <span style="font-weight: 800; color: var(--accent); font-size: 1.1rem;">150 Pts</span>
-            <button class="btn btn-accent redeem-reward-btn" data-cost="150" data-title="Free Coffee in BYO Mug">Redeem Coupon</button>
-          </div>
-        </div>
-
-        <div class="glass-card">
-          <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 10px;"><i class="fa-solid fa-percent"></i></div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">20% Off Organic Grocery</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Valid on purchases over $20 at EarthFirst Bulk Store.</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-            <span style="font-weight: 800; color: var(--accent); font-size: 1.1rem;">250 Pts</span>
-            <button class="btn btn-accent redeem-reward-btn" data-cost="250" data-title="20% Off Organic Grocery">Redeem Coupon</button>
-          </div>
-        </div>
-
-        <div class="glass-card">
-          <div style="font-size: 2.5rem; color: var(--secondary); margin-bottom: 10px;"><i class="fa-solid fa-shirt"></i></div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">Free Organic Tote Bag</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Premium canvas bag delivered to your doorstep or collected at any refill hub.</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-            <span style="font-weight: 800; color: var(--accent); font-size: 1.1rem;">350 Pts</span>
-            <button class="btn btn-accent redeem-reward-btn" data-cost="350" data-title="Free Organic Tote Bag">Redeem Coupon</button>
-          </div>
-        </div>
-
-        <div class="glass-card">
-          <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 10px;"><i class="fa-solid fa-box-tissue"></i></div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">Bamboo Travel Straw Kit</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Redeem a premium canvas travel pouch with 2 organic bamboo straws and cleaning brush.</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-            <span style="font-weight: 800; color: var(--accent); font-size: 1.1rem;">150 Pts</span>
-            <button class="btn btn-accent redeem-reward-btn" data-cost="150" data-title="Bamboo Travel Straw Kit">Redeem Coupon</button>
-          </div>
-        </div>
-
-        <div class="glass-card">
-          <div style="font-size: 2.5rem; color: var(--accent); margin-bottom: 10px;"><i class="fa-solid fa-ticket"></i></div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">$5 Coffee Shop Discount</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">$5 discount coupon valid on purchases at any eco-certified partner cafe.</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-            <span style="font-weight: 800; color: var(--accent); font-size: 1.1rem;">100 Pts</span>
-            <button class="btn btn-accent redeem-reward-btn" data-cost="100" data-title="$5 Coffee Shop Discount">Redeem Coupon</button>
-          </div>
-        </div>
-
-        <div class="glass-card">
-          <div style="font-size: 2.5rem; color: var(--secondary); margin-bottom: 10px;"><i class="fa-solid fa-bucket"></i></div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 6px;">Zero-Waste Refill Pack</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Get 3 reusable glass dispenser bottles and a refill voucher for bulk store products.</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-            <span style="font-weight: 800; color: var(--accent); font-size: 1.1rem;">300 Pts</span>
-            <button class="btn btn-accent redeem-reward-btn" data-cost="300" data-title="Zero-Waste Refill Pack">Redeem Coupon</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- FEATURE 5: COMMUNITY CHALLENGES & LEADERBOARDS -->
-    <div class="tab-content" id="tab-challenges">
-      <div class="grid-2" style="margin-bottom: 30px;">
-        <div class="glass-card">
-          <h3 style="font-size: 1.3rem; margin-bottom: 12px;"><i class="fa-solid fa-fire" style="color: var(--accent);"></i> Active Community Challenges</h3>
-
-          <div style="padding: 16px; background: var(--bg-tertiary); border-radius: var(--radius-md); margin-bottom: 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <h4 style="font-size: 1.05rem;">7-Day No Plastic Bag Challenge</h4>
-              <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">+100 Pts</span>
-            </div>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Refuse all plastic carry bags when shopping for 7 consecutive days.</p>
-            <button class="btn btn-primary join-challenge-btn" data-cid="c1"><i class="fa-solid fa-plus"></i> Join Challenge</button>
-          </div>
-
-          <div style="padding: 16px; background: var(--bg-tertiary); border-radius: var(--radius-md);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <h4 style="font-size: 1.05rem;">Bring Your Own Bottle (BYOB) Month</h4>
-              <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">+200 Pts</span>
-            </div>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Carry your stainless steel bottle everywhere for 30 days.</p>
-            <button class="btn btn-primary join-challenge-btn" data-cid="c2"><i class="fa-solid fa-plus"></i> Join Challenge</button>
-          </div>
-        </div>
-
-        <div class="glass-card">
-          <h3 style="font-size: 1.3rem; margin-bottom: 12px;"><i class="fa-solid fa-ranking-star" style="color: var(--accent);"></i> Eco Leaderboard</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Top schools, colleges, households, shopkeepers, and street vendors!</p>
-
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(245,158,11,0.15); border-radius: var(--radius-md);">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-weight: 800; color: var(--accent);">🥇 1</span>
+            <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); background: var(--surface-raised); border-radius: var(--radius-control);">
                 <div>
-                  <div style="font-weight: 700;">Greenwood High School</div>
-                  <div style="font-size: 0.75rem; color: var(--text-muted);">School Category</div>
+                  <strong style="font-size: 0.875rem; display: block;">Carry Bags</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Retail & grocery sacks</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <button class="btn btn-secondary btn-sm tracker-qty-btn" data-type="bags" data-action="minus" aria-label="Decrease bags">-</button>
+                  <span class="mono num" style="min-width: 24px; text-align: center;" id="qty-bags">0</span>
+                  <button class="btn btn-secondary btn-sm tracker-qty-btn" data-type="bags" data-action="plus" aria-label="Increase bags">+</button>
                 </div>
               </div>
-              <span style="font-weight: 800; color: var(--primary);">14,200 pts</span>
-            </div>
 
-            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-tertiary); border-radius: var(--radius-md);">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-weight: 800; color: var(--text-secondary);">🥈 2</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); background: var(--surface-raised); border-radius: var(--radius-control);">
                 <div>
-                  <div style="font-weight: 700;">St. Xavier's College Eco Club</div>
-                  <div style="font-size: 0.75rem; color: var(--text-muted);">College Category</div>
+                  <strong style="font-size: 0.875rem; display: block;">Water & Drink Bottles</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">PET plastic beverage bottles</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <button class="btn btn-secondary btn-sm tracker-qty-btn" data-type="bottles" data-action="minus" aria-label="Decrease bottles">-</button>
+                  <span class="mono num" style="min-width: 24px; text-align: center;" id="qty-bottles">0</span>
+                  <button class="btn btn-secondary btn-sm tracker-qty-btn" data-type="bottles" data-action="plus" aria-label="Increase bottles">+</button>
                 </div>
               </div>
-              <span style="font-weight: 800; color: var(--primary);">11,850 pts</span>
-            </div>
 
-            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-tertiary); border-radius: var(--radius-md);">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-weight: 800; color: var(--text-secondary);">🥉 3</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); background: var(--surface-raised); border-radius: var(--radius-control);">
                 <div>
-                  <div style="font-weight: 700;">Market Street Vendors Association</div>
-                  <div style="font-size: 0.75rem; color: var(--text-muted);">Street Vendors Category</div>
+                  <strong style="font-size: 0.875rem; display: block;">Takeaway Cups & Lids</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Coffee cups and plastic straws</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <button class="btn btn-secondary btn-sm tracker-qty-btn" data-type="cups" data-action="minus" aria-label="Decrease cups">-</button>
+                  <span class="mono num" style="min-width: 24px; text-align: center;" id="qty-cups">0</span>
+                  <button class="btn btn-secondary btn-sm tracker-qty-btn" data-type="cups" data-action="plus" aria-label="Increase cups">+</button>
                 </div>
               </div>
-              <span style="font-weight: 800; color: var(--primary);">9,400 pts</span>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); background: var(--surface-raised); border-radius: var(--radius-control);">
+                <div>
+                  <strong style="font-size: 0.875rem; display: block;">Food Packaging & Films</strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Snack packets and wraps</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: var(--space-2);">
+                  <button class="btn btn-secondary btn-sm tracker-qty-btn" data-type="packaging" data-action="minus" aria-label="Decrease packaging">-</button>
+                  <span class="mono num" style="min-width: 24px; text-align: center;" id="qty-packaging">0</span>
+                  <button class="btn btn-secondary btn-sm tracker-qty-btn" data-type="packaging" data-action="plus" aria-label="Increase packaging">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: var(--space-4);">
+              <button class="btn btn-primary btn-full" id="saveDailyLogBtn">
+                <i class="fa-solid fa-floppy-disk"></i> Save Today's Audit
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--space-2);">7-Day Consumption Trend</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-4);">Single-use plastic items recorded over the past week.</p>
+            <div style="width: 100%; height: 200px;">
+              <svg id="trackerChartSvg" viewBox="0 0 600 180" style="width: 100%; height: 100%; overflow: visible;"></svg>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- FEATURE 6: WASTE SEGREGATION GUIDE -->
-    <div class="tab-content" id="tab-segregation">
-      <div class="section-title-wrap">
-        <h2 style="font-size: 1.8rem; margin-bottom: 6px;">Waste Segregation Guide</h2>
-        <p class="section-subtitle">Learn the 4-bin color code system and search any item to know how to recycle it properly.</p>
-      </div>
-
-      <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" class="search-input" id="segregationSearch" placeholder="Type an item (e.g. plastic bottle, banana peel, battery, cardboard)...">
-      </div>
-
-      <div id="segregationResult" style="display: none; margin-bottom: 24px;"></div>
-
-      <!-- AI Waste Analyzer Sub-feature -->
-      <div class="glass-card" style="margin-bottom: 28px; padding: 24px;">
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-          <h3 style="font-size: 1.3rem; margin-bottom: 0; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-robot" style="color: var(--primary);"></i> AI Waste Segregation Assistant</h3>
-          <span style="font-size: 0.65rem; font-weight: 800; background: rgba(16, 185, 129, 0.15); color: var(--primary); padding: 3px 6px; border-radius: var(--radius-sm); text-transform: uppercase;"><i class="fa-solid fa-square-check"></i> Verified</span>
-        </div>
-        <p class="text-secondary" style="font-size: 0.88rem; margin-bottom: 16px;">Type any specific item or click a sample scanner trigger below to run the verified AI segregation analysis.</p>
-        
-        <div style="display: flex; gap: 10px; margin-bottom: 16px;" class="flex-mobile-column">
-          <input type="text" id="aiItemInput" class="form-control" placeholder="Describe waste (e.g., half-eaten pizza box, AA battery, plastic milk jug)..." style="flex: 1; margin-bottom: 0;">
-          <button class="btn btn-primary" id="runAiAnalysisBtn" style="width: auto; margin-bottom: 0; white-space: nowrap;"><i class="fa-solid fa-microchip"></i> Ask AI Analyzer</button>
-        </div>
-        
-        <div style="margin-bottom: 16px;">
-          <span class="text-muted" style="font-size: 0.75rem; display: block; margin-bottom: 8px; font-weight: 700;">OR SCAN A SAMPLE TRASH ITEM:</span>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <div class="sample-waste-item" onclick="selectSampleWaste('Half-eaten pizza box')" style="cursor: pointer; padding: 6px 12px; background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 700; transition: var(--transition);"><i class="fa-solid fa-pizza-slice"></i> Soiled Pizza Box</div>
-            <div class="sample-waste-item" onclick="selectSampleWaste('Empty PET Soda Bottle')" style="cursor: pointer; padding: 6px 12px; background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 700; transition: var(--transition);"><i class="fa-solid fa-bottle-water"></i> Plastic Soda Bottle</div>
-            <div class="sample-waste-item" onclick="selectSampleWaste('Apple core and banana peels')" style="cursor: pointer; padding: 6px 12px; background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 700; transition: var(--transition);"><i class="fa-solid fa-apple-whole"></i> Fruit Scraps</div>
-            <div class="sample-waste-item" onclick="selectSampleWaste('Dead AA Alkaline Battery')" style="cursor: pointer; padding: 6px 12px; background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 700; transition: var(--transition);"><i class="fa-solid fa-battery-quarter"></i> AA Battery</div>
-          </div>
-        </div>
-
-        <!-- Scanning Pulse Animation (simulates scanner) -->
-        <div id="aiScanningPulse" style="display: none; text-align: center; padding: 30px 0;">
-          <div style="font-size: 2.5rem; color: var(--primary); animation: pulse 1.2s infinite; margin-bottom: 10px;">
-            <i class="fa-solid fa-circle-notch fa-spin"></i>
-          </div>
-          <div style="font-weight: 700; color: var(--primary); letter-spacing: 1px; font-size: 0.9rem;">AI MATERIAL ANALYSIS IN PROGRESS...</div>
-          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Fuzzy logic rules & material composition check</div>
-        </div>
-
-        <!-- AI Verified Analysis Result -->
-        <div id="aiAnalysisResult" style="display: none; margin-top: 20px;"></div>
-      </div>
-
-      <div class="grid-4">
-        <div class="bin-card bin-green">
-          <div class="bin-icon"><i class="fa-solid fa-seedling"></i></div>
-          <h3 style="font-size: 1.3rem;">Green Bin</h3>
-          <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 8px;">Wet / Organic Waste</div>
-          <p style="font-size: 0.85rem; opacity: 0.9;">Food scraps, vegetable peels, tea bags, garden leaves. Used for natural composting.</p>
-        </div>
-
-        <div class="bin-card bin-blue">
-          <div class="bin-icon"><i class="fa-solid fa-box-open"></i></div>
-          <h3 style="font-size: 1.3rem;">Blue Bin</h3>
-          <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 8px;">Dry Recyclable Waste</div>
-          <p style="font-size: 0.85rem; opacity: 0.9;">Plastic bottles, clean bags, cardboard, metal cans, glass jars, newspapers.</p>
-        </div>
-
-        <div class="bin-card bin-red">
-          <div class="bin-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-          <h3 style="font-size: 1.3rem;">Red Bin</h3>
-          <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 8px;">Hazardous Domestic Waste</div>
-          <p style="font-size: 0.85rem; opacity: 0.9;">Paints, pesticides, expired medicines, cleaning chemicals, syringes.</p>
-        </div>
-
-        <div class="bin-card bin-black">
-          <div class="bin-icon"><i class="fa-solid fa-plug"></i></div>
-          <h3 style="font-size: 1.3rem;">Black Bin</h3>
-          <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 8px;">E-Waste & Batteries</div>
-          <p style="font-size: 0.85rem; opacity: 0.9;">Old cellphones, chargers, lithium batteries, broken gadgets, circuit boards.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- FEATURE 7: REPORT PLASTIC POLLUTION -->
-    <div class="tab-content" id="tab-report">
-      <div class="grid-2">
-        <div class="glass-card">
-          <h3 style="font-size: 1.3rem; margin-bottom: 6px;"><i class="fa-solid fa-camera-retro" style="color: var(--danger);"></i> Report Plastic Pollution</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;">Spot plastic dumping or clogged drains? Submit a report with photo & location for NGO & local authority cleanup.</p>
-
-          <form id="pollutionReportForm">
-            <div style="margin-bottom: 14px;">
-              <label style="font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 6px;">Report Title</label>
-              <input type="text" id="reportTitle" required placeholder="e.g. Plastic waste dump near market" style="width: 100%; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-tertiary);">
+      <!-- TAB 2: WASTE SEGREGATION & AI SCANNER -->
+      <div class="tab-content" id="tab-segregation">
+        <div class="grid-2 grid">
+          <div class="card">
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--space-2);">Waste Index Lookup</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-4);">Search any household material to identify the correct collection stream.</p>
+            
+            <div class="form-group">
+              <input type="text" class="form-control" id="segregationSearch" placeholder="Type material (e.g. plastic bottle, cardboard, battery)...">
             </div>
 
-            <div style="margin-bottom: 14px;">
-              <label style="font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 6px;">Location / Address</label>
-              <input type="text" id="reportLocation" required placeholder="e.g. Green Park Ave near Bridge" style="width: 100%; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-tertiary);">
+            <div id="segregationResult" style="display: none;"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--space-2);">AI Material Classifier</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-3);">Verify complex polymers and handling instructions.</p>
+
+            <div style="display: flex; gap: var(--space-2); margin-bottom: var(--space-3); flex-wrap: wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="selectSampleWaste('Polypropylene yogurt container')">Yogurt tub</button>
+              <button class="btn btn-secondary btn-sm" onclick="selectSampleWaste('Polystyrene foam cup')">Foam cup</button>
+              <button class="btn btn-secondary btn-sm" onclick="selectSampleWaste('Aluminium foil container')">Foil tray</button>
             </div>
 
-            <div style="margin-bottom: 14px;">
-              <label style="font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 6px;">Severity Level</label>
-              <select id="reportSeverity" style="width: 100%; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-tertiary);">
-                <option value="Low">Low - Minor Littering</option>
-                <option value="Medium" selected>Medium - Noticeable Plastic Heap</option>
-                <option value="High">High - Severe Waterway / Drain Blockage</option>
-              </select>
+            <div style="display: flex; gap: var(--space-2);">
+              <input type="text" class="form-control" id="aiItemInput" placeholder="Enter packaging or product name...">
+              <button class="btn btn-primary" id="runAiAnalysisBtn">
+                <i class="fa-solid fa-microchip"></i> Classify
+              </button>
             </div>
 
-            <button type="submit" class="btn btn-accent" style="width: 100%;"><i class="fa-solid fa-paper-plane"></i> Submit Report (+50 Eco Points)</button>
-          </form>
-        </div>
+            <div id="aiScanningPulse" style="display: none; padding: var(--space-4); text-align: center; color: var(--text-muted);">
+              <i class="fa-solid fa-spinner fa-spin"></i> Classifying material directive...
+            </div>
 
-        <div class="glass-card">
-          <h3 style="font-size: 1.3rem; margin-bottom: 6px;"><i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Community Incident Feed</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Live status of plastic pollution reports being addressed by local teams.</p>
-
-          <div id="reportsListContainer"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- FEATURE 8: LEARNING HUB & QUIZZES -->
-    <div class="tab-content" id="tab-learn">
-      <div class="section-title-wrap">
-        <h2 style="font-size: 1.8rem; margin-bottom: 6px;">Eco Learning Hub & Quizzes</h2>
-        <p class="section-subtitle">Master eco-habits through quick micro-lessons and test your knowledge for bonus Eco Points!</p>
-      </div>
-
-      <div class="grid-2">
-        <div class="glass-card quiz-card">
-          <span class="alt-badge" style="background: rgba(139,92,246,0.15); color: var(--purple); margin-bottom: 12px;">Daily Quiz (+30 Pts)</span>
-          <h3 style="font-size: 1.3rem; margin-bottom: 16px;">Q: How long does a single-use plastic water bottle take to decompose in a landfill?</h3>
-
-          <button class="quiz-option" data-correct="false">A) 10 to 20 years <span>❌</span></button>
-          <button class="quiz-option" data-correct="false">B) 100 years <span>❌</span></button>
-          <button class="quiz-option" data-correct="true">C) 450 to 500 years <span>✅</span></button>
-          <button class="quiz-option" data-correct="false">D) It never degrades at all <span>❌</span></button>
-        </div>
-
-        <div class="glass-card">
-          <h3 style="font-size: 1.3rem; margin-bottom: 12px;"><i class="fa-solid fa-lightbulb" style="color: var(--accent);"></i> Micro-Eco Tips</h3>
-
-          <div style="padding: 14px; background: var(--bg-tertiary); border-radius: var(--radius-md); margin-bottom: 12px; border-left: 4px solid var(--primary);">
-            <div style="font-weight: 700;">Tip #1: Say No to Plastic Cutlery</div>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">When ordering food delivery, uncheck the "Include plastic forks & spoons" option!</p>
-          </div>
-
-          <div style="padding: 14px; background: var(--bg-tertiary); border-radius: var(--radius-md); margin-bottom: 12px; border-left: 4px solid var(--secondary);">
-            <div style="font-weight: 700;">Tip #2: Keep a Foldable Bag in Your Pocket</div>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Carrying a compact cloth pouch prevents unexpected plastic bag purchases at shops!</p>
-          </div>
-
-          <div style="padding: 14px; background: var(--bg-tertiary); border-radius: var(--radius-md); border-left: 4px solid var(--accent);">
-            <div style="font-weight: 700;">Tip #3: Choose Glass & Aluminum Over Plastic</div>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Aluminum cans and glass bottles are infinitely recyclable with zero loss in quality.</p>
+            <div id="aiAnalysisResult" style="display: none;"></div>
           </div>
         </div>
       </div>
-    </div>
+
+      <!-- TAB 3: ECO SWAPS -->
+      <div class="tab-content" id="tab-alternatives">
+        <div class="grid-3 grid">
+          <div class="card">
+            <h4 style="font-size: 1rem; margin-bottom: var(--space-2);">Canvas Grocery Tote</h4>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-4);">Replaces 500+ single-use thin film shopping bags annually.</p>
+            <button class="btn btn-secondary btn-sm btn-full swap-pledge-btn" data-id="alt-1">
+              <i class="fa-solid fa-plus"></i> Pledge Swap
+            </button>
+          </div>
+
+          <div class="card">
+            <h4 style="font-size: 1rem; margin-bottom: var(--space-2);">Stainless Steel Canteen</h4>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-4);">Eliminates disposable PET bottled water at work and school.</p>
+            <button class="btn btn-secondary btn-sm btn-full swap-pledge-btn" data-id="alt-2">
+              <i class="fa-solid fa-plus"></i> Pledge Swap
+            </button>
+          </div>
+
+          <div class="card">
+            <h4 style="font-size: 1rem; margin-bottom: var(--space-2);">Bamboo Cutlery Kit</h4>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-4);">Replaces brittle polystyrene forks and spoons for takeout meals.</p>
+            <button class="btn btn-secondary btn-sm btn-full swap-pledge-btn" data-id="alt-3">
+              <i class="fa-solid fa-plus"></i> Pledge Swap
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: POLLUTION REPORTS -->
+      <div class="tab-content" id="tab-report">
+        <div class="grid-2 grid">
+          <div class="card">
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--space-2);">Report Uncollected Plastic</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-4);">Notify municipal cleaning teams of plastic dumping spots.</p>
+
+            <form id="pollutionReportForm">
+              <div class="form-group">
+                <label for="reportTitle">Incident Summary</label>
+                <input type="text" class="form-control" id="reportTitle" required placeholder="e.g. Unsorted plastic accumulation by storm drain">
+              </div>
+
+              <div class="form-group">
+                <label for="reportLocation">Location or Landmark</label>
+                <input type="text" class="form-control" id="reportLocation" required placeholder="e.g. Riverside Park, South Gate">
+              </div>
+
+              <div class="form-group">
+                <label for="reportSeverity">Severity</label>
+                <select class="form-control" id="reportSeverity">
+                  <option value="Low">Low (Scattered items)</option>
+                  <option value="Medium">Medium (Overflowing bin)</option>
+                  <option value="High">High (Illegal dumping zone)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">
+                <i class="fa-solid fa-paper-plane"></i> Submit Incident Report
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size: 1.125rem; margin-bottom: var(--space-2);">Community Audit Feed</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-4);">Verified reports tracked by collection partners.</p>
+            <div id="reportsListContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: LEARNING HUB -->
+      <div class="tab-content" id="tab-learn">
+        <div class="card quiz-card" style="max-width: 600px; margin: 0 auto;">
+          <div style="margin-bottom: var(--space-3);">
+            <span class="material-stamp">[KNOWLEDGE CHECK // 30 PTS]</span>
+          </div>
+          <h3 style="font-size: 1.25rem; margin-bottom: var(--space-3);">How should disposable plastic bottles be prepped for depot recycling?</h3>
+          <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-4);">Correct pre-sorting prevents whole recycling batches from being rejected at processing centers.</p>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+            <button class="quiz-option" data-correct="false">
+              <span>Leave caps tight with residual liquid inside</span>
+              <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8125rem;"></i>
+            </button>
+            <button class="quiz-option" data-correct="true">
+              <span>Rinse out remaining liquid, crush flat, and remove cap</span>
+              <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8125rem;"></i>
+            </button>
+            <button class="quiz-option" data-correct="false">
+              <span>Burn or heat-seal before disposal</span>
+              <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8125rem;"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
   </main>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <div style="font-weight: 800; font-size: 1.2rem; color: var(--text-primary); margin-bottom: 6px;">
-      <i class="fa-solid fa-leaf" style="color: var(--primary);"></i> EcoPlastic
-    </div>
-    <p>© 2026 EcoPlastic Initiative. Built to empower households, students, vendors, and communities worldwide.</p>
-  </footer>
+  <!-- Mobile Bottom Tab Bar -->
+  <nav id="mobile-nav" class="mobile-nav"></nav>
 
-  <script src="js/main.js"></script>
+  <script src="/js/main.js"></script>
 </body>
 </html>

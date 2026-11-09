@@ -3,81 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us - Plastic Exchange</title>
+  <title>About Us — EcoPlastic Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
-  <style>
-    .about-layout {
-      padding: 40px 0;
-      display: grid;
-      gap: 40px;
-    }
-    @media (min-width: 768px) {
-      .about-layout {
-        grid-template-columns: 1fr 1fr;
-        align-items: center;
-      }
-    }
-    .value-card {
-      text-align: center;
-      padding: 30px 20px;
-    }
-    .value-icon {
-      font-size: 2.5rem;
-      color: var(--primary);
-      margin-bottom: 15px;
-    }
-  </style>
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <div class="container" style="padding-top: 20px;">
-    
-    <!-- Hero Header -->
-    <div style="text-align: center; margin-bottom: 50px;">
-      <h1 class="text-gradient-primary" style="font-size: 2.5rem; margin-bottom: 12px;">Our Mission</h1>
-      <p class="text-secondary" style="max-width: 600px; margin: 0 auto; font-size: 1.05rem;">Plastic Exchange is a platform dedicated to empowering local communities to clean up plastic waste through gamified incentives and localized circular economies.</p>
+  <div class="main-wrapper">
+    <div style="max-width: 760px; margin: 0 auto; margin-bottom: var(--space-12);">
+      <div style="margin-bottom: var(--space-3); text-align: center;">
+        <span class="material-stamp"><i class="fa-solid fa-leaf"></i> Municipal Circularity</span>
+      </div>
+      <h1 style="font-size: 2.25rem; font-weight: 600; text-align: center; margin-bottom: var(--space-4);">
+        Closing the loop on localized plastic recovery
+      </h1>
+      <p style="font-size: 1.0625rem; color: var(--text-secondary); text-align: center; line-height: 1.7;">
+        EcoPlastic is an open civic exchange designed to verify plastic recovery at physical collection depots. We replace unverified recycling promises with calibrated weight scale entries and local business incentives.
+      </p>
     </div>
 
-    <!-- Details split layout -->
-    <div class="about-layout">
-      <div>
-        <img src="https://images.unsplash.com/photo-1595275311893-c4d6824209a7?auto=format&fit=crop&q=80&w=600" alt="Recycling plastic products" style="border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+    <!-- Operating Model Grid -->
+    <div class="grid-3 grid" style="margin-bottom: var(--space-12);">
+      <div class="card">
+        <div style="margin-bottom: var(--space-3); color: var(--accent); font-size: 1.25rem;">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </div>
+        <h3 style="font-size: 1.125rem; margin-bottom: var(--space-2);">Calibrated Scale Verification</h3>
+        <p style="font-size: 0.875rem; color: var(--text-muted);">
+          Every drop-off or doorstep pickup is weighed and verified by a licensed collection depot partner before points are minted.
+        </p>
       </div>
-      <div>
-        <h2 style="font-size: 1.8rem; margin-bottom: 15px;" class="semibold">Why We Do It</h2>
-        <p class="text-secondary" style="margin-bottom: 15px; line-height: 1.6;">Globally, millions of tons of plastic waste are generated annually, with only a fraction being properly recycled. Plastic Exchange was built for a high-school/college CSP project to demonstrate a scalable, real-world social impact solution.</p>
-        <p class="text-secondary" style="line-height: 1.6;">By connecting residents with collector partners and business sponsors, we provide direct financial and social value to recycling actions, keeping plastics out of waterways and into circular reuse paths.</p>
+
+      <div class="card">
+        <div style="margin-bottom: var(--space-3); color: var(--accent); font-size: 1.25rem;">
+          <i class="fa-solid fa-store"></i>
+        </div>
+        <h3 style="font-size: 1.125rem; margin-bottom: var(--space-2);">Merchant-Sponsored Rewards</h3>
+        <p style="font-size: 0.875rem; color: var(--text-muted);">
+          Community businesses sponsor reward vouchers in exchange for verified environmental footprints, keeping economic value in local neighborhoods.
+        </p>
+      </div>
+
+      <div class="card">
+        <div style="margin-bottom: var(--space-3); color: var(--accent); font-size: 1.25rem;">
+          <i class="fa-solid fa-chart-simple"></i>
+        </div>
+        <h3 style="font-size: 1.125rem; margin-bottom: var(--space-2);">Auditable CO₂ Offsets</h3>
+        <p style="font-size: 0.875rem; color: var(--text-muted);">
+          Calculated reductions are pegged to verified polymer density models, providing honest metrics for resident households and sponsors.
+        </p>
       </div>
     </div>
 
-    <!-- Core Values -->
-    <div style="margin-top: 60px;">
-      <h2 class="text-center" style="font-size: 1.8rem; margin-bottom: 40px;">Our Core Values</h2>
-      <div class="grid grid-3">
-        <div class="card value-card">
-          <i class="fas fa-handshake value-icon"></i>
-          <h3 style="margin-bottom: 8px;">Trust & Clarity</h3>
-          <p class="text-muted" style="font-size: 0.85rem;">All collection weights are verified by licensed collector partners using transparent rates.</p>
-        </div>
-        <div class="card value-card">
-          <i class="fas fa-globe-americas value-icon"></i>
-          <h3 style="margin-bottom: 8px;">Local Impact</h3>
-          <p class="text-muted" style="font-size: 0.85rem;">Eco points spend directly in local shops, supporting community businesses and local circularity.</p>
-        </div>
-        <div class="card value-card">
-          <i class="fas fa-chart-line value-icon"></i>
-          <h3 style="margin-bottom: 8px;">Measurable CO2</h3>
-          <p class="text-muted" style="font-size: 0.85rem;">Every gram recycled is translated to a concrete reduction in greenhouse gas emissions saved.</p>
-        </div>
+    <div class="card" style="padding: var(--space-8); text-align: center;">
+      <h3 style="font-size: 1.25rem; margin-bottom: var(--space-2);">Ready to participate in your district?</h3>
+      <p style="font-size: 0.9375rem; color: var(--text-secondary); margin-bottom: var(--space-6); max-width: 500px; margin-left: auto; margin-right: auto;">
+        Locate your nearest collection depot or register an account to schedule doorstep collections.
+      </p>
+      <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
+        <a href="/signup.html" class="btn btn-primary">Register Account</a>
+        <a href="/centers.html" class="btn btn-secondary">Explore Depot Map</a>
       </div>
     </div>
-
   </div>
 
-  <!-- Mobile Bottom Tab Bar -->
   <nav id="mobile-nav" class="mobile-nav"></nav>
 
   <script src="/js/main.js"></script>

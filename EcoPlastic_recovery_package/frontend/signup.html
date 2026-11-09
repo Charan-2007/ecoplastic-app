@@ -3,147 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign Up - Plastic Exchange</title>
+  <title>Register Account — EcoPlastic</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
-  <style>
-    .auth-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: calc(100vh - var(--header-height) - 100px);
-      padding: 30px 0;
-    }
-    .auth-card {
-      width: 100%;
-      max-width: 480px;
-    }
-    .role-selectors {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .role-btn {
-      padding: 10px;
-      border: 1.5px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: var(--transition);
-    }
-    .role-btn:hover {
-      border-color: var(--primary);
-      background: rgba(16, 185, 129, 0.05);
-    }
-    .role-btn.active {
-      border-color: var(--primary);
-      background: var(--primary);
-      color: #FFFFFF;
-      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
-    }
-    .role-fields {
-      display: none;
-      animation: fadeIn 0.3s forwards;
-    }
-    .role-fields.active {
-      display: block;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <div class="container auth-container">
-    <div class="card auth-card card-premium">
-      <h2 style="margin-bottom: 8px; text-align: center;" class="text-gradient-primary">Create Account</h2>
-      <p class="text-muted text-center" style="font-size: 0.9rem; margin-bottom: 24px;">Join Plastic Exchange and start earning</p>
+  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-height) - 40px);">
+    <div class="card" style="width: 100%; max-width: 500px; padding: var(--space-8);">
+      <div style="margin-bottom: var(--space-6); text-align: center;">
+        <span class="material-stamp" style="margin-bottom: var(--space-2);"><i class="fa-solid fa-user-plus"></i> Community Registration</span>
+        <h2 style="font-size: 1.5rem; margin-top: var(--space-2); margin-bottom: var(--space-1);">Create EcoPlastic Account</h2>
+        <p style="font-size: 0.875rem; color: var(--text-muted);">Join the verified community recycling network.</p>
+      </div>
       
       <form id="signup-form">
-        <!-- Common fields -->
+        <!-- Common credentials -->
         <div class="form-group">
-          <label class="form-label" for="name">Full Name</label>
-          <input type="text" id="name" class="form-control" placeholder="John Doe" required>
+          <label for="name">Full name</label>
+          <input type="text" id="name" class="form-control" placeholder="Sarah Chen" required autocomplete="name">
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="email">Email Address</label>
-          <input type="email" id="email" class="form-control" placeholder="john@example.com" required>
+          <label for="email">Email address</label>
+          <input type="email" id="email" class="form-control" placeholder="name@domain.com" required autocomplete="email">
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="password">Password</label>
-          <input type="password" id="password" class="form-control" placeholder="Min. 6 characters" required minlength="6">
+          <label for="password">Password (minimum 6 characters)</label>
+          <input type="password" id="password" class="form-control" placeholder="••••••••" required minlength="6" autocomplete="new-password">
         </div>
 
         <!-- Role Selectors -->
         <div class="form-group">
-          <label class="form-label">I want to register as a:</label>
-          <div class="role-selectors">
-            <div class="role-btn active" data-role="resident">Resident</div>
-            <div class="role-btn" data-role="partner">Collector</div>
-            <div class="role-btn" data-role="business">Sponsor</div>
+          <label>Account classification</label>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2);">
+            <button type="button" class="btn btn-secondary role-btn active" data-role="resident" style="font-size: 0.8125rem;">Resident</button>
+            <button type="button" class="btn btn-secondary role-btn" data-role="partner" style="font-size: 0.8125rem;">Collector</button>
+            <button type="button" class="btn btn-secondary role-btn" data-role="business" style="font-size: 0.8125rem;">Sponsor</button>
           </div>
         </div>
 
         <!-- Resident Specific Fields -->
-        <div id="fields-resident" class="role-fields active">
+        <div id="fields-resident" class="role-fields active" style="margin-top: var(--space-3);">
           <div class="form-group">
-            <label class="form-label" for="address">Home Address</label>
-            <input type="text" id="address" class="form-control" placeholder="123 Green St, Springfield">
+            <label for="address">Residential address</label>
+            <input type="text" id="address" class="form-control" placeholder="124 Shibuya Green St, Tokyo">
           </div>
           <div class="form-group">
-            <label class="form-label" for="phone">Phone Number</label>
-            <input type="text" id="phone" class="form-control" placeholder="+1 (555) 000-0000">
+            <label for="phone">Contact phone</label>
+            <input type="text" id="phone" class="form-control" placeholder="+81 3-5555-0142">
           </div>
         </div>
 
         <!-- Collector Specific Fields -->
-        <div id="fields-partner" class="role-fields">
+        <div id="fields-partner" class="role-fields" style="display: none; margin-top: var(--space-3);">
           <div class="form-group">
-            <label class="form-label" for="centerId">Associated Collection Center</label>
+            <label for="centerId">Designated collection center</label>
             <select id="centerId" class="form-control">
-              <option value="">Select center...</option>
+              <option value="">Select assigned depot...</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="phone-partner">Phone Number</label>
-            <input type="text" id="phone-partner" class="form-control" placeholder="+1 (555) 000-0000">
+            <label for="phone-partner">Depot telephone</label>
+            <input type="text" id="phone-partner" class="form-control" placeholder="+81 3-5555-0188">
           </div>
         </div>
 
         <!-- Sponsor Specific Fields -->
-        <div id="fields-business" class="role-fields">
+        <div id="fields-business" class="role-fields" style="display: none; margin-top: var(--space-3);">
           <div class="form-group">
-            <label class="form-label" for="companyName">Company / Shop Name</label>
-            <input type="text" id="companyName" class="form-control" placeholder="Eco Grocery Shop">
+            <label for="companyName">Business / Brand name</label>
+            <input type="text" id="companyName" class="form-control" placeholder="GreenStore Organics">
           </div>
           <div class="form-group">
-            <label class="form-label" for="website">Website URL</label>
-            <input type="url" id="website" class="form-control" placeholder="https://ecoshop.com">
+            <label for="website">Website URL</label>
+            <input type="url" id="website" class="form-control" placeholder="https://greenstore.example.com">
           </div>
           <div class="form-group">
-            <label class="form-label" for="description">Company Description</label>
-            <textarea id="description" class="form-control" placeholder="What does your company do?" style="resize: vertical; min-height: 80px;"></textarea>
+            <label for="description">Company description</label>
+            <textarea id="description" class="form-control" placeholder="Describe your business and voucher incentives..."></textarea>
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 15px;">
-          Register Account <i class="fas fa-user-plus"></i>
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: var(--space-4);">
+          <span>Complete Registration</span>
+          <i class="fa-solid fa-arrow-right"></i>
         </button>
       </form>
 
-      <div style="margin-top: 24px; text-align: center; font-size: 0.9rem;">
-        <span class="text-muted">Already have an account?</span> 
-        <a href="/login" style="color: var(--primary); font-weight: 600; margin-left: 4px;">Log In</a>
+      <div style="margin-top: var(--space-6); text-align: center; font-size: 0.875rem; border-top: 1px solid var(--border-hairline); padding-top: var(--space-4);">
+        <span class="text-muted">Already registered?</span> 
+        <a href="/login.html" style="color: var(--accent); font-weight: 500; margin-left: 4px;">Log in here</a>
       </div>
     </div>
   </div>
@@ -155,27 +109,29 @@
     let selectedRole = 'resident';
 
     document.addEventListener('DOMContentLoaded', async () => {
-      // If already logged in, redirect away
       const user = await checkAuth();
       if (user) {
-        window.location.href = user.role === 'resident' ? '/dashboard' : '/' + user.role;
+        window.location.href = user.role === 'resident' ? '/dashboard.html' : '/' + user.role + '.html';
       }
 
-      // Load collection centers for partners
       loadCenters();
 
-      // Role tabs handler
+      // Role button switching
       const btns = document.querySelectorAll('.role-btn');
       btns.forEach(btn => {
         btn.addEventListener('click', () => {
-          btns.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
+          btns.forEach(b => {
+            b.classList.remove('active', 'btn-primary');
+            b.classList.add('btn-secondary');
+          });
+          btn.classList.add('active', 'btn-primary');
+          btn.classList.remove('btn-secondary');
           
           selectedRole = btn.dataset.role;
           
-          // Switch fields
-          document.querySelectorAll('.role-fields').forEach(f => f.classList.remove('active'));
-          document.getElementById(`fields-${selectedRole}`).classList.add('active');
+          document.querySelectorAll('.role-fields').forEach(f => f.style.display = 'none');
+          const activeField = document.getElementById(`fields-${selectedRole}`);
+          if (activeField) activeField.style.display = 'block';
         });
       });
 
@@ -198,7 +154,7 @@
           bodyData.phone = document.getElementById('phone-partner').value.trim();
           
           if (!bodyData.centerId) {
-            showToast('Please select a collection center', true);
+            showToast('Select a collection center for partner verification', 'error');
             return;
           }
         } else if (selectedRole === 'business') {
@@ -207,7 +163,7 @@
           bodyData.description = document.getElementById('description').value.trim();
         }
 
-        showToast('Registering account...');
+        showToast('Registering account profile...', 'info');
         
         const data = await fetchAPI('/api/auth/register', {
           method: 'POST',
@@ -215,11 +171,11 @@
         });
 
         if (data && data.success) {
-          showToast('Registration successful! Logging you in...');
+          showToast('Registration successful. Directing to dashboard...', 'success');
           setTimeout(() => {
-            if (selectedRole === 'resident') window.location.href = '/dashboard';
-            else window.location.href = `/${selectedRole}`;
-          }, 800);
+            if (selectedRole === 'resident') window.location.href = '/dashboard.html';
+            else window.location.href = `/${selectedRole}.html`;
+          }, 600);
         }
       });
     });

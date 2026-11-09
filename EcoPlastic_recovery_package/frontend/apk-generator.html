@@ -3,44 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoPlastic — Instant APK Generator</title>
+  <title>EcoPlastic Android Client Package</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 
-  <div class="main-wrapper" style="max-width: 680px; text-align: center;">
-    <div class="glass-card" style="padding: 40px 24px;">
-      <div style="font-size: 3.5rem; color: var(--primary); margin-bottom: 16px;">
-        <i class="fa-solid fa-mobile-screen-button"></i>
-      </div>
-      
-      <h1 style="font-size: 2rem; margin-bottom: 10px;" class="text-gradient-primary">EcoPlastic Android APK</h1>
-      <p style="color: var(--text-muted); margin-bottom: 24px;">Your web app is 100% prepared with PWA Web Manifest & Service Worker for instant APK generation.</p>
+  <!-- Top Navigation Bar -->
+  <header id="main-header" class="header"></header>
 
-      <div style="padding: 20px; background: var(--bg-tertiary); border-radius: var(--radius-md); text-align: left; margin-bottom: 24px;">
-        <div style="font-weight: 700; color: var(--primary); margin-bottom: 8px;"><i class="fa-solid fa-circle-check"></i> Fix "Problem Parsing the Package" Error:</div>
-        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">Android requires APK files to be compiled into Binary AXML and signed with an Android keystore certificate.</p>
-        <ol style="margin-left: 20px; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.8;">
-          <li>Click below to open <strong>PWABuilder.com</strong> (Official Google PWA tool)</li>
-          <li>Enter your app URL</li>
-          <li>Click <strong>"Package for Android"</strong> to download a 100% signed, valid <strong>EcoPlastic.apk</strong>!</li>
+  <div class="main-wrapper" style="max-width: 620px; margin: 0 auto; padding-top: calc(var(--header-height) + var(--space-8));">
+    <div class="card" style="padding: var(--space-8);">
+      <div style="text-align: center; margin-bottom: var(--space-6);">
+        <span class="material-stamp" style="margin-bottom: var(--space-2);"><i class="fa-solid fa-mobile-screen"></i> Android PWA Shell</span>
+        <h1 style="font-size: 1.5rem; margin-top: var(--space-2); margin-bottom: var(--space-1);">EcoPlastic Android Client</h1>
+        <p style="font-size: 0.875rem; color: var(--text-muted);">Configured with progressive web manifest and offline service worker.</p>
+      </div>
+
+      <div style="padding: var(--space-4); background: var(--surface-raised); border-radius: var(--radius-card); border: 1px solid var(--border-hairline); margin-bottom: var(--space-6);">
+        <strong style="font-size: 0.875rem; display: block; margin-bottom: var(--space-2); color: var(--text-primary);">
+          Packaging for Mobile
+        </strong>
+        <p style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: var(--space-3); line-height: 1.6;">
+          For native Android deployment, the web assets can be compiled via Capacitor or wrapped in a standalone WebView shell with a signed release keystore.
+        </p>
+        <ol style="margin-left: var(--space-4); font-size: 0.8125rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: var(--space-1);">
+          <li>Open <strong>PWABuilder.com</strong> (Official Google PWA tool).</li>
+          <li>Enter your hosted domain address.</li>
+          <li>Download the signed release package.</li>
         </ol>
       </div>
 
-      <a href="/EcoPlastic.apk" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 1.1rem; margin-bottom: 12px;" download>
-        <i class="fa-solid fa-download"></i> Download Production-Ready EcoPlastic.apk (41 MB)
-      </a>
+      <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+        <a href="/EcoPlastic.apk" class="btn btn-primary" download>
+          <i class="fa-solid fa-download"></i>
+          <span>Download Recovered APK (41 MB)</span>
+        </a>
 
-      <a href="https://www.pwabuilder.com/" target="_blank" class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;">
-        <i class="fa-solid fa-cloud"></i> Build Custom Signed APK via PWABuilder.com
-      </a>
+        <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>Package via PWABuilder.com</span>
+        </a>
 
-      <a href="/index.html" class="btn btn-secondary" style="width: 100%;">
-        <i class="fa-solid fa-arrow-left"></i> Return to EcoPlastic Web App
-      </a>
+        <a href="/index.html" class="btn btn-outline">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Return to Application</span>
+        </a>
+      </div>
     </div>
   </div>
 
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <script src="/js/main.js"></script>
 </body>
 </html>

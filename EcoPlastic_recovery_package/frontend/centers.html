@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Collection Centers - Plastic Exchange</title>
+  <title>Collection Centers — EcoPlastic</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
   
   <!-- Leaflet.js for interactive map -->
@@ -11,28 +12,28 @@
   <style>
     .locator-layout {
       display: grid;
-      gap: 30px;
-      padding: 30px 0;
+      gap: var(--space-6);
+      padding: var(--space-4) 0;
     }
     @media (min-width: 992px) {
       .locator-layout {
         grid-template-columns: 1fr 1.2fr;
-        height: calc(100vh - var(--header-height) - 100px);
+        height: calc(100vh - var(--header-height) - 60px);
       }
     }
     .centers-panel {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: var(--space-4);
       overflow-y: auto;
-      padding-right: 10px;
+      padding-right: var(--space-2);
     }
     .map-panel {
-      height: 350px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
+      height: 380px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-hairline);
       overflow: hidden;
-      box-shadow: var(--shadow-md);
+      background: var(--surface-raised);
     }
     @media (min-width: 992px) {
       .map-panel {
@@ -40,53 +41,56 @@
       }
     }
     .center-card-locator {
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      background: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: var(--space-4);
+      background: var(--surface);
       cursor: pointer;
-      transition: var(--transition);
+      transition: all var(--duration-fast) var(--ease-out);
     }
-    .center-card-locator:hover, .center-card-locator.selected {
-      border-color: var(--primary);
-      box-shadow: var(--shadow-md);
-      transform: translateY(-2px);
+    .center-card-locator:hover {
+      border-color: var(--border-subtle);
+      background: var(--surface-raised);
     }
     .center-card-locator.selected {
-      background: rgba(16, 185, 129, 0.03);
+      border-color: var(--accent);
+      background: var(--accent-surface);
     }
     .search-container {
       position: sticky;
       top: 0;
       z-index: 10;
-      background: var(--bg-primary);
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
+      background: var(--canvas);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border-hairline);
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <div class="container" style="padding-top: 20px;">
+  <div class="main-wrapper" style="padding-top: calc(var(--header-height) + var(--space-4));">
     <div class="locator-layout">
       <!-- Left side: Search & list -->
       <div class="centers-panel">
         <div class="search-container">
-          <h2 class="text-gradient-primary" style="margin-bottom: 8px;">Collection Centers</h2>
-          <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 15px;">Drop off clean plastic waste to earn points instantly</p>
+          <div style="margin-bottom: var(--space-2);">
+            <span class="material-stamp"><i class="fa-solid fa-location-dot"></i> Intake Depots</span>
+          </div>
+          <h2 style="font-size: 1.375rem; margin-bottom: var(--space-1);">Municipal Collection Centers</h2>
+          <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: var(--space-3);">Deliver sorted recyclables to certified scale operators.</p>
           <div class="form-group" style="margin-bottom: 0;">
-            <input type="text" id="center-search" class="form-control" placeholder="🔍 Search center by name or address...">
+            <input type="text" id="center-search" class="form-control" placeholder="Search depot by name, district, or polymer type...">
           </div>
         </div>
 
-        <div id="centers-list" style="display: flex; flex-direction: column; gap: 15px;">
+        <div id="centers-list" style="display: flex; flex-direction: column; gap: var(--space-3);">
           <!-- Centers dynamic loading -->
-          <div class="text-center text-muted" style="padding: 40px 0;">
-            <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 10px;"></i>
-            <p>Loading collection centers...</p>
+          <div class="text-center text-muted" style="padding: 40px 0; font-size: 0.875rem;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.25rem; margin-bottom: 10px; display: block;"></i>
+            <span>Loading certified collection centers...</span>
           </div>
         </div>
       </div>
@@ -109,16 +113,11 @@
     let centersData = [];
 
     document.addEventListener('DOMContentLoaded', async () => {
-      // Allow viewing without login, but check if user exists for correct navs
       const user = await checkAuth();
       
-      // Initialize Map
       initMap();
-
-      // Load Centers from Database
       await loadCenters();
 
-      // Setup Search filter
       const search = document.getElementById('center-search');
       search.addEventListener('input', (e) => {
         const query = e.target.value.toLowerCase().trim();
@@ -127,7 +126,7 @@
     });
 
     function initMap() {
-      // Default centered in Tokyo (seed coordinates lat: 35.6895, lng: 139.6917)
+      // Default centered in Tokyo (lat: 35.6895, lng: 139.6917)
       map = L.map('map').setView([35.6895, 139.6917], 13);
       
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -143,20 +142,19 @@
         centersData = data.centers;
         
         if (centersData.length === 0) {
-          container.innerHTML = `<p class="text-muted text-center" style="padding: 40px 0;">No active collection centers available right now.</p>`;
+          container.innerHTML = `<p class="text-muted text-center" style="padding: 40px 0; font-size: 0.875rem;">No active collection centers available right now.</p>`;
           return;
         }
 
         renderCentersList(centersData);
         addMapMarkers(centersData);
         
-        // Auto fit map to markers if there are any
         if (markers.length > 0) {
           const group = new L.featureGroup(markers.map(m => m.marker));
           map.fitBounds(group.getBounds().pad(0.1));
         }
       } else {
-        container.innerHTML = `<p class="text-danger text-center" style="padding: 40px 0;">Failed to load centers. Please try again later.</p>`;
+        container.innerHTML = `<p class="text-danger text-center" style="padding: 40px 0; font-size: 0.875rem;">Unable to load centers. Offline mode active.</p>`;
       }
     }
 
@@ -165,13 +163,18 @@
       
       container.innerHTML = centers.map(c => `
         <div class="center-card-locator" id="center-card-${c._id}" onclick="selectCenter('${c._id}', ${c.coordinates.lat}, ${c.coordinates.lng})">
-          <h3 style="font-size: 1.05rem; margin-bottom: 6px; color: var(--primary);">${c.name}</h3>
-          <p class="text-secondary" style="font-size: 0.85rem; margin-bottom: 8px;"><i class="fas fa-map-marker-alt"></i> ${c.address}</p>
-          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">
-            <span><i class="fas fa-clock"></i> ${c.timings}</span>
-            <span><i class="fas fa-phone-alt"></i> ${c.contactNumber}</span>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+            <h3 style="font-size: 1rem; color: var(--text-primary);">${c.name}</h3>
+            <span class="material-stamp" style="font-size: 0.7rem;">DEPOT</span>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <p style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 8px;">
+            <i class="fa-solid fa-location-dot" style="color: var(--accent);"></i> ${c.address}
+          </p>
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">
+            <span><i class="fa-solid fa-clock"></i> ${c.timings}</span>
+            <span><i class="fa-solid fa-phone"></i> ${c.contactNumber}</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 4px;">
             ${c.acceptedTypes.map(t => `<span class="badge badge-secondary">${t}</span>`).join('')}
           </div>
         </div>
@@ -179,20 +182,17 @@
     }
 
     function addMapMarkers(centers) {
-      // Clear existing markers
       markers.forEach(m => map.removeLayer(m.marker));
       markers = [];
 
-      // Add new markers
       centers.forEach(c => {
         const marker = L.marker([c.coordinates.lat, c.coordinates.lng]).addTo(map);
         
-        // Leaflet popup content
         const popupContent = `
-          <div style="font-family: var(--font);">
-            <strong style="color: var(--primary);">${c.name}</strong><br>
-            <span style="font-size: 0.8rem;">${c.address}</span><br>
-            <span style="font-size: 0.75rem; color: #64748b;">${c.timings}</span>
+          <div style="font-family: var(--font-body); padding: 4px;">
+            <strong style="color: var(--text-primary); font-size: 0.875rem;">${c.name}</strong><br>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">${c.address}</span><br>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">${c.timings}</span>
           </div>
         `;
         
@@ -203,7 +203,6 @@
           marker: marker
         });
 
-        // Trigger list click when clicking marker
         marker.on('click', () => {
           document.querySelectorAll('.center-card-locator').forEach(card => card.classList.remove('selected'));
           const card = document.getElementById(`center-card-${c._id}`);
@@ -216,11 +215,10 @@
     }
 
     function selectCenter(id, lat, lng) {
-      // Highlight card
       document.querySelectorAll('.center-card-locator').forEach(card => card.classList.remove('selected'));
-      document.getElementById(`center-card-${id}`).classList.add('selected');
+      const activeCard = document.getElementById(`center-card-${id}`);
+      if (activeCard) activeCard.classList.add('selected');
 
-      // Focus map on marker
       map.setView([lat, lng], 15);
       
       const found = markers.find(m => m.id === id);

@@ -3,188 +3,184 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Business Sponsor Console - Plastic Exchange</title>
+  <title>Sponsor Impact Console — EcoPlastic</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
   <style>
     .business-layout {
       display: grid;
-      gap: 30px;
-      padding: 30px 0;
+      gap: var(--space-8);
     }
     @media (min-width: 992px) {
       .business-layout {
-        grid-template-columns: 1.2fr 2fr;
+        grid-template-columns: 1.1fr 1.5fr;
       }
-    }
-    .stats-grid-business {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 15px;
-    }
-    .add-reward-box {
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-secondary);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-    }
-    .table-container {
-      width: 100%;
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.9rem;
-    }
-    th, td {
-      padding: 12px;
-      border-bottom: 1px solid var(--border-color);
-    }
-    th {
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--bg-tertiary);
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <div class="container" style="padding-top: 20px;">
+  <main class="main-wrapper">
     
-    <!-- Sponsor Welcome Banner -->
-    <div style="background: var(--bg-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+    <!-- Sponsor Header -->
+    <div class="card" style="margin-bottom: var(--space-6); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-4);">
       <div>
-        <h2 class="text-gradient-primary" id="sponsor-company">Sponsor Console</h2>
-        <p class="text-muted" style="font-size: 0.85rem;" id="sponsor-desc">Eco Reward Partner</p>
+        <div style="margin-bottom: var(--space-1);">
+          <span class="material-stamp"><i class="fa-solid fa-store"></i> Certified Sponsor Brand</span>
+        </div>
+        <h1 style="font-size: 1.625rem; margin-bottom: 2px;" id="sponsor-company">Sponsor Console</h1>
+        <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0;" id="sponsor-desc">Eco Reward Partner</p>
       </div>
-      <span class="badge badge-warning" style="font-size: 0.85rem;"><i class="fas fa-handshake"></i> Impact Sponsor</span>
+      <span class="badge badge-warning" style="font-size: 0.8125rem; padding: 4px 10px;">
+        <i class="fa-solid fa-certificate"></i> Impact Sponsor
+      </span>
     </div>
 
-    <!-- Impact Stats Row -->
-    <div class="stats-grid-business" style="margin-bottom: 30px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-      <div class="card" style="text-align: center; padding: 20px;">
-        <i class="fas fa-ticket-alt text-gradient-primary" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
-        <h3 id="stat-redeemed" style="font-size: 1.75rem;">0</h3>
-        <span class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">Coupons Redeemed</span>
+    <!-- 4-Metric Impact Summary -->
+    <div class="grid-4 grid" style="margin-bottom: var(--space-8);">
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Vouchers Claimed</span>
+          <i class="fa-solid fa-ticket stat-icon"></i>
+        </div>
+        <div class="stat-number num" id="stat-redeemed">0</div>
+        <span class="stat-subtext">Resident redemptions</span>
       </div>
-      <div class="card" style="text-align: center; padding: 20px;">
-        <i class="fas fa-star" style="font-size: 1.5rem; margin-bottom: 8px; color: #F59E0B;"></i>
-        <h3 id="stat-points" style="font-size: 1.75rem;">0</h3>
-        <span class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">Points Spent</span>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Eco Points Absorbed</span>
+          <i class="fa-solid fa-coins stat-icon"></i>
+        </div>
+        <div class="stat-number num" id="stat-points">0</div>
+        <span class="stat-subtext">Issued by community</span>
       </div>
-      <div class="card" style="text-align: center; padding: 20px;">
-        <i class="fas fa-recycle" style="font-size: 1.5rem; margin-bottom: 8px; color: var(--primary);"></i>
-        <h3 id="stat-plastic" style="font-size: 1.75rem;">0.0 kg</h3>
-        <span class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">Plastic Recycled Eq.</span>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Plastic Offset Eq.</span>
+          <i class="fa-solid fa-scale-balanced stat-icon"></i>
+        </div>
+        <div class="stat-number num" id="stat-plastic">0.0 kg</div>
+        <span class="stat-subtext">Municipal equivalent</span>
       </div>
-      <div class="card" style="text-align: center; padding: 20px;">
-        <i class="fas fa-leaf" style="font-size: 1.5rem; margin-bottom: 8px; color: var(--secondary);"></i>
-        <h3 id="stat-co2" style="font-size: 1.75rem;">0.0 kg</h3>
-        <span class="text-muted" style="font-size: 0.8rem; text-transform: uppercase;">CO2 Reduced Eq.</span>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">CO₂ Reduction Eq.</span>
+          <i class="fa-solid fa-leaf stat-icon"></i>
+        </div>
+        <div class="stat-number num" id="stat-co2">0.0 kg</div>
+        <span class="stat-subtext">Environmental footprint</span>
       </div>
     </div>
 
     <div class="business-layout">
-      <!-- Left Column: Add Reward form -->
-      <div class="add-reward-box" style="height: fit-content;">
-        <h3 style="margin-bottom: 8px;" class="semibold"><i class="fas fa-plus-circle"></i> Create Reward Offer</h3>
-        <p class="text-secondary" style="font-size: 0.85rem; margin-bottom: 20px;">Add a sponsored coupon or discount. This will immediately show up in the resident store.</p>
+      <!-- Left Column: Add Reward Form -->
+      <div class="card" style="height: fit-content;">
+        <div style="margin-bottom: var(--space-4);">
+          <h3 style="font-size: 1.125rem; margin-bottom: var(--space-1);">Publish Discount Campaign</h3>
+          <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0;">
+            Add a merchant voucher to the resident store to incentivize plastic collections.
+          </p>
+        </div>
         
         <form id="reward-form">
           <div class="form-group">
-            <label class="form-label" for="title">Offer Title</label>
-            <input type="text" id="title" class="form-control" placeholder="e.g. 10% Off Storewide" required>
+            <label for="title">Campaign Title</label>
+            <input type="text" id="title" class="form-control" placeholder="e.g. 15% Storewide Organic Produce" required>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="description">Detailed Description</label>
-            <textarea id="description" class="form-control" placeholder="Terms, exclusions, and redemption steps..." style="resize: vertical; min-height: 70px;" required></textarea>
+            <label for="description">Terms & Exclusions</label>
+            <textarea id="description" class="form-control" placeholder="Valid at all district locations for minimum purchase of $10..." required></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="costPoints">Cost in Eco Points</label>
-            <input type="number" id="costPoints" class="form-control" placeholder="e.g. 150" min="10" required>
+            <label for="costPoints">Eco Points Cost</label>
+            <input type="number" id="costPoints" class="form-control" placeholder="150" min="10" required>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="category">Category</label>
+            <label for="category">Category</label>
             <select id="category" class="form-control" required>
               <option value="grocery">Grocery & Refills</option>
               <option value="recharge">Mobile Recharge</option>
               <option value="transport">Transit & Mobility</option>
-              <option value="voucher">Gift Vouchers</option>
+              <option value="voucher">Merchant Gift Voucher</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="voucherCodePattern">Voucher Code Prefix</label>
-            <input type="text" id="voucherCodePattern" class="form-control" placeholder="e.g. ECOGROC" style="text-transform: uppercase; font-family: monospace;" required maxlength="8">
+            <label for="voucherCodePattern">Voucher Code Prefix</label>
+            <input type="text" id="voucherCodePattern" class="form-control" placeholder="GREEN15" style="text-transform: uppercase; font-family: var(--font-mono);" required maxlength="8">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="stock">Initial Stock Limit</label>
-            <input type="number" id="stock" class="form-control" placeholder="e.g. 50" min="1" required>
+            <label for="stock">Voucher Inventory Limit</label>
+            <input type="number" id="stock" class="form-control" placeholder="50" min="1" required>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="expiryDate">Expiration Date</label>
+            <label for="expiryDate">Expiration Date</label>
             <input type="date" id="expiryDate" class="form-control" required>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-full" style="margin-top: 10px;">
-            Add Reward Offer <i class="fas fa-save"></i>
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top: var(--space-3);">
+            <span>Publish Reward Offer</span>
+            <i class="fa-solid fa-arrow-right"></i>
           </button>
         </form>
       </div>
 
       <!-- Right Column: Rewards List & Redemptions log -->
-      <div style="display: flex; flex-direction: column; gap: 30px;">
+      <div style="display: flex; flex-direction: column; gap: var(--space-6);">
         
         <!-- Offers list -->
         <div class="card">
-          <h3 style="font-size: 1.1rem; margin-bottom: 15px;"><i class="fas fa-list-ul"></i> Active Sponsor Offers</h3>
-          <div class="table-container">
-            <table>
+          <div style="margin-bottom: var(--space-3);">
+            <h3 style="font-size: 1.0625rem; margin-bottom: 2px;">Active Voucher Campaigns</h3>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Current store offerings</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table">
               <thead>
                 <tr>
-                  <th>Title</th>
+                  <th>Campaign</th>
                   <th>Cost</th>
-                  <th>Stock</th>
+                  <th>Inventory</th>
                   <th>Category</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody id="rewards-list-body">
-                <tr>
-                  <td colspan="5" class="text-center text-muted" style="padding: 20px;">No offers created yet.</td>
-                </tr>
+                <tr><td colspan="5" class="text-center text-muted" style="padding: 24px;">Loading active campaigns...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <!-- Redemptions Log -->
+        <!-- Customer Redemptions log -->
         <div class="card">
-          <h3 style="font-size: 1.1rem; margin-bottom: 15px;"><i class="fas fa-ticket-alt"></i> Redemptions History Log</h3>
-          <div class="table-container">
-            <table>
+          <div style="margin-bottom: var(--space-3);">
+            <h3 style="font-size: 1.0625rem; margin-bottom: 2px;">Customer Redemption Ledger</h3>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Resident claims presented at checkout</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table">
               <thead>
                 <tr>
                   <th>Resident</th>
-                  <th>Offer</th>
-                  <th>Voucher Code</th>
-                  <th>Date</th>
+                  <th>Voucher</th>
+                  <th>Coupon Code</th>
+                  <th>Redeemed Date</th>
                 </tr>
               </thead>
               <tbody id="redemptions-list-body">
-                <tr>
-                  <td colspan="4" class="text-center text-muted" style="padding: 20px;">No redemptions logged yet.</td>
-                </tr>
+                <tr><td colspan="4" class="text-center text-muted" style="padding: 24px;">Loading redemptions...</td></tr>
               </tbody>
             </table>
           </div>
@@ -192,7 +188,8 @@
 
       </div>
     </div>
-  </div>
+
+  </main>
 
   <nav id="mobile-nav" class="mobile-nav"></nav>
 
@@ -202,18 +199,14 @@
       const user = await checkAuth(['business']);
       if (!user) return;
 
-      // Restrict date picker
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('expiryDate').min = today;
 
-      // Populate Sponsor info
-      document.getElementById('sponsor-company').textContent = user.businessProfile.companyName || user.name;
-      document.getElementById('sponsor-desc').textContent = user.businessProfile.description || 'Eco Impact Partner';
+      document.getElementById('sponsor-company').textContent = (user.businessProfile && user.businessProfile.companyName) ? user.businessProfile.companyName : user.name;
+      document.getElementById('sponsor-desc').textContent = (user.businessProfile && user.businessProfile.description) ? user.businessProfile.description : 'Eco Impact Sponsor Partner';
 
-      // Load stats and tables
       loadSponsorConsole();
 
-      // Submit new offer handler
       const form = document.getElementById('reward-form');
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -226,7 +219,7 @@
         const stock = document.getElementById('stock').value;
         const expiryDate = document.getElementById('expiryDate').value;
 
-        showToast('Saving reward offer...');
+        showToast('Registering reward campaign...', 'info');
 
         const data = await fetchAPI('/api/rewards', {
           method: 'POST',
@@ -234,7 +227,7 @@
         });
 
         if (data && data.success) {
-          showToast('Reward offer published successfully!', false);
+          showToast('Reward campaign published successfully.', 'success');
           form.reset();
           loadSponsorConsole();
         }
@@ -247,39 +240,36 @@
       if (data && data.success) {
         const stats = data.stats;
         
-        // 1. Populate KPI stats
         document.getElementById('stat-redeemed').textContent = stats.totalRedeemed;
         document.getElementById('stat-points').textContent = stats.totalPointsSpent.toLocaleString();
         document.getElementById('stat-plastic').textContent = stats.equivalentPlasticKg.toFixed(1) + ' kg';
         document.getElementById('stat-co2').textContent = stats.equivalentCo2Saved.toFixed(1) + ' kg';
 
-        // 2. Populate Rewards table
         const rewardsContainer = document.getElementById('rewards-list-body');
         if (data.rewards.length === 0) {
-          rewardsContainer.innerHTML = `<tr><td colspan="5" class="text-center text-muted" style="padding: 20px;">No offers created yet.</td></tr>`;
+          rewardsContainer.innerHTML = `<tr><td colspan="5" class="text-center text-muted" style="padding: 24px;">No active campaigns created yet.</td></tr>`;
         } else {
           rewardsContainer.innerHTML = data.rewards.map(r => `
             <tr>
               <td><strong>${r.title}</strong></td>
-              <td>${r.costPoints} pts</td>
-              <td>${r.stock} left</td>
+              <td class="mono num">${r.costPoints} pts</td>
+              <td class="mono num">${r.stock} left</td>
               <td><span class="badge badge-secondary">${r.category}</span></td>
               <td><span class="badge ${r.isActive ? 'badge-success' : 'badge-danger'}">${r.isActive ? 'Active' : 'Inactive'}</span></td>
             </tr>
           `).join('');
         }
 
-        // 3. Populate Redemptions table
         const redemptionsContainer = document.getElementById('redemptions-list-body');
         if (data.redemptions.length === 0) {
-          redemptionsContainer.innerHTML = `<tr><td colspan="4" class="text-center text-muted" style="padding: 20px;">No redemptions logged yet.</td></tr>`;
+          redemptionsContainer.innerHTML = `<tr><td colspan="4" class="text-center text-muted" style="padding: 24px;">No redemptions logged yet.</td></tr>`;
         } else {
           redemptionsContainer.innerHTML = data.redemptions.map(red => `
             <tr>
               <td>${red.userId ? red.userId.name : 'Resident'}</td>
               <td>${red.rewardId ? red.rewardId.title : 'Reward'}</td>
-              <td><span style="font-family: monospace; font-weight: 700; color: var(--primary);">${red.voucherCode}</span></td>
-              <td>${formatDate(red.redeemedAt)}</td>
+              <td><span class="mono num" style="font-weight: 600; color: var(--accent);">${red.voucherCode}</span></td>
+              <td class="num">${formatDate(red.redeemedAt)}</td>
             </tr>
           `).join('');
         }
