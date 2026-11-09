@@ -492,6 +492,7 @@ a:hover {
 
 /* Universal Segmented Controls Refinement */
 .lg-segmented {
+  --lg-tab-width: 160px;
   --lg-tab-height: 38px;
   --lg-tab-inset: 2px;
   --lg-lens-grow-x: 14px;
@@ -504,6 +505,57 @@ a:hover {
   font-size: 13px !important;
   font-weight: 500 !important;
   white-space: nowrap !important;
+}
+
+/* Landing Page Feature Tool Tabs (Apple Liquid Glass) */
+.subnav-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  margin: 0 auto var(--space-6);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  max-width: fit-content;
+}
+
+.subnav-tab-btn,
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 18px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.subnav-tab-btn:hover,
+.tab-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.subnav-tab-btn.active,
+.tab-btn.active {
+  color: #FFFFFF !important;
+  font-weight: 600;
+  background: var(--accent);
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
 }
 
 /* Recycle Hub Subnavigation */

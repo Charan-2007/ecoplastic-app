@@ -216,8 +216,8 @@ function injectNavigation() {
 function initPageGlisseComponents() {
   if (!window.Glisse) return;
 
-  // 1. Recycle Hub Subnavigation (deposit.html, pickup.html, centers.html)
-  const subnavEl = document.getElementById('recycle-hub-subnav') || document.querySelector('.subnav-tabs');
+  // 1. Recycle Hub Subnavigation (deposit.html, pickup.html, centers.html only)
+  const subnavEl = document.getElementById('recycle-hub-subnav');
   if (subnavEl) {
     window.Glisse.mountRecycleHubSubnav(subnavEl, { activeRoute: window.location.pathname });
   }
