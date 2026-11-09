@@ -94,7 +94,7 @@ async function checkAuth(allowedRoles = []) {
     return user;
   } else {
     // Check if current page is public
-    const publicPages = ['/login.html', '/signup.html', '/about.html', '/centers.html', '/index.html', '/apk-generator.html', '/'];
+    const publicPages = ['/login.html', '/signup.html', '/about.html', '/centers.html', '/index.html', '/apk-generator.html', '/glass-lab.html', '/'];
     const path = window.location.pathname;
     const isPublic = publicPages.some(p => path === p || path.endsWith(p));
     
@@ -127,17 +127,20 @@ const getNavLinks = (role) => {
     return [
       { name: 'Console', url: '/admin.html', icon: 'fa-shield-halved' },
       { name: 'Centers', url: '/centers.html', icon: 'fa-location-dot' },
+      { name: 'Glass Lab', url: '/glass-lab.html', icon: 'fa-flask' },
       { name: 'Profile', url: '/profile.html', icon: 'fa-user' }
     ];
   } else if (role === 'partner') {
     return [
       { name: 'Console', url: '/partner.html', icon: 'fa-truck-ramp-box' },
       { name: 'Centers', url: '/centers.html', icon: 'fa-location-dot' },
+      { name: 'Glass Lab', url: '/glass-lab.html', icon: 'fa-flask' },
       { name: 'Profile', url: '/profile.html', icon: 'fa-user' }
     ];
   } else if (role === 'business') {
     return [
       { name: 'Sponsor Console', url: '/business.html', icon: 'fa-store' },
+      { name: 'Glass Lab', url: '/glass-lab.html', icon: 'fa-flask' },
       { name: 'Profile', url: '/profile.html', icon: 'fa-user' }
     ];
   } else if (role === 'resident') {
@@ -146,6 +149,7 @@ const getNavLinks = (role) => {
       { name: 'Recycle Hub', url: '/deposit.html', icon: 'fa-recycle' },
       { name: 'Rewards', url: '/rewards.html', icon: 'fa-gift' },
       { name: 'Events', url: '/events.html', icon: 'fa-calendar-days' },
+      { name: 'Glass Lab', url: '/glass-lab.html', icon: 'fa-flask' },
       { name: 'Profile', url: '/profile.html', icon: 'fa-user' }
     ];
   } else {
@@ -153,6 +157,7 @@ const getNavLinks = (role) => {
       { name: 'Home', url: '/index.html', icon: 'fa-house' },
       { name: 'Centers', url: '/centers.html', icon: 'fa-location-dot' },
       { name: 'About', url: '/about.html', icon: 'fa-circle-info' },
+      { name: 'Glass Lab', url: '/glass-lab.html', icon: 'fa-flask' },
       { name: 'Log In', url: '/login.html', icon: 'fa-arrow-right-to-bracket' }
     ];
   }
@@ -218,7 +223,10 @@ function injectNavigation() {
         document.body.classList.toggle('dark-theme');
         const isDark = document.body.classList.contains('dark-theme');
         localStorage.setItem('ecoplastic_theme', isDark ? 'dark' : 'light');
-        showToast(isDark ? 'Switched to Dark theme' : 'Switched to Light theme', 'info');
+        if (window.Glisse && window.Glisse.settings) {
+          window.Glisse.settings.set('appearance', isDark ? 'dark' : 'light');
+        }
+        showToast(isDark ? 'Switched to Dark Glass theme' : 'Switched to Light Glass theme', 'info');
         logClientAction(`Theme toggled to ${isDark ? 'dark' : 'light'}`);
       });
     }

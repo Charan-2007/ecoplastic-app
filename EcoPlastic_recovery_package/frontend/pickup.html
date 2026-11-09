@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Doorstep Collection — EcoPlastic</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/glisse.css">
   <link rel="stylesheet" href="/css/style.css">
   <style>
     .pickup-layout {
@@ -27,7 +28,7 @@
   <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <main class="main-wrapper">
+  <main class="main-wrapper" data-glisse-backdrop="true">
     
     <!-- Unified Recycle Hub Navigation -->
     <div style="margin-bottom: var(--space-6);">
@@ -125,6 +126,7 @@
   <!-- Mobile Bottom Tab Bar -->
   <nav id="mobile-nav" class="mobile-nav"></nav>
 
+  <script src="/js/glisse-bundle.js"></script>
   <script src="/js/main.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {

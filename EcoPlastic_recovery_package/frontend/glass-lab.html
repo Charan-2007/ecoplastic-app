@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liquid Glass Design Studio — EcoPlastic</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/glisse.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .lab-layout {
+      display: grid;
+      gap: var(--space-6);
+      margin-top: var(--space-6);
+    }
+    @media (min-width: 992px) {
+      .lab-layout {
+        grid-template-columns: 320px 1fr;
+        align-items: start;
+      }
+    }
+    .lab-controls-panel {
+      position: sticky;
+      top: 86px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .material-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: var(--space-3);
+    }
+    .material-slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8125rem;
+    }
+    .material-slider-label {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .material-slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: var(--space-4);
+    }
+    .preset-chip {
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--lg-selection);
+      border: 0.5px solid var(--lg-edge);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-apple);
+    }
+    .preset-chip:hover, .preset-chip.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .backdrop-switcher {
+      display: flex;
+      gap: 6px;
+      margin-bottom: var(--space-4);
+    }
+    .backdrop-btn {
+      flex: 1;
+      padding: 6px;
+      border-radius: 12px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      background: var(--lg-selection);
+      border: 0.5px solid var(--lg-edge);
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: center;
+    }
+    .backdrop-btn.active {
+      background: var(--text-primary);
+      color: var(--canvas);
+    }
+
+    /* Laboratory Preview Canvas with Live data-glisse-backdrop */
+    .lab-stage {
+      padding: var(--space-6);
+      border-radius: var(--radius-panel);
+      position: relative;
+      overflow: hidden;
+      min-height: 480px;
+      transition: background 0.3s ease;
+    }
+    .stage-light {
+      background: #F8FAFC;
+    }
+    .stage-dark {
+      background: #090C11;
+    }
+    .stage-mesh {
+      background: linear-gradient(135deg, #10B981 0%, #06B6D4 40%, #3B82F6 70%, #8B5CF6 100%);
+    }
+    .stage-environmental {
+      background: radial-gradient(circle at 20% 30%, #10b981 0%, transparent 40%),
+                  radial-gradient(circle at 80% 70%, #059669 0%, transparent 50%),
+                  linear-gradient(180deg, #064E3B 0%, #022C22 100%);
+    }
+
+    /* Refraction Target Layer */
+    .backdrop-content-layer {
+      position: absolute;
+      inset: 0;
+      padding: var(--space-8);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      pointer-events: none;
+      user-select: none;
+    }
+    .backdrop-graphic-text {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 6vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1;
+      opacity: 0.18;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: currentColor;
+    }
+    .backdrop-circles {
+      display: flex;
+      gap: 30px;
+      opacity: 0.25;
+    }
+    .backdrop-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 60px;
+      background: currentColor;
+    }
+
+    /* Glass Component Sections */
+    .lab-section {
+      margin-bottom: var(--space-8);
+    }
+    .lab-section-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: var(--space-3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .component-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      background: var(--lg-glass);
+      border-radius: 16px;
+      border: 0.5px solid var(--lg-edge);
+      -webkit-backdrop-filter: blur(var(--lg-blur, 12px)) saturate(1.6);
+      backdrop-filter: blur(var(--lg-blur, 12px)) saturate(1.6);
+      box-shadow: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Universal Liquid Glass Header Dock -->
+  <header id="main-header" class="header"></header>
+
+  <main class="page-container">
+    <div class="container">
+      
+      <!-- Studio Header -->
+      <div class="page-header" style="margin-bottom: var(--space-6);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3);">
+          <div>
+            <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: 4px;">
+              <span class="badge" style="background: rgba(5, 150, 105, 0.14); color: var(--accent); border: 0.5px solid rgba(5, 150, 105, 0.3);">
+                <i class="fa-solid fa-apple-whole" style="margin-right: 4px;"></i> Apple iOS 26
+              </span>
+              <span class="badge badge-neutral">Glisse Material Engine v0.5.0</span>
+            </div>
+            <h1 class="page-title" style="margin-bottom: 4px;">Liquid Glass Design Studio</h1>
+            <p class="page-subtitle">Interactive laboratory exploring Apple's optical physics, Fresnel refraction, dispersion, and live controls.</p>
+          </div>
+          
+          <div style="display: flex; gap: var(--space-2);">
+            <button class="btn btn-secondary btn-sm" id="btn-reset-material" title="Reset to reference parameters">
+              <i class="fa-solid fa-arrow-rotate-left"></i> Reset Defaults
+            </button>
+            <button class="btn btn-primary btn-sm" id="btn-save-material">
+              <i class="fa-solid fa-floppy-disk"></i> Save Preset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split Studio Workspace -->
+      <div class="lab-layout">
+        
+        <!-- Left: Live Material Control Center -->
+        <aside class="card lab-controls-panel">
+          <div style="border-bottom: 0.5px solid var(--border-hairline); padding-bottom: var(--space-3);">
+            <h3 style="font-size: 1rem; margin-bottom: 2px;">Material Parameters</h3>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0;">Adjust live shader variables across the application.</p>
+          </div>
+
+          <!-- Preset Switcher -->
+          <div>
+            <div class="form-label" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+              Curated Optical Presets
+            </div>
+            <div class="preset-chips">
+              <button class="preset-chip active" data-preset="reference">Reference</button>
+              <button class="preset-chip" data-preset="crystal">Crystal</button>
+              <button class="preset-chip" data-preset="frosted">Frosted</button>
+              <button class="preset-chip" data-preset="soft">Soft</button>
+              <button class="preset-chip" data-preset="liquid">Liquid</button>
+              <button class="preset-chip" data-preset="eco">Eco Emerald</button>
+            </div>
+          </div>
+
+          <!-- Parameter Sliders -->
+          <div>
+            <!-- Bend -->
+            <div class="material-slider-row">
+              <div class="material-slider-header">
+                <span class="material-slider-label">Bend (<code style="font-size: 10px;">--lg-glass-bend</code>)</span>
+                <span class="material-slider-val" id="val-bend">0.45</span>
+              </div>
+              <input type="range" class="form-control" id="slider-bend" min="0" max="1" step="0.01" value="0.45" style="height: 32px; padding: 0;">
+            </div>
+
+            <!-- Dispersion -->
+            <div class="material-slider-row">
+              <div class="material-slider-header">
+                <span class="material-slider-label">Dispersion (<code style="font-size: 10px;">--lg-glass-dispersion</code>)</span>
+                <span class="material-slider-val" id="val-dispersion">0.40</span>
+              </div>
+              <input type="range" class="form-control" id="slider-dispersion" min="0" max="1" step="0.01" value="0.40" style="height: 32px; padding: 0;">
+            </div>
+
+            <!-- Frost / Blur -->
+            <div class="material-slider-row">
+              <div class="material-slider-header">
+                <span class="material-slider-label">Frost / Blur (<code style="font-size: 10px;">--lg-blur</code>)</span>
+                <span class="material-slider-val" id="val-blur">0px</span>
+              </div>
+              <input type="range" class="form-control" id="slider-blur" min="0" max="30" step="1" value="0" style="height: 32px; padding: 0;">
+            </div>
+
+            <!-- Rim Shine -->
+            <div class="material-slider-row">
+              <div class="material-slider-header">
+                <span class="material-slider-label">Rim Shine (<code style="font-size: 10px;">--lg-rim-shine</code>)</span>
+                <span class="material-slider-val" id="val-rim-shine">0.13</span>
+              </div>
+              <input type="range" class="form-control" id="slider-rim-shine" min="0" max="1" step="0.01" value="0.13" style="height: 32px; padding: 0;">
+            </div>
+          </div>
+
+          <!-- Stage Backdrop Switcher -->
+          <div style="border-top: 0.5px solid var(--border-hairline); padding-top: var(--space-3);">
+            <div class="form-label" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+              Refraction Stage Background
+            </div>
+            <div class="backdrop-switcher">
+              <button class="backdrop-btn active" data-bg="environmental">Forest</button>
+              <button class="backdrop-btn" data-bg="mesh">Mesh</button>
+              <button class="backdrop-btn" data-bg="light">Light</button>
+              <button class="backdrop-btn" data-bg="dark">Dark</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right: The Interactive Component Laboratory Stage -->
+        <div class="lab-stage stage-environmental" id="lab-stage">
+          
+          <!-- Underlying High-Contrast Graphic Layer Marked with data-glisse-backdrop -->
+          <div class="backdrop-content-layer" data-glisse-backdrop="true" id="refraction-backdrop">
+            <div class="backdrop-graphic-text">ECOPLASTIC</div>
+            <div class="backdrop-circles">
+              <div class="backdrop-circle"></div>
+              <div class="backdrop-circle"></div>
+              <div class="backdrop-circle"></div>
+            </div>
+            <div class="backdrop-graphic-text">LIQUID GLASS</div>
+          </div>
+
+          <!-- Interactive Component Demonstrations Floating over Backdrop -->
+          <div style="position: relative; z-index: 2;">
+            
+            <!-- Section A: Glisse Buttons Collection -->
+            <div class="lab-section">
+              <div class="lab-section-title">
+                <i class="fa-solid fa-shapes"></i> 1. Button Variants & States
+              </div>
+              <div class="component-row">
+                <!-- React Glisse Buttons Mounted Dynamically -->
+                <div id="btn-slot-filled"></div>
+                <div id="btn-slot-glass"></div>
+                <div id="btn-slot-tinted"></div>
+                <div id="btn-slot-destructive"></div>
+                <div id="btn-slot-icon"></div>
+                <div id="btn-slot-disabled"></div>
+              </div>
+            </div>
+
+            <!-- Section B: Floating Glass Tab Bar -->
+            <div class="lab-section">
+              <div class="lab-section-title">
+                <i class="fa-solid fa-table-columns"></i> 2. Floating Liquid Glass Tab Bar (Spring Lens Selection)
+              </div>
+              <div class="component-row" style="justify-content: center; padding: var(--space-6) var(--space-4);">
+                <div id="tabbar-slot"></div>
+              </div>
+            </div>
+
+            <!-- Section C: Segmented Controls -->
+            <div class="lab-section">
+              <div class="lab-section-title">
+                <i class="fa-solid fa-sliders"></i> 3. Segmented Controls (Sliding Lens Thumb)
+              </div>
+              <div class="component-row" style="gap: var(--space-4);">
+                <div id="segmented-slot-1"></div>
+                <div id="segmented-slot-2"></div>
+              </div>
+            </div>
+
+            <!-- Section D: Context Menus & Popovers -->
+            <div class="lab-section">
+              <div class="lab-section-title">
+                <i class="fa-solid fa-ellipsis"></i> 4. Glass Context Menu & Actions
+              </div>
+              <div class="component-row" style="justify-content: space-between;">
+                <div>
+                  <span style="font-size: 0.8125rem; color: var(--text-secondary); margin-right: 10px;">Select actions:</span>
+                  <div id="menu-slot-1" style="display: inline-block;"></div>
+                </div>
+                <div>
+                  <span style="font-size: 0.8125rem; color: var(--text-secondary); margin-right: 10px;">More options:</span>
+                  <div id="menu-slot-2" style="display: inline-block;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section E: Glass Inputs & Search Field -->
+            <div class="lab-section">
+              <div class="lab-section-title">
+                <i class="fa-solid fa-magnifying-glass"></i> 5. Glass Input Fields
+              </div>
+              <div class="component-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+                <div id="input-slot-search"></div>
+                <div id="input-slot-text"></div>
+              </div>
+            </div>
+
+            <!-- Section F: Sliders & Switches -->
+            <div class="lab-section">
+              <div class="lab-section-title">
+                <i class="fa-solid fa-toggle-on"></i> 6. Sliders & Switches
+              </div>
+              <div class="component-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6);">
+                <div>
+                  <div style="font-size: 0.8125rem; font-weight: 600; margin-bottom: 8px;">Continuous Slider</div>
+                  <div id="slider-slot-continuous"></div>
+                </div>
+                <div>
+                  <div style="font-size: 0.8125rem; font-weight: 600; margin-bottom: 8px;">Interactive Switches</div>
+                  <div style="display: flex; gap: var(--space-4); align-items: center;">
+                    <div id="switch-slot-1"></div>
+                    <span style="font-size: 0.8125rem;">Haptic Feedback</span>
+                    <div id="switch-slot-2" style="margin-left: 12px;"></div>
+                    <span style="font-size: 0.8125rem;">Live Refraction</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section G: Glass Surface Geometry -->
+            <div class="lab-section">
+              <div class="lab-section-title">
+                <i class="fa-solid fa-layer-group"></i> 7. Glass Surfaces & Modal Geometry
+              </div>
+              <div class="grid grid-3">
+                <div class="card" style="text-align: center;">
+                  <div style="font-size: 1.5rem; color: var(--accent); margin-bottom: 4px;"><i class="fa-solid fa-circle-nodes"></i></div>
+                  <h4 style="font-size: 0.9375rem; margin-bottom: 4px;">Squircle Card</h4>
+                  <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0;">16px nested radius with 8% edge highlight.</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                  <div style="font-size: 1.5rem; color: #06B6D4; margin-bottom: 4px;"><i class="fa-solid fa-capsules"></i></div>
+                  <h4 style="font-size: 0.9375rem; margin-bottom: 4px;">Capsule Surface</h4>
+                  <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0;">Pill dock geometry with specular rim shine.</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                  <div style="font-size: 1.5rem; color: #F59E0B; margin-bottom: 4px;"><i class="fa-solid fa-gem"></i></div>
+                  <h4 style="font-size: 0.9375rem; margin-bottom: 4px;">Lens Refraction</h4>
+                  <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0;">Real dispersion wavelength calculation.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <script src="/js/glisse-bundle.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Mount Official Glisse React Components
+      if (window.Glisse) {
+        mountAllGlisseComponents();
+      }
+
+      // 2. Setup Live Material Controls
+      setupMaterialSliders();
+
+      // 3. Setup Backdrop Switcher
+      setupBackdropSwitcher();
+    });
+
+    function mountAllGlisseComponents() {
+      const { Button, TabBar, SegmentedControl, Switch, Slider, Menu, SearchField, Input } = window.Glisse;
+
+      // Section A: Buttons
+      Glisse.mountButton(document.getElementById('btn-slot-filled'), {
+        variant: 'filled',
+        children: 'Filled Primary'
+      });
+
+      Glisse.mountButton(document.getElementById('btn-slot-glass'), {
+        variant: 'glass',
+        children: 'Clear Glass'
+      });
+
+      Glisse.mountButton(document.getElementById('btn-slot-tinted'), {
+        variant: 'glass',
+        tint: '#059669',
+        children: 'Emerald Tint'
+      });
+
+      Glisse.mountButton(document.getElementById('btn-slot-destructive'), {
+        variant: 'glass',
+        destructive: true,
+        children: 'Destructive'
+      });
+
+      Glisse.mountButton(document.getElementById('btn-slot-icon'), {
+        variant: 'filled',
+        'aria-label': 'Quick Drop-off',
+        icon: React.createElement('i', { className: 'fa-solid fa-recycle' })
+      });
+
+      Glisse.mountButton(document.getElementById('btn-slot-disabled'), {
+        variant: 'glass',
+        disabled: true,
+        children: 'Disabled Glass'
+      });
+
+      // Section B: TabBar with spring lens
+      Glisse.mountTabBar(document.getElementById('tabbar-slot'), {
+        defaultValue: 'deposit',
+        items: [
+          { value: 'dashboard', label: 'Dashboard', icon: React.createElement('i', { className: 'fa-solid fa-chart-pie' }) },
+          { value: 'deposit', label: 'Recycle Hub', icon: React.createElement('i', { className: 'fa-solid fa-recycle' }) },
+          { value: 'rewards', label: 'Rewards', icon: React.createElement('i', { className: 'fa-solid fa-gift' }) },
+          { value: 'events', label: 'Drives', icon: React.createElement('i', { className: 'fa-solid fa-calendar' }) }
+        ],
+        onValueChange: (val) => {
+          showToast(`Tab selection: ${val}`, 'info');
+        }
+      });
+
+      // Section C: Segmented Controls
+      Glisse.mountSegmentedControl(document.getElementById('segmented-slot-1'), {
+        defaultValue: 'depot',
+        items: [
+          { value: 'depot', label: 'Drop-off Depot' },
+          { value: 'pickup', label: 'Doorstep Pickup' },
+          { value: 'centers', label: 'Depot Map' }
+        ],
+        onValueChange: (v) => showToast(`Selected channel: ${v}`, 'info')
+      });
+
+      Glisse.mountSegmentedControl(document.getElementById('segmented-slot-2'), {
+        defaultValue: 'resident',
+        items: [
+          { value: 'resident', label: 'Resident' },
+          { value: 'partner', label: 'Depot Partner' },
+          { value: 'business', label: 'Corporate Sponsor' }
+        ],
+        onValueChange: (r) => showToast(`Selected role: ${r}`, 'info')
+      });
+
+      // Section D: Glass Context Menus
+      Glisse.mountMenu(document.getElementById('menu-slot-1'), {
+        'aria-label': 'Logistics actions',
+        items: [
+          { label: 'Weigh Intake Slip', icon: React.createElement('i', { className: 'fa-solid fa-scale-balanced' }), onSelect: () => showToast('Weigh-in triggered') },
+          { label: 'Print QR Voucher', icon: React.createElement('i', { className: 'fa-solid fa-qrcode' }), onSelect: () => showToast('Voucher generated') },
+          'separator',
+          { label: 'Cancel Shipment', icon: React.createElement('i', { className: 'fa-solid fa-trash' }), destructive: true, onSelect: () => showToast('Shipment cancelled') }
+        ]
+      });
+
+      Glisse.mountMenu(document.getElementById('menu-slot-2'), {
+        'aria-label': 'Settings options',
+        items: [
+          { label: 'Glass Intensity', icon: React.createElement('i', { className: 'fa-solid fa-wand-magic-sparkles' }), onSelect: () => showToast('Standard Glass') },
+          { label: 'Haptic Feedback', icon: React.createElement('i', { className: 'fa-solid fa-hand' }), onSelect: () => showToast('Haptics Active') },
+          'separator',
+          { label: 'Sign Out Session', icon: React.createElement('i', { className: 'fa-solid fa-right-from-bracket' }), destructive: true, onSelect: () => showToast('Session signed out') }
+        ]
+      });
+
+      // Section E: Inputs
+      Glisse.mountSearchField(document.getElementById('input-slot-search'), {
+        placeholder: 'Search polymer type, depot, or voucher...'
+      });
+
+      Glisse.mountInput(document.getElementById('input-slot-text'), {
+        placeholder: 'Resident Account ID (e.g. RES-942)',
+        icon: React.createElement('i', { className: 'fa-solid fa-user' })
+      });
+
+      // Section F: Slider & Switches
+      Glisse.mountSlider(document.getElementById('slider-slot-continuous'), {
+        defaultValue: 65,
+        min: 0,
+        max: 100,
+        onValueChange: (v) => console.log('Slider value:', v)
+      });
+
+      Glisse.mountSwitch(document.getElementById('switch-slot-1'), {
+        defaultChecked: true,
+        onCheckedChange: (c) => showToast(`Haptics: ${c ? 'ON' : 'OFF'}`)
+      });
+
+      Glisse.mountSwitch(document.getElementById('switch-slot-2'), {
+        defaultChecked: true,
+        onCheckedChange: (c) => showToast(`Live Refraction: ${c ? 'ON' : 'OFF'}`)
+      });
+    }
+
+    function setupMaterialSliders() {
+      const bend = document.getElementById('slider-bend');
+      const dispersion = document.getElementById('slider-dispersion');
+      const blur = document.getElementById('slider-blur');
+      const rimShine = document.getElementById('slider-rim-shine');
+
+      const valBend = document.getElementById('val-bend');
+      const valDisp = document.getElementById('val-dispersion');
+      const valBlur = document.getElementById('val-blur');
+      const valRim = document.getElementById('val-rim-shine');
+
+      function update() {
+        const b = parseFloat(bend.value);
+        const d = parseFloat(dispersion.value);
+        const bl = parseInt(blur.value);
+        const r = parseFloat(rimShine.value);
+
+        valBend.textContent = b.toFixed(2);
+        valDisp.textContent = d.toFixed(2);
+        valBlur.textContent = `${bl}px`;
+        valRim.textContent = r.toFixed(2);
+
+        if (window.Glisse && window.Glisse.material) {
+          window.Glisse.material.apply({
+            bend: b,
+            dispersion: d,
+            blur: bl,
+            rimShine: r
+          });
+        }
+      }
+
+      bend.addEventListener('input', update);
+      dispersion.addEventListener('input', update);
+      blur.addEventListener('input', update);
+      rimShine.addEventListener('input', update);
+
+      // Presets
+      document.querySelectorAll('.preset-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.preset-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const name = btn.dataset.preset;
+          if (window.Glisse && window.Glisse.presets && window.Glisse.presets[name]) {
+            const p = window.Glisse.presets[name];
+            bend.value = p.bend;
+            dispersion.value = p.dispersion;
+            blur.value = p.blur;
+            rimShine.value = p.rimShine;
+            update();
+            showToast(`Preset applied: ${p.name}`);
+          }
+        });
+      });
+
+      // Reset
+      document.getElementById('btn-reset-material').addEventListener('click', () => {
+        if (window.Glisse && window.Glisse.material) {
+          window.Glisse.material.reset();
+          const ref = window.Glisse.presets.reference;
+          bend.value = ref.bend;
+          dispersion.value = ref.dispersion;
+          blur.value = ref.blur;
+          rimShine.value = ref.rimShine;
+          update();
+          showToast('Material reset to Apple reference defaults');
+        }
+      });
+
+      // Save
+      document.getElementById('btn-save-material').addEventListener('click', () => {
+        if (window.Glisse && window.Glisse.material) {
+          window.Glisse.material.save();
+          showToast('Custom material preset saved locally!', false);
+        }
+      });
+    }
+
+    function setupBackdropSwitcher() {
+      const stage = document.getElementById('lab-stage');
+      document.querySelectorAll('.backdrop-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.backdrop-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const bg = btn.dataset.bg;
+          stage.className = `lab-stage stage-${bg}`;
+        });
+      });
+    }
+  </script>
+</body>
+</html>

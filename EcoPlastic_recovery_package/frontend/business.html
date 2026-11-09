@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sponsor Impact Console — EcoPlastic</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/glisse.css">
   <link rel="stylesheet" href="/css/style.css">
   <style>
     .business-layout {
@@ -23,7 +24,7 @@
   <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <main class="main-wrapper">
+  <main class="main-wrapper" data-glisse-backdrop="true">
     
     <!-- Sponsor Header -->
     <div class="card" style="margin-bottom: var(--space-6); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-4);">
@@ -193,6 +194,7 @@
 
   <nav id="mobile-nav" class="mobile-nav"></nav>
 
+  <script src="/js/glisse-bundle.js"></script>
   <script src="/js/main.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
