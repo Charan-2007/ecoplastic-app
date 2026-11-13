@@ -123,6 +123,9 @@
   --bg-glass: var(--lg-glass);
   --glass-border: var(--lg-edge);
   --border-color: var(--border-hairline);
+  --lg-fill: #10B981;
+  --lg-tint: #10B981;
+  --lg-tab-selected: #FFFFFF;
 }
 
 /* ==========================================================================
@@ -473,6 +476,7 @@ a:hover {
   --lg-lens-grow-x: 14px;
   --lg-lens-grow-y: 6px;
   --lg-tab-inset: 3px;
+  --lg-tab-selected: var(--text-primary);
   height: 44px;
   border-radius: 22px;
   padding: 3px;
@@ -505,9 +509,38 @@ a:hover {
   border-radius: 19px !important;
 }
 
+/* Universal High-Contrast TabBar Legibility */
+.lg-tab-bar {
+  --lg-tab-selected: var(--text-primary);
+}
+
+.lg-tab-bar .lg-tab-tint {
+  color: var(--text-primary) !important;
+}
+
+.lg-tab-bar .lg-tab-tint .lg-tab-label {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+}
+
+.lg-tab-bar .lg-tab-tint .lg-tab-icon {
+  color: var(--text-primary) !important;
+}
+
 .lg-tab {
   white-space: nowrap !important;
   font-family: var(--font-body);
+  color: var(--text-secondary);
+  transition: color 150ms ease;
+}
+
+body.dark-theme .lg-tab,
+:root[data-theme="dark"] .lg-tab {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.lg-tab:hover {
+  color: var(--text-primary);
 }
 
 /* Universal Segmented Controls Refinement */
@@ -836,6 +869,7 @@ a:hover {
     --lg-lens-grow-x: 10px;
     --lg-lens-grow-y: 6px;
     --lg-tab-inset: 3px;
+    --lg-tab-selected: var(--text-primary);
     height: 54px;
     border-radius: 27px;
     box-shadow: 0 8px 32px 0 var(--lg-drop), inset 0 0.5px 0 0 rgba(255, 255, 255, 0.45);
