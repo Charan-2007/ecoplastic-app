@@ -8,8 +8,8 @@ roadmap_prompt.txt
 *.jks
 *.log
 # Local Firebase credentials and secrets
-frontend
-frontend/
+/frontend
+/frontend/
 frontend/js/firebase-config.js
 EcoPlastic_recovery_package/frontend/js/firebase-config.js
 .env
