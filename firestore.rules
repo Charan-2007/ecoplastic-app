@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isSelf(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function getRole() {
+      return isAuthenticated() ? getUserData().role : null;
+    }
+    function getApprovalStatus() {
+      return isAuthenticated() ? getUserData().approvalStatus : null;
+    }
+
+    // Role & Approval checks
+    function isAdmin() {
+      return isAuthenticated() && getRole() == 'admin';
+    }
+    function isApprovedPartner() {
+      return isAuthenticated() && getRole() == 'partner' && getApprovalStatus() == 'approved';
+    }
+    function isApprovedBusiness() {
+      return isAuthenticated() && getRole() == 'business' && getApprovalStatus() == 'approved';
+    }
+
+    // Profile field whitelist for non-admin updates
+    function isAllowedProfileUpdate() {
+      let allowedKeys = [
+        'displayName', 
+        'phoneNumber', 
+        'photoURL', 
+        'address', 
+        'preferences', 
+        'updatedAt'
+      ];
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys);
+    }
+
+    // 1. Users Collection
+    match /users/{userId} {
+      allow read: if isSelf(userId) || isAdmin();
+      
+      // New users: must have effective role 'resident'
+      // Partners/businesses start with approvalStatus 'pending'
+      allow create: if isAuthenticated() && isSelf(userId)
+        && request.resource.data.role == 'resident'
+        && (
+          (request.resource.data.requestedRole == 'resident' && request.resource.data.approvalStatus == 'approved') ||
+          (request.resource.data.requestedRole in ['partner', 'business'] && request.resource.data.approvalStatus == 'pending')
+        )
+        && request.resource.data.residentProfile.points == 0;
+
+      // Updates: regular users can only edit whitelisted profile fields
+      // Role, approvalStatus, points, verificationStatus cannot be changed by clients
+      allow update: if (isSelf(userId) && isAllowedProfileUpdate()) || isAdmin();
+      
+      allow delete: if isAdmin();
+    }
+
+    // 2. Collection Centers
+    match /collectionCenters/{centerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 3. Deposits
+    match /deposits/{depositId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        (isApprovedPartner() && resource.data.centerId == getUserData().partnerProfile.centerId) ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated() 
+        && request.resource.data.userId == request.auth.uid 
+        && request.resource.data.status == 'pending';
+      
+      // Only approved partner assigned to this center or admin can verify/reject
+      allow update: if isAuthenticated() && (
+        isAdmin() ||
+        (isApprovedPartner() 
+          && resource.data.centerId == getUserData().partnerProfile.centerId 
+          && resource.data.status == 'pending'
+          && request.resource.data.status in ['verified', 'rejected']
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 4. Pickup Requests
+    match /pickupRequests/{pickupId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        isApprovedPartner() ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated() 
+        && request.resource.data.userId == request.auth.uid 
+        && request.resource.data.status == 'pending';
+      
+      allow update: if isAuthenticated() && (
+        isAdmin() ||
+        (isApprovedPartner() && resource.data.status in ['pending', 'claimed']) ||
+        (isSelf(resource.data.userId) && resource.data.status == 'pending' && request.resource.data.status == 'cancelled')
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 5. Rewards
+    match /rewards/{rewardId} {
+      allow read: if true;
+      allow create: if isAdmin() || (isApprovedBusiness() && request.resource.data.businessId == request.auth.uid);
+      allow update: if isAdmin() 
+        || (isApprovedBusiness() && resource.data.businessId == request.auth.uid)
+        || isAuthenticated(); // Required for stock decrement during atomic redemption transaction
+      allow delete: if isAdmin() || (isApprovedBusiness() && resource.data.businessId == request.auth.uid);
+    }
+
+    // 6. Voucher Redemptions
+    match /voucherRedemptions/{redemptionId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.businessId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false; // Append-only immutable vouchers
+    }
+
+    // 7. Events
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 8. Event Registrations
+    match /eventRegistrations/{regId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // 9. Audit Logs
+    match /auditLogs/{logId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false; // Append-only audit trail
+    }
+  }
+}

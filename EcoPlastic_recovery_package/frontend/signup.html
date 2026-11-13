@@ -13,12 +13,36 @@
   <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-height) - 40px);">
+  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-height) - 40px); padding: var(--space-4);">
     <div class="card" style="width: 100%; max-width: 500px; padding: var(--space-8);">
       <div style="margin-bottom: var(--space-6); text-align: center;">
         <span class="material-stamp" style="margin-bottom: var(--space-2);"><i class="fa-solid fa-user-plus"></i> Community Registration</span>
         <h2 style="font-size: 1.5rem; margin-top: var(--space-2); margin-bottom: var(--space-1);">Create EcoPlastic Account</h2>
         <p style="font-size: 0.875rem; color: var(--text-muted);">Join the verified community recycling network.</p>
+      </div>
+
+      <!-- Auth Error Notification Area -->
+      <div id="auth-error-box" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 12px; padding: 10px 14px; margin-bottom: var(--space-4); font-size: 13px; color: #FCA5A5; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="auth-error-text"></span>
+      </div>
+
+      <!-- Google Sign-Up Button (Glisse Liquid Glass Style) -->
+      <button type="button" id="btn-google-signup" class="btn btn-secondary lg-button" style="width: 100%; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500; font-size: 13.5px; margin-bottom: var(--space-4);">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.14z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.4 7.34 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.16 0 9.97 0 12s.45 3.84 1.24 5.42l4.04-3.15z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.6 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+        </svg>
+        <span>Sign up with Google</span>
+      </button>
+
+      <!-- Divider -->
+      <div style="display: flex; align-items: center; margin: var(--space-4) 0 var(--space-5); color: var(--text-muted); font-size: 12px;">
+        <div style="flex: 1; height: 1px; background: var(--border-hairline);"></div>
+        <span style="padding: 0 12px; text-transform: uppercase; letter-spacing: 0.05em;">or register with email</span>
+        <div style="flex: 1; height: 1px; background: var(--border-hairline);"></div>
       </div>
       
       <form id="signup-form">
@@ -63,6 +87,9 @@
             <label for="centerId">Designated collection center</label>
             <select id="centerId" class="form-control">
               <option value="">Select assigned depot...</option>
+              <option value="center_shibuya">Central Shibuya Depot</option>
+              <option value="center_shinjuku">Shinjuku EcoHub</option>
+              <option value="center_harajuku">Harajuku Circular Depot</option>
             </select>
           </div>
           <div class="form-group">
@@ -87,9 +114,9 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-full" style="margin-top: var(--space-4);">
-          <span>Complete Registration</span>
-          <i class="fa-solid fa-arrow-right"></i>
+        <button type="submit" id="btn-signup-submit" class="btn btn-primary btn-full" style="margin-top: var(--space-4); height: 44px; font-weight: 600;">
+          <span id="btn-signup-text">Complete Registration</span>
+          <i id="btn-signup-icon" class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i>
         </button>
       </form>
 
@@ -102,94 +129,141 @@
 
   <nav id="mobile-nav" class="mobile-nav"></nav>
 
+  <!-- Core scripts -->
   <script src="/js/glisse-bundle.js"></script>
   <script src="/js/main.js"></script>
-  <script>
-    let selectedRole = 'resident';
+  <script type="module" src="/js/auth-guard.js"></script>
+  <script type="module">
+    import { signUp, signInWithGoogle, checkRedirectResult } from '/js/auth-service.js';
+    import { getRedirectForRole } from '/js/auth-guard.js';
 
     document.addEventListener('DOMContentLoaded', async () => {
-      const user = await checkAuth();
-      if (user) {
-        window.location.href = user.role === 'resident' ? '/dashboard.html' : '/' + user.role + '.html';
+      // 1. Check for incoming Google redirect result
+      const redirectRes = await checkRedirectResult();
+      if (redirectRes && redirectRes.success) {
+        handleSignupSuccess(redirectRes.profile?.role || 'resident');
+        return;
+      } else if (redirectRes && !redirectRes.success) {
+        showError(redirectRes.error);
       }
 
-      loadCenters();
-
-      // Role button switching
-      const btns = document.querySelectorAll('.role-btn');
-      btns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          btns.forEach(b => {
-            b.classList.remove('active', 'btn-primary');
-            b.classList.add('btn-secondary');
-          });
-          btn.classList.add('active', 'btn-primary');
-          btn.classList.remove('btn-secondary');
-          
-          selectedRole = btn.dataset.role;
-          
-          document.querySelectorAll('.role-fields').forEach(f => f.style.display = 'none');
-          const activeField = document.getElementById(`fields-${selectedRole}`);
-          if (activeField) activeField.style.display = 'block';
-        });
-      });
-
-      // Submit Form
+      // 2. Email / Password Registration Form
       const form = document.getElementById('signup-form');
+      const submitBtn = document.getElementById('btn-signup-submit');
+      const btnText = document.getElementById('btn-signup-text');
+      const btnIcon = document.getElementById('btn-signup-icon');
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        hideError();
 
         const name = document.getElementById('name').value.trim();
         const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
+        const requestedRole = document.getElementById('signup-role').value || 'resident';
 
-        const bodyData = { name, email, password, role: selectedRole };
-
-        if (selectedRole === 'resident') {
-          bodyData.address = document.getElementById('address').value.trim();
-          bodyData.phone = document.getElementById('phone').value.trim();
-        } else if (selectedRole === 'partner') {
-          bodyData.centerId = document.getElementById('centerId').value;
-          bodyData.phone = document.getElementById('phone-partner').value.trim();
-          
-          if (!bodyData.centerId) {
-            showToast('Select a collection center for partner verification', 'error');
-            return;
-          }
-        } else if (selectedRole === 'business') {
-          bodyData.companyName = document.getElementById('companyName').value.trim();
-          bodyData.website = document.getElementById('website').value.trim();
-          bodyData.description = document.getElementById('description').value.trim();
+        if (!name || !email || !password) {
+          showError('Please fill in all required account fields.');
+          return;
         }
 
-        showToast('Registering account profile...', 'info');
-        
-        const data = await fetchAPI('/api/auth/register', {
-          method: 'POST',
-          body: JSON.stringify(bodyData)
-        });
+        if (password.length < 6) {
+          showError('Password must be at least 6 characters.');
+          return;
+        }
 
-        if (data && data.success) {
-          showToast('Registration successful. Directing to dashboard...', 'success');
-          setTimeout(() => {
-            if (selectedRole === 'resident') window.location.href = '/dashboard.html';
-            else window.location.href = `/${selectedRole}.html`;
-          }, 600);
+        const metadata = {
+          displayName: name,
+          requestedRole: requestedRole
+        };
+
+        if (requestedRole === 'resident') {
+          metadata.address = document.getElementById('address').value.trim();
+          metadata.phone = document.getElementById('phone').value.trim();
+        } else if (requestedRole === 'partner') {
+          const centerId = document.getElementById('centerId').value;
+          const phone = document.getElementById('phone-partner').value.trim();
+          if (!centerId) {
+            showError('Please select a collection center for your partner application.');
+            return;
+          }
+          metadata.partnerApplication = { centerId, phone };
+        } else if (requestedRole === 'business') {
+          const companyName = document.getElementById('companyName').value.trim();
+          const website = document.getElementById('website').value.trim();
+          const description = document.getElementById('description').value.trim();
+          metadata.businessApplication = { companyName, website, description };
+        }
+
+        // Loading state
+        submitBtn.disabled = true;
+        btnText.textContent = 'Creating Account...';
+        btnIcon.className = 'fa-solid fa-spinner fa-spin';
+
+        const res = await signUp(email, password, metadata);
+
+        if (res.success) {
+          btnText.textContent = 'Registered!';
+          btnIcon.className = 'fa-solid fa-check';
+          handleSignupSuccess(res.profile?.role || 'resident', requestedRole);
+        } else {
+          submitBtn.disabled = false;
+          btnText.textContent = 'Complete Registration';
+          btnIcon.className = 'fa-solid fa-arrow-right';
+          showError(res.error);
+        }
+      });
+
+      // 3. Google Sign-Up
+      const googleBtn = document.getElementById('btn-google-signup');
+      googleBtn.addEventListener('click', async () => {
+        hideError();
+        googleBtn.disabled = true;
+        googleBtn.style.opacity = '0.7';
+
+        const res = await signInWithGoogle();
+
+        if (res.success) {
+          handleSignupSuccess(res.profile?.role || 'resident', 'resident');
+        } else if (res.redirecting) {
+          // Browser is redirecting
+        } else {
+          googleBtn.disabled = false;
+          googleBtn.style.opacity = '1';
+          if (res.code !== 'auth/popup-closed-by-user') {
+            showError(res.error);
+          }
         }
       });
     });
 
-    async function loadCenters() {
-      const data = await fetchAPI('/api/centers');
-      if (data && data.success) {
-        const select = document.getElementById('centerId');
-        data.centers.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c._id;
-          opt.textContent = `${c.name} (${c.address})`;
-          select.appendChild(opt);
-        });
+    function showError(msg) {
+      const box = document.getElementById('auth-error-box');
+      const text = document.getElementById('auth-error-text');
+      if (box && text) {
+        text.textContent = msg;
+        box.style.display = 'flex';
       }
+    }
+
+    function hideError() {
+      const box = document.getElementById('auth-error-box');
+      if (box) box.style.display = 'none';
+    }
+
+    function handleSignupSuccess(effectiveRole, requestedRole) {
+      if (typeof showToast === 'function') {
+        if (requestedRole && requestedRole !== 'resident') {
+          showToast('Account created! Partner/Sponsor application submitted for review.', 'success');
+        } else {
+          showToast('Account registered successfully. Directing to dashboard...', 'success');
+        }
+      }
+
+      setTimeout(() => {
+        // Effective role is resident upon creation, so route to dashboard
+        window.location.href = getRedirectForRole(effectiveRole);
+      }, 500);
     }
   </script>
 </body>

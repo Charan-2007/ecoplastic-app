@@ -13,12 +13,18 @@
   <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-height) - 40px);">
+  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-height) - 40px); padding: var(--space-4);">
     <div class="card" style="width: 100%; max-width: 420px; padding: var(--space-8);">
       <div style="margin-bottom: var(--space-6); text-align: center;">
         <span class="material-stamp" style="margin-bottom: var(--space-2);"><i class="fa-solid fa-lock"></i> Secure Access</span>
         <h2 style="font-size: 1.5rem; margin-top: var(--space-2); margin-bottom: var(--space-1);">Log In to EcoPlastic</h2>
         <p style="font-size: 0.875rem; color: var(--text-muted);">Access your recycling ledgers, drop-offs, and rewards.</p>
+      </div>
+
+      <!-- Auth Error Notification Area -->
+      <div id="auth-error-box" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 12px; padding: 10px 14px; margin-bottom: var(--space-4); font-size: 13px; color: #FCA5A5; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="auth-error-text"></span>
       </div>
       
       <form id="login-form">
@@ -28,15 +34,38 @@
         </div>
         
         <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label for="password" style="margin-bottom: 0;">Password</label>
+            <button type="button" id="btn-forgot-password" style="background: transparent; border: none; color: var(--accent); font-size: 12px; cursor: pointer; padding: 0; font-family: var(--font-body);">
+              Forgot password?
+            </button>
+          </div>
+          <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password" style="margin-top: 6px;">
         </div>
 
-        <button type="submit" class="btn btn-primary lg-button" data-variant="filled" style="width: 100%; margin-top: var(--space-4); height: 44px; font-weight: 600;">
-          <span>Sign In</span>
-          <i class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i>
+        <button type="submit" id="btn-login-submit" class="btn btn-primary lg-button" data-variant="filled" style="width: 100%; margin-top: var(--space-4); height: 44px; font-weight: 600;">
+          <span id="btn-login-text">Sign In</span>
+          <i id="btn-login-icon" class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i>
         </button>
       </form>
+
+      <!-- Google Sign-In Divider -->
+      <div style="display: flex; align-items: center; margin: var(--space-5) 0; color: var(--text-muted); font-size: 12px;">
+        <div style="flex: 1; height: 1px; background: var(--border-hairline);"></div>
+        <span style="padding: 0 12px; text-transform: uppercase; letter-spacing: 0.05em;">or continue with</span>
+        <div style="flex: 1; height: 1px; background: var(--border-hairline);"></div>
+      </div>
+
+      <!-- Google Sign-In Button (Glisse Liquid Glass Style) -->
+      <button type="button" id="btn-google-login" class="btn btn-secondary lg-button" style="width: 100%; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500; font-size: 13.5px;">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.14z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.4 7.34 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.16 0 9.97 0 12s.45 3.84 1.24 5.42l4.04-3.15z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.6 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+        </svg>
+        <span>Sign in with Google</span>
+      </button>
 
       <div style="margin-top: var(--space-6); text-align: center; font-size: 0.875rem; border-top: 1px solid var(--border-hairline); padding-top: var(--space-4);">
         <span class="text-muted">Need a new account?</span> 
@@ -47,48 +76,141 @@
 
   <nav id="mobile-nav" class="mobile-nav"></nav>
 
+  <!-- Core scripts -->
   <script src="/js/glisse-bundle.js"></script>
   <script src="/js/main.js"></script>
-  <script>
+  <script type="module" src="/js/auth-guard.js"></script>
+  <script type="module">
+    import { signIn, signInWithGoogle, sendPasswordReset, checkRedirectResult } from '/js/auth-service.js';
+    import { getRedirectForRole } from '/js/auth-guard.js';
+
     document.addEventListener('DOMContentLoaded', async () => {
-      const user = await checkAuth();
-      if (user) {
-        redirectDashboard(user.role);
+      // 1. Check for incoming Google redirect result
+      const redirectRes = await checkRedirectResult();
+      if (redirectRes && redirectRes.success) {
+        handleAuthSuccess(redirectRes.profile?.role || 'resident');
+        return;
+      } else if (redirectRes && !redirectRes.success) {
+        showError(redirectRes.error);
       }
-      
+
+      // 2. Email / Password Login
       const form = document.getElementById('login-form');
+      const submitBtn = document.getElementById('btn-login-submit');
+      const btnText = document.getElementById('btn-login-text');
+      const btnIcon = document.getElementById('btn-login-icon');
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+        hideError();
+
         const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
-        
+
         if (!email || !password) {
-          showToast('Please fill out all credentials', 'error');
+          showError('Please enter both your email address and password.');
           return;
         }
 
-        showToast('Verifying credentials...', 'info');
-        
-        const data = await fetchAPI('/api/auth/login', {
-          method: 'POST',
-          body: JSON.stringify({ email, password })
-        });
-        
-        if (data && data.success) {
-          showToast('Login verified. Redirecting...', 'success');
-          setTimeout(() => {
-            redirectDashboard(data.user.role);
-          }, 450);
+        // Loading state
+        submitBtn.disabled = true;
+        btnText.textContent = 'Verifying...';
+        btnIcon.className = 'fa-solid fa-spinner fa-spin';
+
+        const res = await signIn(email, password);
+
+        if (res.success) {
+          btnText.textContent = 'Success!';
+          btnIcon.className = 'fa-solid fa-check';
+          handleAuthSuccess(res.profile?.role || 'resident');
+        } else {
+          submitBtn.disabled = false;
+          btnText.textContent = 'Sign In';
+          btnIcon.className = 'fa-solid fa-arrow-right';
+          showError(res.error);
+        }
+      });
+
+      // 3. Google Sign-In
+      const googleBtn = document.getElementById('btn-google-login');
+      googleBtn.addEventListener('click', async () => {
+        hideError();
+        googleBtn.disabled = true;
+        googleBtn.style.opacity = '0.7';
+
+        const res = await signInWithGoogle();
+
+        if (res.success) {
+          handleAuthSuccess(res.profile?.role || 'resident');
+        } else if (res.redirecting) {
+          // Browser is redirecting to Google Accounts
+        } else {
+          googleBtn.disabled = false;
+          googleBtn.style.opacity = '1';
+          if (res.code !== 'auth/popup-closed-by-user') {
+            showError(res.error);
+          }
+        }
+      });
+
+      // 4. Password Reset Trigger
+      const forgotBtn = document.getElementById('btn-forgot-password');
+      forgotBtn.addEventListener('click', async () => {
+        const emailInput = document.getElementById('email');
+        const email = emailInput.value.trim();
+        if (!email || !email.includes('@')) {
+          showError('Please enter your email address in the field above to reset your password.');
+          emailInput.focus();
+          return;
+        }
+
+        forgotBtn.disabled = true;
+        forgotBtn.textContent = 'Sending...';
+        const res = await sendPasswordReset(email);
+        forgotBtn.disabled = false;
+        forgotBtn.textContent = 'Forgot password?';
+
+        if (res.success) {
+          if (typeof showToast === 'function') {
+            showToast(res.message, 'success');
+          } else {
+            alert(res.message);
+          }
+        } else {
+          showError(res.error);
         }
       });
     });
 
-    function redirectDashboard(role) {
-      if (role === 'admin') window.location.href = '/admin.html';
-      else if (role === 'partner') window.location.href = '/partner.html';
-      else if (role === 'business') window.location.href = '/business.html';
-      else window.location.href = '/dashboard.html';
+    function showError(msg) {
+      const box = document.getElementById('auth-error-box');
+      const text = document.getElementById('auth-error-text');
+      if (box && text) {
+        text.textContent = msg;
+        box.style.display = 'flex';
+      }
+    }
+
+    function hideError() {
+      const box = document.getElementById('auth-error-box');
+      if (box) box.style.display = 'none';
+    }
+
+    function handleAuthSuccess(role) {
+      const params = new URLSearchParams(window.location.search);
+      const redirectTarget = params.get('redirect');
+
+      if (typeof showToast === 'function') {
+        showToast('Login verified. Access granted.', 'success');
+      }
+
+      setTimeout(() => {
+        if (redirectTarget && redirectTarget.startsWith('/') && !redirectTarget.includes('//')) {
+          window.location.href = decodeURIComponent(redirectTarget);
+        } else {
+          window.location.href = getRedirectForRole(role);
+        }
+      }, 400);
     }
   </script>
 </body>

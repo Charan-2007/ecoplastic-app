@@ -13,6 +13,16 @@ function formatDate(dateStr) {
 }
 window.formatDate = formatDate;
 
+// Initialize Firebase Auth Subsystem in background
+if (typeof window !== 'undefined') {
+  window.ecoAuthReady = import('/js/auth-service.js').catch(err => {
+    console.warn('[Main] Firebase Auth service deferred:', err.message);
+  });
+  import('/js/auth-guard.js').catch(err => {
+    console.warn('[Main] Auth Guard deferred:', err.message);
+  });
+}
+
 // API & Authentication Helpers
 const getApiBaseUrl = () => {
   const savedUrl = localStorage.getItem('ecoplastic_api_url');
@@ -72,67 +82,68 @@ async function fetchAPI(endpoint, options = {}) {
 }
 
 async function checkAuth(allowedRoles = []) {
-  const data = await fetchAPI('/api/auth/me');
-  
-  if (data && data.success && data.user) {
-    const user = data.user;
-    localStorage.setItem('ecoplastic_user', JSON.stringify(user));
-    
-    // Update local state to sync with database
-    EcoState.user.points = user.residentProfile ? user.residentProfile.points : user.points || 0;
-    EcoState.user.co2ReducedKg = user.residentProfile ? user.residentProfile.co2ReducedKg : 0;
-    EcoState.user.name = user.name;
-    EcoState.user.role = user.role;
-    EcoState.saveUser();
-    
-    if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-      showToast('Access restricted for your role. Redirecting...', 'error');
-      setTimeout(() => {
-        if (user.role === 'admin') window.location.href = '/admin.html';
-        else if (user.role === 'partner') window.location.href = '/partner.html';
-        else if (user.role === 'business') window.location.href = '/business.html';
-        else window.location.href = '/dashboard.html';
-      }, 1000);
-      return null;
-    }
-    return user;
-  } else {
-    // If user is actively visiting login or signup pages, do not auto-login
-    const isAuthPage = window.location.pathname.includes('login.html') || window.location.pathname.includes('signup.html');
-    if (isAuthPage) {
-      return null;
-    }
-
-    // If backend server is offline (e.g. running on purely static preview servers like VS Code Live Server):
-    // Fall back to stored session or initialize default demo resident session so dashboard and pages render smoothly
-    let user = JSON.parse(localStorage.getItem('ecoplastic_user'));
-    if (!user) {
-      user = {
-        _id: 'usr_preview_01',
-        name: 'Sarah Chen',
-        email: 'sarah.chen@example.com',
-        role: 'resident',
-        residentProfile: {
-          points: 1420,
-          totalRecycledKg: 48.5,
-          co2ReducedKg: 72.8,
-          badges: ['FIRST_DEPOSIT', 'GREEN_HERO']
-        }
-      };
-      localStorage.setItem('ecoplastic_user', JSON.stringify(user));
-    }
-
-    EcoState.user.points = user.residentProfile ? user.residentProfile.points : user.points || 0;
-    EcoState.user.co2ReducedKg = user.residentProfile ? user.residentProfile.co2ReducedKg : 0;
-    EcoState.user.name = user.name;
-    EcoState.user.role = user.role;
-    EcoState.saveUser();
-
-    if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-      return null;
-    }
-    return user;
+  if (window.ecoAuthReady) {
+    try {
+      await window.ecoAuthReady;
+    } catch (e) {}
   }
+
+  // Real Firebase Authentication verification
+  if (window.EcoAuth && window.EcoAuth.auth) {
+    const auth = window.EcoAuth.auth;
+    
+    // Await Firebase auth state resolution
+    const authState = await new Promise((resolve) => {
+      const unsub = window.EcoAuth.onAuthStateChanged((u, profile) => {
+        unsub();
+        resolve(u ? { user: u, profile } : null);
+      });
+    });
+
+    if (authState && authState.user) {
+      const u = authState.user;
+      const profile = authState.profile || { role: 'resident', approvalStatus: 'approved' };
+      const effectiveRole = profile.role || 'resident';
+
+      if (allowedRoles.length > 0 && !allowedRoles.includes(effectiveRole)) {
+        showToast('Access restricted for your role. Redirecting...', 'error');
+        setTimeout(() => {
+          if (effectiveRole === 'admin') window.location.href = '/admin.html';
+          else if (effectiveRole === 'partner') window.location.href = '/partner.html';
+          else if (effectiveRole === 'business') window.location.href = '/business.html';
+          else window.location.href = '/dashboard.html';
+        }, 800);
+        return null;
+      }
+
+      // Sync into EcoState
+      EcoState.user.name = profile.displayName || u.displayName || u.email.split('@')[0];
+      EcoState.user.role = effectiveRole;
+      EcoState.user.email = u.email;
+      EcoState.user.points = profile?.residentProfile?.points || 0;
+      EcoState.saveUser();
+
+      return {
+        _id: u.uid,
+        uid: u.uid,
+        name: profile.displayName || u.displayName || u.email.split('@')[0],
+        email: u.email,
+        role: effectiveRole,
+        approvalStatus: profile.approvalStatus || 'approved',
+        residentProfile: profile.residentProfile || { points: 0, totalRecycledKg: 0, co2ReducedKg: 0, badges: [] }
+      };
+    } else {
+      // Unauthenticated state in Firebase
+      const isAuthPage = window.location.pathname.includes('login.html') || window.location.pathname.includes('signup.html');
+      if (!isAuthPage) {
+        const target = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.replace(`/login.html?redirect=${target}`);
+      }
+      return null;
+    }
+  }
+
+  return null;
 }
 
 async function logClientAction(action) {
