@@ -652,10 +652,11 @@ body.dark-theme .lg-tab,
 .lg-segmented {
   --lg-tab-width: 160px;
   --lg-tab-height: 38px;
-  --lg-tab-inset: 2px;
+  --lg-tab-inset: 0px;
+  --lg-thumb-inset: 2.5px;
   --lg-lens-grow-x: 14px;
   --lg-lens-grow-y: 6px;
-  border-radius: 20px;
+  border-radius: calc(var(--lg-tab-height) / 2);
 }
 
 .lg-segmented .lg-tab {
@@ -850,7 +851,7 @@ body.dark-theme .lg-tab,
 #recycle-hub-subnav .lg-segmented {
   --lg-tab-width: 180px;
   --lg-tab-height: 40px;
-  border-radius: 21px;
+  border-radius: calc(var(--lg-tab-height) / 2);
 }
 
 #recycle-hub-subnav .lg-segmented .lg-tab {
@@ -887,7 +888,7 @@ body.dark-theme .lg-tab,
 #rewards-category-filter .lg-segmented {
   --lg-tab-width: 130px;
   --lg-tab-height: 38px;
-  border-radius: 20px;
+  border-radius: calc(var(--lg-tab-height) / 2);
 }
 
 #rewards-category-filter .lg-segmented .lg-tab {
@@ -907,7 +908,7 @@ body.dark-theme .lg-tab,
 #role-selector-mount .lg-segmented {
   --lg-tab-width: 130px;
   --lg-tab-height: 38px;
-  border-radius: 20px;
+  border-radius: calc(var(--lg-tab-height) / 2);
 }
 
 @media (max-width: 480px) {
@@ -924,7 +925,7 @@ body.dark-theme .lg-tab,
 #apple-settings-mount .lg-segmented {
   --lg-tab-width: 96px;
   --lg-tab-height: 34px;
-  border-radius: 18px;
+  border-radius: calc(var(--lg-tab-height) / 2);
 }
 
 /* Mobile Bottom Navigation Bar */
