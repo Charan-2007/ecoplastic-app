@@ -77,6 +77,13 @@
 ### 2.6 Immutable Audit Logs
 - **Invariant**: Audit logs are write-once (create-only). Nobody (including Administrators) can edit or delete an audit log document. This guarantees an unimpeachable audit trail.
 
+### 2.7 Authentication & Role Security Invariants
+- **No Mock / Simulated Authentication**: Authentication must NEVER be simulated in localStorage or via offline fallbacks. Every sign-in and sign-up requires a verified Firebase Auth transaction.
+- **Native Session Persistence**: Relies entirely on Firebase Auth's standard persistence (IndexedDB / LocalPersistence). If the user is offline, the app preserves cached credentials for read operations if already authenticated, and displays an offline status indicator. It will NEVER mint fake offline sessions or allow offline sign-ups.
+- **Client Role Immutability**: The `role` field on `/users/{userId}` is immutable from client requests. On account creation, `role` cannot be `admin`. On updates, `request.resource.data.role == resource.data.role` is strictly enforced for non-admin users.
+- **No Client Elevation Scripts**: No console scripts or client functions for admin promotion exist. Admin provisioning is strictly out-of-band via the Firebase Console on Spark tier.
+- **Rules Over Route Guards**: Frontend navigation route guards are UX conveniences only; all access controls and role restrictions are enforced by server-side Firestore Security Rules.
+
 ---
 
 ## 3. Prototype Firestore Security Rules Blueprint

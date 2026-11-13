@@ -108,3 +108,28 @@ Before moving to Phase 3:
 2. Confirm no billing account or credit card is attached.
 3. Confirm that Cloud Functions are NOT initialized in the workspace.
 4. Confirm `firebase-config.js` is added to `.gitignore`.
+
+---
+
+## 6. Trusted Administrator Provisioning Process (Manual Firebase Console Bootstrap)
+
+Under the Spark ($0) plan without a deployed trusted backend server or Cloud Functions:
+- **Zero Client Privilege**: The frontend client contains **zero** code or scripts to promote users or modify roles.
+- **Console-Only Escalation**: Initial administrator designation is performed strictly out-of-band via the Firebase Console:
+
+### Step 6.1: Administrator Account Registration
+1. Have the designated administrator sign up normally through the EcoPlastic app (`/signup.html`) using their official administrative email address.
+2. Upon registration, their account is initialized in Firestore `/users/{uid}` with `role: "resident"`.
+
+### Step 6.2: Manual Role Elevation in Firebase Console
+1. Open the [Firebase Console](https://console.firebase.google.com/) and go to project **`eco-plastic-11a69`**.
+2. Navigate to **Build > Authentication > Users** and copy the `User UID` for the administrator's email.
+3. Navigate to **Build > Firestore Database > Data tab**.
+4. Select the `users` collection and click the document matching the administrator's `User UID`.
+5. Locate the `role` field (or click *Add field* if not present):
+   - **Field name**: `role`
+   - **Type**: `string`
+   - **Value**: `admin`
+6. Click **Save**.
+
+Because Firebase Console operations bypass client-side limitations and rules, this grants administrative authorization without exposing any elevation endpoints, tokens, or scripts to the client browser. All subsequent Firestore rules and backend operations will verify `get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'`.
