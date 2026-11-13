@@ -223,6 +223,11 @@ export function NavigationDock({ user, currentPath }) {
       activeValue = t.value;
       break;
     }
+    // Also match sub-routes for Recycle Hub
+    if (t.value === 'deposit' && (currentPath.includes('pickup.html') || currentPath.includes('centers.html') || currentPath.includes('deposit.html'))) {
+      activeValue = 'deposit';
+      break;
+    }
   }
 
   // Profile menu items
@@ -280,14 +285,31 @@ export function NavigationDock({ user, currentPath }) {
       React.createElement('span', { className: 'brand-text' }, 'EcoPlastic')
     ),
 
-    // Center: Official Glisse TabBar with Spring Lens Physics
+    // Center: Top Center Glass Navigation Bar
     React.createElement(
       'div',
       { className: 'nav-links-center' },
-      React.createElement(TabBar, {
-        defaultValue: activeValue,
-        items: tabs
-      })
+      React.createElement(
+        'nav',
+        {
+          className: 'top-nav-glass',
+          'aria-label': 'Main Navigation'
+        },
+        tabs.map((tab) => {
+          const isActive = tab.value === activeValue;
+          return React.createElement(
+            'a',
+            {
+              key: tab.value,
+              href: tab.href,
+              className: `nav-tab-item ${isActive ? 'active' : ''}`,
+              'aria-current': isActive ? 'page' : undefined
+            },
+            React.createElement('span', { className: 'nav-tab-icon' }, tab.icon),
+            React.createElement('span', { className: 'nav-tab-label' }, tab.label)
+          );
+        })
+      )
     ),
 
     // Right: Actions (Points pill, Quick Menu, Theme Button)

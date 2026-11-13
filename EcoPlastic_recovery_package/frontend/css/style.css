@@ -469,7 +469,108 @@ a:hover {
   }
 }
 
-/* Desktop Liquid Glass TabBar in Navbar Dock */
+/* ==========================================================================
+   Top Center Glass Navigation Bar (EcoPlastic Dark Theme)
+   ========================================================================== */
+
+/* 1. Outer Glass Container & 4. Spacing */
+.top-nav-glass {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  box-sizing: border-box;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+}
+
+/* 4. Consistent Box Sizing & Alignment for EVERY Tab Item (Active & Inactive) */
+.top-nav-glass .nav-tab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-family: var(--font-body);
+  text-decoration: none;
+  box-sizing: border-box;
+  line-height: 1;
+  user-select: none;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.top-nav-glass .nav-tab-item .nav-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  color: inherit;
+}
+
+.top-nav-glass .nav-tab-item .nav-tab-icon > *,
+.top-nav-glass .nav-tab-item .nav-tab-icon i {
+  color: inherit;
+  font-size: inherit;
+}
+
+.top-nav-glass .nav-tab-item .nav-tab-label {
+  line-height: 1;
+  color: inherit;
+}
+
+/* 3. Inactive Tabs */
+.top-nav-glass .nav-tab-item:not(.active) {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 500;
+}
+
+.top-nav-glass .nav-tab-item:not(.active) .nav-tab-icon,
+.top-nav-glass .nav-tab-item:not(.active) .nav-tab-icon > *,
+.top-nav-glass .nav-tab-item:not(.active) .nav-tab-label {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.top-nav-glass .nav-tab-item:not(.active):hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.top-nav-glass .nav-tab-item:not(.active):hover .nav-tab-icon,
+.top-nav-glass .nav-tab-item:not(.active):hover .nav-tab-icon > *,
+.top-nav-glass .nav-tab-item:not(.active):hover .nav-tab-label {
+  color: #FFFFFF;
+}
+
+/* 2. Active Tab Pill (High-Contrast Brand Green) */
+.top-nav-glass .nav-tab-item.active {
+  background: #10B981 !important;
+  border-radius: 9999px !important;
+  color: #06130F !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+}
+
+.top-nav-glass .nav-tab-item.active .nav-tab-icon,
+.top-nav-glass .nav-tab-item.active .nav-tab-icon > *,
+.top-nav-glass .nav-tab-item.active .nav-tab-icon i,
+.top-nav-glass .nav-tab-item.active .nav-tab-label {
+  color: #06130F !important;
+  font-weight: 600 !important;
+}
+
+/* Fallback Desktop Liquid Glass TabBar in Navbar Dock */
 .navbar .lg-tab-bar {
   --lg-tab-width: 114px;
   --lg-tab-height: 38px;
