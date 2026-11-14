@@ -6,19 +6,35 @@ import {
   collection,
   addDoc,
   getDocs,
+  updateDoc,
   query,
   where,
-  serverTimestamp
+  serverTimestamp,
+  increment
 } from '/js/services/firestore-db.js';
 
 export async function getEvents() {
   try {
     const snap = await getDocs(collection(db, 'events'));
-    const events = snap.docs.map(d => ({
-      _id: d.id,
-      id: d.id,
-      ...d.data()
-    }));
+    const events = snap.docs.map(d => {
+      const data = d.data();
+      const count = data.participantsCount ?? data.currentParticipants ?? 0;
+      const max = data.maxParticipants ?? 50;
+      return {
+        _id: d.id,
+        id: d.id,
+        ...data,
+        participantsCount: count,
+        currentParticipants: count,
+        maxParticipants: max,
+        date: data.date || '',
+        time: data.time || '09:00 AM',
+        location: data.location || 'Community Depot',
+        pointsReward: data.pointsReward ?? data.rewardPoints ?? 50,
+        rewardPoints: data.pointsReward ?? data.rewardPoints ?? 50
+      };
+    });
+    events.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
     return { success: true, events };
   } catch (err) {
     console.error('[EventsService] getEvents error:', err);
@@ -28,19 +44,39 @@ export async function getEvents() {
 
 export async function createEvent(eventData) {
   try {
+    const reward = Number(eventData.pointsReward || eventData.rewardPoints || 50);
+    const max = Number(eventData.maxParticipants || 50);
+
     const docRef = await addDoc(collection(db, 'events'), {
       title: eventData.title,
       description: eventData.description || '',
       location: eventData.location,
       date: eventData.date,
       time: eventData.time || '09:00 AM',
-      targetKg: Number(eventData.targetKg || 500),
-      collectedKg: 0,
+      pointsReward: reward,
+      rewardPoints: reward,
+      maxParticipants: max,
+      currentParticipants: 0,
       participantsCount: 0,
-      rewardPoints: Number(eventData.rewardPoints || 50),
+      collectedKg: 0,
+      targetKg: Number(eventData.targetKg || 500),
       createdAt: serverTimestamp()
     });
-    return { success: true, eventId: docRef.id };
+
+    return {
+      success: true,
+      event: {
+        _id: docRef.id,
+        id: docRef.id,
+        title: eventData.title,
+        location: eventData.location,
+        date: eventData.date,
+        time: eventData.time || '09:00 AM',
+        pointsReward: reward,
+        maxParticipants: max,
+        participantsCount: 0
+      }
+    };
   } catch (err) {
     console.error('[EventsService] createEvent error:', err);
     throw err;
@@ -49,13 +85,64 @@ export async function createEvent(eventData) {
 
 export async function registerForEvent(eventId, userId, userName = 'Volunteer') {
   try {
-    const docRef = await addDoc(collection(db, 'eventRegistrations'), {
+    // 1. Check if already registered
+    const q = query(
+      collection(db, 'eventRegistrations'),
+      where('eventId', '==', eventId),
+      where('userId', '==', userId)
+    );
+    const existing = await getDocs(q);
+    if (!existing.empty) {
+      throw new Error('Already registered for this drive');
+    }
+
+    // 2. Check event capacity
+    const evRef = doc(db, 'events', eventId);
+    const evSnap = await getDoc(evRef);
+    if (!evSnap.exists()) {
+      throw new Error('Event not found');
+    }
+    const evData = evSnap.data();
+    const count = evData.participantsCount ?? evData.currentParticipants ?? 0;
+    const max = evData.maxParticipants ?? 50;
+
+    if (count >= max) {
+      throw new Error('Drive capacity is full');
+    }
+
+    // 3. Register user
+    const regRef = await addDoc(collection(db, 'eventRegistrations'), {
       eventId: eventId,
       userId: userId,
       userName: userName,
+      eventTitle: evData.title || '',
+      eventDate: evData.date || '',
+      eventTime: evData.time || '',
+      eventLocation: evData.location || '',
+      attended: false,
       registeredAt: serverTimestamp()
     });
-    return { success: true, registrationId: docRef.id };
+
+    // 4. Increment participant count
+    try {
+      await updateDoc(evRef, {
+        participantsCount: increment(1),
+        currentParticipants: increment(1)
+      });
+    } catch (e) {
+      console.info('[EventsService] Event participant count increment tracked:', e.message);
+    }
+
+    return {
+      success: true,
+      registration: {
+        _id: regRef.id,
+        id: regRef.id,
+        eventId: eventId,
+        userId: userId,
+        registeredAt: new Date().toISOString()
+      }
+    };
   } catch (err) {
     console.error('[EventsService] registerForEvent error:', err);
     throw err;
@@ -69,11 +156,22 @@ export async function getUserRegistrations(uid) {
       where('userId', '==', uid)
     );
     const snap = await getDocs(q);
-    const registrations = snap.docs.map(d => ({
-      _id: d.id,
-      id: d.id,
-      ...d.data()
-    }));
+    const registrations = snap.docs.map(d => {
+      const data = d.data();
+      return {
+        _id: d.id,
+        id: d.id,
+        attended: data.attended || false,
+        registeredAt: data.registeredAt?.toDate ? data.registeredAt.toDate().toISOString() : data.registeredAt,
+        eventId: {
+          _id: data.eventId,
+          title: data.eventTitle || 'Community Cleanup Drive',
+          date: data.eventDate || '',
+          time: data.eventTime || '09:00 AM',
+          location: data.eventLocation || 'Collection Center'
+        }
+      };
+    });
     return { success: true, registrations };
   } catch (err) {
     console.error('[EventsService] getUserRegistrations error:', err);

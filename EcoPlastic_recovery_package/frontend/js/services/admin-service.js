@@ -19,35 +19,76 @@ export async function getAdminStats() {
       getDocs(collection(db, 'collectionCenters'))
     ]);
 
-    let totalRecycledKg = 0;
+    let totalPlasticKg = 0;
+    let totalPointsIssued = 0;
     depositsSnap.docs.forEach(d => {
       const data = d.data();
       if (data.status === 'verified') {
-        totalRecycledKg += Number(data.verifiedWeightKg || data.estimatedWeightKg || 0);
+        const wt = Number(data.verifiedWeightKg || data.weightKg || data.estimatedWeightKg || 0);
+        totalPlasticKg += wt;
+        totalPointsIssued += Number(data.pointsEarned || data.pointsAwarded || Math.round(wt * 10));
       }
     });
 
-    let pendingPickups = 0;
-    pickupsSnap.docs.forEach(d => {
-      if (d.data().status === 'pending') pendingPickups++;
+    let totalResidents = 0;
+    let totalPartners = 0;
+    let totalBusinesses = 0;
+
+    const allUsers = usersSnap.docs.map(d => {
+      const u = d.data();
+      const role = u.role || 'resident';
+      if (role === 'resident') totalResidents++;
+      else if (role === 'partner') totalPartners++;
+      else if (role === 'business') totalBusinesses++;
+
+      return {
+        _id: d.id,
+        id: d.id,
+        name: u.displayName || u.name || u.email?.split('@')[0] || 'Eco Recycler',
+        residentProfile: {
+          points: u.residentProfile?.points || 0,
+          totalRecycledKg: u.residentProfile?.totalRecycledKg || 0,
+          co2ReducedKg: u.residentProfile?.co2ReducedKg || 0,
+          badges: u.residentProfile?.badges || []
+        }
+      };
     });
+
+    // Top recyclers sorted by points
+    const topRecyclers = allUsers
+      .filter(u => u.residentProfile.points > 0 || u.residentProfile.totalRecycledKg > 0)
+      .sort((a, b) => b.residentProfile.points - a.residentProfile.points)
+      .slice(0, 10);
+
+    const totalCo2SavedKg = totalPlasticKg * 1.5;
 
     return {
       success: true,
       stats: {
-        totalUsers: usersSnap.size,
-        totalRecycledKg: Number(totalRecycledKg.toFixed(2)),
-        totalCO2ReducedKg: Number((totalRecycledKg * 1.5).toFixed(2)),
-        pendingPickups: pendingPickups,
-        activeCenters: centersSnap.size,
-        totalDeposits: depositsSnap.size
-      }
+        impact: {
+          totalPlasticKg: Number(totalPlasticKg.toFixed(1)),
+          totalCo2SavedKg: Number(totalCo2SavedKg.toFixed(1)),
+          totalPointsIssued: Math.round(totalPointsIssued),
+          activeCenters: centersSnap.size
+        },
+        users: {
+          total: usersSnap.size,
+          totalResidents: totalResidents,
+          totalPartners: totalPartners,
+          totalBusinesses: totalBusinesses
+        }
+      },
+      topRecyclers: topRecyclers
     };
   } catch (err) {
     console.error('[AdminService] getAdminStats error:', err);
     return {
       success: true,
-      stats: { totalUsers: 0, totalRecycledKg: 0, totalCO2ReducedKg: 0, pendingPickups: 0, activeCenters: 0 }
+      stats: {
+        impact: { totalPlasticKg: 0, totalCo2SavedKg: 0, totalPointsIssued: 0, activeCenters: 0 },
+        users: { total: 0, totalResidents: 0, totalPartners: 0, totalBusinesses: 0 }
+      },
+      topRecyclers: []
     };
   }
 }
@@ -59,11 +100,17 @@ export async function getUsersList(roleFilter = null) {
       q = query(q, where('role', '==', roleFilter));
     }
     const snap = await getDocs(q);
-    const users = snap.docs.map(d => ({
-      _id: d.id,
-      id: d.id,
-      ...d.data()
-    }));
+    const users = snap.docs.map(d => {
+      const data = d.data();
+      return {
+        _id: d.id,
+        id: d.id,
+        ...data,
+        name: data.displayName || data.name || data.email?.split('@')[0] || 'User',
+        role: data.role || 'resident',
+        createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : (data.createdAt || new Date().toISOString())
+      };
+    });
     return { success: true, users };
   } catch (err) {
     console.error('[AdminService] getUsersList error:', err);
