@@ -572,17 +572,20 @@ a:hover {
   font-size: 13px;
   line-height: 1;
   color: inherit !important;
+  pointer-events: none !important;
 }
 
 .top-nav-glass .nav-tab-item .nav-tab-icon > *,
 .top-nav-glass .nav-tab-item .nav-tab-icon i {
   color: inherit !important;
   font-size: inherit;
+  pointer-events: none !important;
 }
 
 .top-nav-glass .nav-tab-item .nav-tab-label {
   line-height: 1;
   color: inherit !important;
+  pointer-events: none !important;
 }
 
 .top-nav-glass .nav-tab-item:hover {

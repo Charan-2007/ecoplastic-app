@@ -161,10 +161,12 @@ async function checkAuth(allowedRoles = []) {
       };
     } else {
       // Unauthenticated state in Firebase
-      const isAuthPage = window.location.pathname.includes('login.html') || window.location.pathname.includes('signup.html');
-      if (!isAuthPage) {
-        const target = encodeURIComponent(window.location.pathname + window.location.search);
-        window.location.replace(`/login.html?redirect=${target}`);
+      if (allowedRoles.length > 0) {
+        const isAuthPage = window.location.pathname.includes('login.html') || window.location.pathname.includes('signup.html');
+        if (!isAuthPage) {
+          const target = encodeURIComponent(window.location.pathname + window.location.search);
+          window.location.replace(`/login.html?redirect=${target}`);
+        }
       }
       return null;
     }

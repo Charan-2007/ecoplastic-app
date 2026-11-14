@@ -273,10 +273,6 @@ export function TopNavGlass({ tabs, activeValue }) {
       targetTab: active,
       justDragged: false
     };
-
-    try {
-      nav.setPointerCapture(e.pointerId);
-    } catch (_) {}
   };
 
   const handlePointerMove = (e) => {
@@ -284,9 +280,15 @@ export function TopNavGlass({ tabs, activeValue }) {
     if (!drag.isDragging || e.pointerId !== drag.pointerId) return;
 
     const dx = e.clientX - drag.startX;
-    if (!drag.moved && Math.abs(dx) > 3) {
+    // Only capture pointer and enter drag state if user actually moves the mouse (> 6px)
+    if (!drag.moved && Math.abs(dx) > 6) {
       drag.moved = true;
-      if (navRef.current) navRef.current.classList.add('is-dragging');
+      if (navRef.current) {
+        navRef.current.classList.add('is-dragging');
+        try {
+          navRef.current.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
     }
 
     if (drag.moved) {
@@ -329,11 +331,12 @@ export function TopNavGlass({ tabs, activeValue }) {
       nav.classList.remove('is-dragging');
     }
 
+    const wasMoved = drag.moved;
     drag.isDragging = false;
 
-    if (drag.moved) {
+    if (wasMoved) {
       drag.justDragged = true;
-      setTimeout(() => { drag.justDragged = false; }, 120);
+      setTimeout(() => { drag.justDragged = false; }, 150);
 
       const targetVal = drag.targetTab || active;
       const targetTabObj = tabs.find(t => t.value === targetVal);
@@ -341,14 +344,11 @@ export function TopNavGlass({ tabs, activeValue }) {
       setDragTarget(null);
       updateThumb(targetVal);
 
-      if (targetTabObj && targetTabObj.href && targetTabObj.href !== window.location.pathname && !window.location.pathname.endsWith(targetTabObj.href)) {
-        setTimeout(() => {
-          window.location.href = targetTabObj.href;
-        }, 160);
+      if (targetTabObj && targetTabObj.href) {
+        window.location.href = targetTabObj.href;
       }
     } else {
       setDragTarget(null);
-      updateThumb(active);
     }
   };
 
@@ -393,10 +393,8 @@ export function TopNavGlass({ tabs, activeValue }) {
           key: tab.value,
           ref: (el) => { if (el) itemsRef.current[tab.value] = el; },
           href: tab.href,
-          draggable: false,
           className: `nav-tab-item ${isSelected ? 'active' : ''}`,
           'aria-current': tab.value === active ? 'page' : undefined,
-          onDragStart: (e) => e.preventDefault(),
           onClick: (e) => {
             if (dragRef.current.justDragged) {
               e.preventDefault();
@@ -405,11 +403,14 @@ export function TopNavGlass({ tabs, activeValue }) {
             setActive(tab.value);
             setDragTarget(null);
             updateThumb(tab.value);
-            if (tab.href && tab.href !== window.location.pathname && !window.location.pathname.endsWith(tab.href)) {
-              e.preventDefault();
-              setTimeout(() => {
+            if (tab.href) {
+              if (window.location.pathname === tab.href || window.location.pathname.endsWith(tab.href)) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              } else {
+                e.preventDefault();
                 window.location.href = tab.href;
-              }, 160);
+              }
             }
           }
         },
@@ -643,6 +644,16 @@ export function MobileTabBar({ user, currentPath }) {
     React.createElement(TabBar, {
       defaultValue: activeValue,
       items: tabs,
+      onValueChange: (val) => {
+        const targetTab = tabs.find(t => t.value === val);
+        if (targetTab && targetTab.href) {
+          if (window.location.pathname === targetTab.href || window.location.pathname.endsWith(targetTab.href)) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            window.location.href = targetTab.href;
+          }
+        }
+      },
       style: { width: '100%', justifyContent: 'space-around' }
     })
   );
