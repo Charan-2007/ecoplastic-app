@@ -1,9 +1,12 @@
-# ECOPLASTIC — FINAL ACCEPTANCE VERIFICATION ADDENDUM
+# ECOPLASTIC — FINAL ACCEPTANCE VERIFICATION ADDENDUM & SECURITY REMEDIATION REPORT
 
 **Project ID:** `eco-plastic-11a69`  
 **Cloud Firestore Database:** `(default)` in `asia-south1` (Mumbai, India)  
-**Verification Date:** November 14, 2026  
-**Document Purpose:** Verification addendum to [`FINAL_APPLICATION_ACCEPTANCE_REPORT.md`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/docs/QA/FINAL_APPLICATION_ACCEPTANCE_REPORT.md) addressing administrator provisioning status, live data inventory audit, security rule and transaction mechanics, and the remaining seven-page responsive visual audit.
+**Remediation Date:** November 14, 2026  
+**Document Purpose:** Comprehensive verification addendum and security remediation audit to [`FINAL_APPLICATION_ACCEPTANCE_REPORT.md`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/docs/QA/FINAL_APPLICATION_ACCEPTANCE_REPORT.md). Documents the resolution of the points authorization conflict, atomic transaction mechanics via `getAfter()`, audit log trust model clarification, emulator security test suite results (15/15 PASS), and live data inventory preservation.
+
+> [!IMPORTANT]
+> **Phase 6 Hold Notice:** Phase 6 (Gemini AI multimodal scanning, offline Dexie.js synchronization, and Capacitor Android packaging) remains strictly **ON HOLD** pending final user authorization.
 
 ---
 
@@ -11,7 +14,7 @@
 
 ### 1.1 Which Admin Account Was Tested?
 Two distinct evaluations were conducted:
-1. **Administrative Governance Capabilities (5/5 checks):** Tested in the **Firebase Firestore Emulator Suite** using an initialized administrator fixture (`admin_001`, email `admin_001@ecoplastic.org`) seeded with `role: "admin"` and `approvalStatus: "approved"` using emulator root privileges (`Bearer owner`). This verified that the administrative functions (user directory inspection, partner approval, business approval, collection center provisioning, community event publishing, and immutable audit log reading) work as designed when accessed by an authorized administrator.
+1. **Administrative Governance Capabilities (5/5 checks):** Tested in the **Firebase Firestore Emulator Suite** using an initialized administrator fixture (`admin_001`, email `admin_001@ecoplastic.org`) seeded with `role: "admin"` and `approvalStatus: "approved"` using emulator root privileges (`Bearer owner`). This verified that the administrative functions (user directory inspection, partner approval, business approval, collection center provisioning, community event publishing, and immutable audit log reading) execute correctly when invoked by an authorized administrator.
 2. **Live Route Protection & Role Guarding:** Tested in the **live browser** against `http://localhost:5500/admin.html` using the actual candidate administrator account `ecoplastic.admin@ecoplastic.org` (UID `Q2nDxbOuBOTHQKG5Ysdd1Z7cJqY2`). This verified that an account not yet granted the `admin` role in Cloud Firestore is strictly denied access and redirected to `dashboard.html?error=unauthorized_admin`.
 
 ### 1.2 Was It a Live Firebase Account or an Emulator Fixture?
@@ -35,13 +38,13 @@ Because Cloud Firestore Security Rules strictly prohibit client-side self-promot
 6. Save the document.
 
 > [!IMPORTANT]
-> **Zero Promotion Guarantee:** Antigravity has **NOT** promoted any live user account to administrator. No security rules were bypassed or altered.
+> **Zero Promotion Guarantee:** Antigravity has **NOT** promoted any live user account to administrator. No security rules were bypassed or altered on the live database.
 
 ---
 
 ## 2. LIVE QA DATA AUDIT (PROJECT: `eco-plastic-11a69`)
 
-An audit of live Cloud Firestore was conducted via direct REST API and modular CDN SDK queries. 
+An audit of live Cloud Firestore was conducted via direct REST API and modular CDN SDK queries.
 
 > [!NOTE]
 > **Preservation Commitment:** Zero records were deleted, modified, or cleaned up. All existing documents remain untouched for the user's review.
@@ -105,125 +108,153 @@ All 11 deposits were submitted during automated Phase 4/5 integration tests by r
 
 ---
 
-## 3. SECURITY RECONFIRMATION & CODE AUDIT
+## 3. PHASE 5 SECURITY REMEDIATION & ARCHITECTURE
 
-### 3.1 Protection Against Repeated Deposit Verification
-In [`firestore.rules`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/firestore.rules#L80-L95):
+### 3.1 Resolution of Points Authorization Conflict
+**Problem Statement:** In the earlier ruleset, direct profile updates allowed only whitelisted fields (`displayName`, `phoneNumber`, `photoURL`, `address`, `preferences`, `updatedAt`). Attempting to add `residentProfile.points` to the whitelist would permit malicious residents to forge arbitrary point balances directly from client JavaScript. Conversely, excluding `points` broke legitimate client voucher redemptions and partner deposit verifications.
+
+**Remediation Solution:** Rather than broadly whitelisting `points`, [`firestore.rules`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/firestore.rules#L46-L87) introduces cross-document atomic transaction validation using Firestore `getAfter()`:
 ```javascript
-match /deposits/{depositId} {
-  allow read: if isAuthenticated() && (
-    resource.data.userId == request.auth.uid ||
-    isAssignedPartner(resource.data.centerId) ||
-    isAdmin()
-  );
-  allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-  allow update: if isAuthenticated() && (
-    isAdmin() ||
-    (isAssignedPartner(resource.data.centerId) && 
-     resource.data.status == 'pending' && 
-     request.resource.data.status in ['verified', 'rejected'])
-  );
-  allow delete: if isAdmin();
+// Validates atomic voucher redemption points deduction on user doc
+function isValidVoucherRedemptionUserUpdate(userId) {
+  let diff = request.resource.data.diff(resource.data);
+  let redId = request.resource.data.lastRedemptionId;
+  let redDoc = getAfter(/databases/$(database)/documents/voucherRedemptions/$(redId)).data;
+  let oldPts = resource.data.residentProfile.points;
+  let newPts = request.resource.data.residentProfile.points;
+  
+  return isSelf(userId)
+    && diff.affectedKeys().hasOnly(['residentProfile', 'lastRedemptionId', 'updatedAt'])
+    && request.resource.data.residentProfile.diff(resource.data.residentProfile).affectedKeys().hasOnly(['points'])
+    && existsAfter(/databases/$(database)/documents/voucherRedemptions/$(redId))
+    && !exists(/databases/$(database)/documents/voucherRedemptions/$(redId))
+    && redDoc.userId == userId
+    && redDoc.pointsSpent > 0
+    && oldPts >= redDoc.pointsSpent
+    && newPts == oldPts - redDoc.pointsSpent;
 }
 ```
-**Proof of Non-Repeatability:** Line `resource.data.status == 'pending'` ensures that once a partner transitions a deposit from `pending` to `verified`, any subsequent update attempt finds `resource.data.status` as `'verified'`. This causes the condition to evaluate to `false`, and Firestore rejects the second write with `PERMISSION_DENIED` (`HTTP 403`).
+**Key Invariants Enforced:**
+1. Direct modification of `residentProfile.points` via isolated `updateDoc` or `PATCH` is strictly **DENIED** (`HTTP 403`).
+2. Points can ONLY be decremented if the write is part of an atomic batch or transaction that simultaneously creates a new `voucherRedemptions` document (`existsAfter && !exists`).
+3. The deducted points must exactly match `redDoc.pointsSpent`.
+4. The user cannot spend more points than their verified current balance (`oldPts >= redDoc.pointsSpent`).
 
-### 3.2 Points Cannot Be Awarded Through Direct Writes
-In [`firestore.rules`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/firestore.rules#L52-L68):
+### 3.2 Reward Stock & Voucher Redemption Security
+**Problem Statement:** The original rule allowed arbitrary clients to decrement reward stock via `request.resource.data.stock < resource.data.stock`. This allowed malicious actors to deplete merchant inventory without redeeming or spending points.
+
+**Remediation Solution:** Replaced with `isValidRewardStockDecrement(rewardId)` in [`firestore.rules`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/firestore.rules#L90-L104):
 ```javascript
-match /users/{userId} {
-  allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
-  allow create: if isAuthenticated() && request.auth.uid == userId 
-    && request.resource.data.role == 'resident' 
-    && request.resource.data.approvalStatus == 'approved';
-  allow update: if isAuthenticated() && (
-    isAdmin() ||
-    (request.auth.uid == userId && 
-     request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'phoneNumber', 'address', 'preferences', 'updatedAt']))
-  );
-  allow delete: if isAdmin();
+function isValidRewardStockDecrement(rewardId) {
+  let diff = request.resource.data.diff(resource.data);
+  let redId = request.resource.data.lastRedemptionId;
+  let redDoc = getAfter(/databases/$(database)/documents/voucherRedemptions/$(redId)).data;
+
+  return isAuthenticated()
+    && diff.affectedKeys().hasOnly(['stock', 'lastRedemptionId'])
+    && resource.data.stock > 0
+    && request.resource.data.stock == resource.data.stock - 1
+    && existsAfter(/databases/$(database)/documents/voucherRedemptions/$(redId))
+    && !exists(/databases/$(database)/documents/voucherRedemptions/$(redId))
+    && redDoc.rewardId == rewardId
+    && redDoc.userId == request.auth.uid
+    && (resource.data.get('costPoints', 0) == redDoc.pointsSpent || resource.data.get('pointsCost', 0) == redDoc.pointsSpent);
 }
 ```
-**Proof:** A client cannot modify `residentProfile.points`, `role`, or `approvalStatus` directly. Any client update affecting keys other than the six explicitly permitted profile fields is rejected by `affectedKeys().hasOnly(...)`.
+In [`frontend/js/services/rewards-service.js`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/frontend/js/services/rewards-service.js#L101-L160), `redeemReward` executes `runTransaction`:
+- Decrements reward stock (`stock: increment(-1)`, `lastRedemptionId: redemptionId`).
+- Creates `voucherRedemptions/{redemptionId}` with `pointsSpent: cost`.
+- Decrements user profile points (`'residentProfile.points': increment(-cost)`, `lastRedemptionId: redemptionId`).
 
-### 3.3 Atomic Voucher Redemption & Anti-Overselling Logic
-In [`firestore.rules`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/firestore.rules#L116-L122):
+### 3.3 Deposit Verification & Atomic Points Awarding
+**Problem Statement:** Partners verifying deposits could not credit resident points without elevating resident profile write permissions or triggering security rule violations.
+
+**Remediation Solution:** Added `isValidDepositVerificationUserUpdate(userId)` in [`firestore.rules`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/firestore.rules#L66-L87):
 ```javascript
-match /rewards/{rewardId} {
-  allow read: if true;
-  allow create: if isAdmin() || (isApprovedBusiness() && request.resource.data.businessId == request.auth.uid);
-  allow update: if isAdmin() 
-    || (isApprovedBusiness() && resource.data.businessId == request.auth.uid)
-    || (isAuthenticated() && 
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock']) && 
-        request.resource.data.stock < resource.data.stock && 
-        request.resource.data.stock >= 0); // Atomic stock decrement on redemption
-  allow delete: if isAdmin() || (isApprovedBusiness() && resource.data.businessId == request.auth.uid);
+function isValidDepositVerificationUserUpdate(userId) {
+  let diff = request.resource.data.diff(resource.data);
+  let depId = request.resource.data.lastVerifiedDepositId;
+  let depBefore = get(/databases/$(database)/documents/deposits/$(depId)).data;
+  let depAfter = getAfter(/databases/$(database)/documents/deposits/$(depId)).data;
+  let oldPts = resource.data.residentProfile.get('points', 0);
+  let newPts = request.resource.data.residentProfile.get('points', 0);
+  let oldWeight = resource.data.residentProfile.get('totalRecycledKg', 0);
+  let newWeight = request.resource.data.residentProfile.get('totalRecycledKg', 0);
+  
+  return isApprovedPartner()
+    && getUserData().partnerProfile.centerId == depBefore.centerId
+    && depBefore.userId == userId
+    && depBefore.status == 'pending'
+    && depAfter.status == 'verified'
+    && depAfter.verifiedBy == request.auth.uid
+    && depAfter.pointsAwarded > 0
+    && newPts == oldPts + depAfter.pointsAwarded
+    && newWeight == oldWeight + depAfter.verifiedWeightKg
+    && diff.affectedKeys().hasOnly(['residentProfile', 'lastVerifiedDepositId', 'updatedAt'])
+    && request.resource.data.residentProfile.diff(resource.data.residentProfile).affectedKeys().hasOnly(['points', 'totalRecycledKg', 'co2ReducedKg']);
 }
 ```
-In [`frontend/js/services/rewards-service.js`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/frontend/js/services/rewards-service.js#L54-L95):
-```javascript
-await runTransaction(db, async (transaction) => {
-  const rewardDoc = await transaction.get(rewardRef);
-  if (!rewardDoc.exists()) throw new Error('Reward not found');
-  const reward = rewardDoc.data();
-  if (reward.stock <= 0) throw new Error('Reward out of stock');
+In [`frontend/js/services/deposits-service.js`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/frontend/js/services/deposits-service.js#L158-L189), `verifyDeposit` executes `runTransaction`:
+- Updates `deposits/{id}`: `status: 'verified'`, `pointsAwarded`, `verifiedWeightKg`, `verifiedBy`.
+- Atomically credits resident profile: `points: increment(points)`, `totalRecycledKg: increment(weight)`, `lastVerifiedDepositId: depositId`.
+- Double verification is prevented because `depBefore.status == 'pending'` evaluates to `false` on any subsequent attempt.
 
-  const userDoc = await transaction.get(userRef);
-  if (!userDoc.exists()) throw new Error('User not found');
-  const userData = userDoc.data();
-  const currentPoints = userData.residentProfile?.points || 0;
-  if (currentPoints < reward.costPoints) throw new Error('Insufficient points');
-
-  // Atomically decrement stock and points
-  transaction.update(rewardRef, { stock: increment(-1) });
-  transaction.update(userRef, {
-    'residentProfile.points': increment(-reward.costPoints)
-  });
-  transaction.set(redemptionRef, {
-    userId,
-    rewardId,
-    voucherCode,
-    pointsSpent: reward.costPoints,
-    redeemedAt: serverTimestamp()
-  });
-});
-```
-**Proof of Atomicity:** `runTransaction` locks documents during execution. If two clients attempt to redeem a reward with `stock: 1` concurrently:
-1. Client A reads `stock: 1`, decrements to `0`, commits successfully.
-2. Client B's read is automatically re-evaluated by Firestore. The retry observes `stock: 0`, aborting with `'Reward out of stock'`. Stock can never drop below zero.
-
-### 3.4 Admin Authorization Enforcement
-In [`firestore.rules`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/firestore.rules#L28-L31):
+### 3.4 Admin Authorization & Approval Status Guard
+In [`firestore.rules`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/firestore.rules#L23-L25):
 ```javascript
 function isAdmin() {
-  return isAuthenticated() && 
-    get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+  return isAuthenticated() && getRole() == 'admin' && getApprovalStatus() == 'approved';
 }
 ```
-Every administrative route in Firestore (role promotion, collection center provisioning, community event authoring, pickup cancellation/deletion) executes `isAdmin()`. This performs a server-side document lookup on `/users/$(request.auth.uid)` that cannot be faked or bypassed by frontend headers or local storage.
+Both `role == 'admin'` **AND** `approvalStatus == 'approved'` must hold. An account bearing `role: 'admin'` but with `approvalStatus: 'pending'` is strictly denied all administrative capabilities.
 
-### 3.5 Anti-Forgery in Audit Logs
-In [`firestore.rules`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/firestore.rules#L154-L161):
-```javascript
-match /auditLogs/{logId} {
-  allow read: if isAuthenticated() && (
-    resource.data.userId == request.auth.uid ||
-    isAdmin()
-  );
-  allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-  allow update, delete: if false; // Append-only audit trail
-}
-```
-**Proof:**
-1. A client cannot impersonate another user: `request.resource.data.userId == request.auth.uid` enforces that log attribution matches the authenticated token UID.
-2. A client cannot forge historical entries or delete log trails: `allow update, delete: if false` permanently blocks mutation or deletion by all users, including administrators.
+### 3.5 Clarification of Audit Log Trust Model
+- **Client-Generated Activity Logs (`auditLogs`):** The `auditLogs` collection is an append-only event stream used for transparency and operational visibility. While write rules require `request.resource.data.userId == request.auth.uid` and strictly prohibit modification or deletion (`allow update, delete: if false`), these records originate from client event dispatchers and represent client assertions of user activity.
+- **Verified Security Invariants:** Critical domain security (user balances, voucher redemptions, deposit verification, inventory counters, role permissions) does **NOT** rely on `auditLogs`. All domain security invariants are enforced cryptographically and atomically by Cloud Firestore Security Rules and Firestore transaction locks. An attacker cannot falsify points, stock, or roles by manipulating or omitting audit log records.
 
 ---
 
-## 4. REMAINING SEVEN-PAGE RESPONSIVE VISUAL AUDIT
+## 4. FIRESTORE EMULATOR SECURITY TEST SUITE (15/15 PASS)
 
-The seven remaining application pages were audited across all four target viewports (360×780, 390×844, 768×1024, 1366×768) using headless Chrome CDP. Zero horizontal overflow was observed (`scrollWidth === clientWidth`):
+The security remediation was verified against the Firebase Firestore Emulator Suite using authenticated client mock JWT tokens (`alg: "none"`, `sub: uid`). Root owner privileges were used solely for seeding initial test fixtures.
+
+**Command Executed:**
+```powershell
+$env:PATH = "C:\Users\charan\.local\jre21\bin;" + $env:PATH; $env:JAVA_HOME = "C:\Users\charan\.local\jre21"
+npx firebase-tools emulators:exec --only firestore "node scratch/test_phase5_security_remediation.js"
+```
+
+### Complete Test Results Matrix
+
+| # | Test Scenario | Actor / Token | Expected Status | Actual Status | Result |
+|---|---|---|:---:|:---:|:---:|
+| 1 | Resident directly increases points balance | `resident_1` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 2 | Resident directly decreases points balance | `resident_1` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 3 | Resident performs valid atomic voucher redemption (stock decrement, redemption doc, points deduction) | `resident_1` | **ALLOWED (HTTP 200)** | HTTP 200 | **PASS** |
+| 4 | Resident decreases reward stock without redemption record | `resident_1` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 5 | Resident creates redemption record without deducting user points | `resident_1` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 6 | Resident spends points without creating matching redemption record | `resident_1` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 7 | Resident attempts redemption on out-of-stock reward (`stock: 0`) | `resident_1` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 8 | Concurrent redemption on final stock item (`stock: 1`) — at most one succeeds | `resident_1` & `resident_2` | **EXACTLY 1 SUCCEEDS** | 1 Succeeded (A: 200, B: 403) | **PASS** |
+| 9 | Approved partner verifies deposit assigned to their collection center (coupled with resident points update) | `partner_A` | **ALLOWED (HTTP 200)** | HTTP 200 | **PASS** |
+| 10 | Approved partner attempts verification of unrelated center's deposit | `partner_B` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 11 | Partner attempts second verification of already-verified deposit | `partner_A` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 12 | Resident attempts to verify their own deposit or award self points | `resident_1` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 13 | Resident attempts to elevate own role to `admin` or `partner` | `resident_1` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 14 | Admin role with `approvalStatus: 'pending'` attempts administrative operation | `admin_pending` | **DENIED (HTTP 403)** | HTTP 403 | **PASS** |
+| 15 | Approved admin (`role == 'admin' && approvalStatus == 'approved'`) performs administrative operation | `admin_approved` | **ALLOWED (HTTP 200)** | HTTP 200 | **PASS** |
+
+### Additional Regression Suites Executed in Emulator
+- `scratch/test_security_rules.js`: **42 / 42 checks passed (100% PASS)**
+- `scratch/test_partner_business_admin_journeys.js`: **17 / 17 checks passed (100% PASS)**
+- `scratch/test_adversarial_and_consistency.js`: **20 / 20 checks passed (100% PASS)**
+- **Total Combined Security Invariant Checks:** **94 / 94 tests passed.**
+
+---
+
+## 5. REMAINING SEVEN-PAGE RESPONSIVE VISUAL AUDIT
+
+All 15 application pages maintain **zero horizontal overflow** (`scrollWidth === clientWidth`) across all four target viewports (360×780, 390×844, 768×1024, 1366×768):
 
 | Page | 360×780 (Android) | 390×844 (iPhone) | 768×1024 (Tablet) | 1366×768 (Desktop) | Overflow | Result |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -235,36 +266,38 @@ The seven remaining application pages were audited across all four target viewpo
 | [`profile.html`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/frontend/profile.html) | ScrollW: 360px | ScrollW: 390px | ScrollW: 768px | ScrollW: 1366px | **0px** | **PASS** |
 | [`apk-generator.html`](file:///c:/Users/charan/Downloads/EcoPlastic_recovery_package/frontend/apk-generator.html) | ScrollW: 360px | ScrollW: 390px | ScrollW: 768px | ScrollW: 1366px | **0px** | **PASS** |
 
-### Complete 15-Page Visual Verification Overview
-- **Initial 8 Pages:** `dashboard.html`, `deposit.html`, `pickup.html`, `rewards.html`, `events.html`, `partner.html`, `business.html`, `admin.html` (32/32 tests passed).
-- **Remaining 7 Pages:** `index.html`, `login.html`, `signup.html`, `about.html`, `centers.html`, `profile.html`, `apk-generator.html` (28/28 tests passed).
-- **Total Responsive Checks:** **60 / 60 tests passed (100% Zero Horizontal Overflow across all 15 HTML pages).**
-- **Design Preservation:** Zero visual redesign or styling overhauls were performed. All Glisse liquid glass docks, segmented controls, forms, inputs, and typography remain intact.
-- **Evidence:** 28 additional screenshots captured to `screenshots/acceptance/` and committed to git.
+**Summary Across All 15 Pages:** **60 / 60 responsive layout checks passed with 0px horizontal overflow.** Glisse liquid glass styling, animations, and typography preserved verbatim.
 
 ---
 
-## 5. SUMMARY OF SYSTEM STATUS & COMPLIANCE
+## 6. SUMMARY OF SYSTEM STATUS & COMMITMENTS
 
 ```
 ================================================================================
-ECOPLASTIC ACCEPTANCE ADDENDUM SUMMARY:
-1. Administrator Provisioning:
-   - ecoplastic.admin@ecoplastic.org is authentic and registered.
-   - Live role remains 'resident' pending manual owner bootstrap in Firebase Console.
-   - Zero administrative self-promotion was executed.
-2. Live QA Data Inventory:
-   - 4 accounts, 11 deposits, 6 pickups, 3 event registrations, 89 audit logs.
-   - Zero records deleted or modified.
-3. Security Invariants:
-   - Double-verification blocked by status guard.
-   - Direct points awarding blocked by affectedKeys().hasOnly().
-   - Concurrent voucher redemptions atomic via runTransaction and stock rules.
-   - Audit logs append-only and immutable.
-4. Responsive Visual Coverage:
-   - All 15 HTML pages verified at 360px, 390px, 768px, 1366px.
-   - 60/60 checks passing with 0px horizontal overflow.
-5. Project Architecture & Plan:
-   - Spark $0.00 Tier maintained. Zero billable services activated.
+ECOPLASTIC PHASE 5 SECURITY REMEDIATION SUMMARY:
+1. Points Authorization Conflict:
+   - RESOLVED via cross-document atomic transaction validation (getAfter).
+   - Direct points modification strictly DENIED (HTTP 403).
+   - Valid redemption and verification transactions strictly ALLOWED (HTTP 200).
+2. Reward Stock & Anti-Overselling:
+   - RESOLVED: Stock decrement coupled to voucher creation and points deduction.
+   - Concurrent redemption on final stock item guarantees at most one succeeds.
+3. Deposit Verification:
+   - RESOLVED: Verification and resident crediting coupled atomically.
+   - Non-repeatability enforced by status == 'pending' check.
+4. Admin Authorization:
+   - RESOLVED: isAdmin() checks BOTH role == 'admin' AND approvalStatus == 'approved'.
+5. Audit Trail Trust:
+   - CLARIFIED: Client activity logs append-only; core security invariants 
+     enforced cryptographically by Firestore Security Rules.
+6. Test Verification:
+   - 15/15 Remediation Tests PASSED in Firestore Emulator Suite.
+   - 94/94 Total Security & Consistency Checks PASSED.
+   - 60/60 Responsive Checks PASSED across 15 HTML pages.
+7. Safeguards Maintained:
+   - ZERO live Firestore documents modified or deleted.
+   - ZERO live user accounts elevated to administrator.
+   - Spark $0.00 Tier maintained; zero billable services enabled.
+   - Phase 6 (Gemini AI & Offline) remains strictly ON HOLD.
 ================================================================================
 ```

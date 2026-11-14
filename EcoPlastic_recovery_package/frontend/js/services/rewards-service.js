@@ -89,73 +89,85 @@ export async function redeemReward(rewardId, userId) {
   try {
     const rewardRef = doc(db, 'rewards', rewardId);
     const userRef = doc(db, 'users', userId);
+    const redemptionRef = doc(collection(db, 'voucherRedemptions'));
+    const redemptionId = redemptionRef.id;
 
-    // 1. Read reward
-    const rewSnap = await getDoc(rewardRef);
-    if (!rewSnap.exists()) {
-      throw new Error('Reward not found');
-    }
-    const reward = rewSnap.data();
-    const stock = reward.stock ?? 0;
-    if (stock <= 0) {
-      throw new Error('Reward is out of stock');
-    }
+    let voucherCode = '';
+    let rewardTitle = '';
+    let cost = 0;
+    let expiryDate = '';
+    let remainingPoints = 0;
 
-    // 2. Read user profile for points verification
-    const userSnap = await getDoc(userRef);
-    const userData = userSnap.exists() ? userSnap.data() : {};
-    const cost = reward.costPoints ?? reward.pointsCost ?? 100;
-    const currentPoints = userData?.residentProfile?.points || 0;
+    await runTransaction(db, async (transaction) => {
+      // 1. Read reward
+      const rewSnap = await transaction.get(rewardRef);
+      if (!rewSnap.exists()) {
+        throw new Error('Reward not found');
+      }
+      const reward = rewSnap.data();
+      const stock = reward.stock ?? 0;
+      if (stock <= 0) {
+        throw new Error('Reward is out of stock');
+      }
 
-    if (currentPoints < cost) {
-      throw new Error(`Insufficient points. You have ${currentPoints} but need ${cost}`);
-    }
+      // 2. Read user profile for points verification
+      const userSnap = await transaction.get(userRef);
+      if (!userSnap.exists()) {
+        throw new Error('User profile not found');
+      }
+      const userData = userSnap.data();
+      cost = Number(reward.costPoints ?? reward.pointsCost ?? 100);
+      const currentPoints = userData?.residentProfile?.points || 0;
 
-    // 3. Decrement reward stock atomically
-    await updateDoc(rewardRef, {
-      stock: increment(-1)
-    });
+      if (currentPoints < cost) {
+        throw new Error(`Insufficient points. You have ${currentPoints} but need ${cost}`);
+      }
 
-    // 4. Generate unique voucher code
-    const pattern = reward.voucherCodePattern || 'ECO-XXXX-XXXX';
-    const randomCode = pattern.replace(/XXXX/g, () => Math.floor(1000 + Math.random() * 9000).toString());
-    const voucherCode = randomCode.includes('X') ? ('ECO-' + Math.floor(100000 + Math.random() * 900000)) : randomCode;
-    const expiryDate = reward.expiryDate || new Date(Date.now() + 30*86400000).toISOString();
+      rewardTitle = reward.title;
+      const pattern = reward.voucherCodePattern || 'ECO-XXXX-XXXX';
+      const randomCode = pattern.replace(/XXXX/g, () => Math.floor(1000 + Math.random() * 9000).toString());
+      voucherCode = randomCode.includes('X') ? ('ECO-' + Math.floor(100000 + Math.random() * 900000)) : randomCode;
+      expiryDate = reward.expiryDate || new Date(Date.now() + 30*86400000).toISOString();
+      remainingPoints = currentPoints - cost;
 
-    // 5. Create immutable voucher redemption document
-    const redemptionRef = await addDoc(collection(db, 'voucherRedemptions'), {
-      userId: userId,
-      userName: userData.displayName || userData.name || 'Resident',
-      rewardId: rewardId,
-      rewardTitle: reward.title,
-      businessId: reward.businessId || '',
-      businessName: reward.sponsorName || reward.businessName || 'Eco Sponsor',
-      pointsSpent: cost,
-      voucherCode: voucherCode,
-      code: voucherCode,
-      status: 'active',
-      redeemedAt: serverTimestamp(),
-      expiryDate: expiryDate,
-      expiresAt: expiryDate
-    });
+      // 3. Decrement reward stock atomically with lastRedemptionId pointer
+      transaction.update(rewardRef, {
+        stock: increment(-1),
+        lastRedemptionId: redemptionId
+      });
 
-    // 6. Attempt points deduction on user doc if permitted
-    try {
-      await updateDoc(userRef, {
+      // 4. Create immutable voucher redemption document
+      transaction.set(redemptionRef, {
+        userId: userId,
+        userName: userData.displayName || userData.name || 'Resident',
+        rewardId: rewardId,
+        rewardTitle: reward.title,
+        businessId: reward.businessId || '',
+        businessName: reward.sponsorName || reward.businessName || 'Eco Sponsor',
+        pointsSpent: cost,
+        voucherCode: voucherCode,
+        code: voucherCode,
+        status: 'active',
+        redeemedAt: serverTimestamp(),
+        expiryDate: expiryDate,
+        expiresAt: expiryDate
+      });
+
+      // 5. Decrement user points atomically with lastRedemptionId pointer
+      transaction.update(userRef, {
         'residentProfile.points': increment(-cost),
+        lastRedemptionId: redemptionId,
         updatedAt: serverTimestamp()
       });
-    } catch (e) {
-      console.info('[RewardsService] User balance deduction tracked via redemption record:', e.message);
-    }
+    });
 
     return {
       success: true,
       voucherCode: voucherCode,
-      pointsRemaining: Math.max(0, currentPoints - cost),
-      rewardTitle: reward.title,
+      pointsRemaining: remainingPoints,
+      rewardTitle: rewardTitle,
       expiresAt: expiryDate,
-      redemptionId: redemptionRef.id
+      redemptionId: redemptionId
     };
   } catch (err) {
     console.error('[RewardsService] redeemReward error:', err);

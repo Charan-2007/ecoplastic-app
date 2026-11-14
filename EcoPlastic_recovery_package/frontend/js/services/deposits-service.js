@@ -153,31 +153,40 @@ export async function verifyDeposit(depositCodeOrId, verifiedWeightKg, pointsEar
     const points = Number(pointsEarned || Math.round(weight * 10));
     const co2Offset = Number((weight * 1.5).toFixed(2));
     const plastic = verifiedPlasticType || depData.plasticType || 'PET';
+    const depositId = depDocSnap.id;
 
-    await updateDoc(depositRef, {
-      status: 'verified',
-      verifiedWeightKg: weight,
-      verifiedPlasticType: plastic,
-      pointsAwarded: points,
-      pointsEarned: points,
-      co2ReducedKg: co2Offset,
-      verifiedBy: partnerUid || 'partner',
-      verifiedAt: serverTimestamp()
-    });
+    await runTransaction(db, async (transaction) => {
+      const liveDepSnap = await transaction.get(depositRef);
+      if (!liveDepSnap.exists()) throw new Error(`Deposit not found`);
+      const currentDepData = liveDepSnap.data();
+      if (currentDepData.status !== 'pending') {
+        throw new Error(`Deposit code ${depositCodeOrId} is already ${currentDepData.status}`);
+      }
 
-    if (depData.userId) {
-      try {
-        const userRef = doc(db, 'users', depData.userId);
-        await updateDoc(userRef, {
+      // 1. Atomically update deposit status to verified
+      transaction.update(depositRef, {
+        status: 'verified',
+        verifiedWeightKg: weight,
+        verifiedPlasticType: plastic,
+        pointsAwarded: points,
+        pointsEarned: points,
+        co2ReducedKg: co2Offset,
+        verifiedBy: partnerUid || 'partner',
+        verifiedAt: serverTimestamp()
+      });
+
+      // 2. Atomically credit resident points and recyclables ledger
+      if (currentDepData.userId) {
+        const userRef = doc(db, 'users', currentDepData.userId);
+        transaction.update(userRef, {
           'residentProfile.points': increment(points),
           'residentProfile.totalRecycledKg': increment(weight),
           'residentProfile.co2ReducedKg': increment(co2Offset),
+          lastVerifiedDepositId: depositId,
           updatedAt: serverTimestamp()
         });
-      } catch (userErr) {
-        console.info('[DepositsService] Direct user profile points write restricted by rules (requires admin execution):', userErr.message);
       }
-    }
+    });
 
     return {
       success: true,

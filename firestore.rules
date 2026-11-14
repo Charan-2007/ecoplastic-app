@@ -19,9 +19,9 @@ service cloud.firestore {
       return isAuthenticated() ? getUserData().approvalStatus : null;
     }
 
-    // Role & Approval checks
+    // Role & Approval checks (Both role AND approvalStatus must match)
     function isAdmin() {
-      return isAuthenticated() && getRole() == 'admin';
+      return isAuthenticated() && getRole() == 'admin' && getApprovalStatus() == 'approved';
     }
     function isApprovedPartner() {
       return isAuthenticated() && getRole() == 'partner' && getApprovalStatus() == 'approved';
@@ -43,6 +43,66 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys);
     }
 
+    // Validates atomic voucher redemption points deduction on user doc
+    function isValidVoucherRedemptionUserUpdate(userId) {
+      let diff = request.resource.data.diff(resource.data);
+      let redId = request.resource.data.lastRedemptionId;
+      let redDoc = getAfter(/databases/$(database)/documents/voucherRedemptions/$(redId)).data;
+      let oldPts = resource.data.residentProfile.points;
+      let newPts = request.resource.data.residentProfile.points;
+      
+      return isSelf(userId)
+        && diff.affectedKeys().hasOnly(['residentProfile', 'lastRedemptionId', 'updatedAt'])
+        && request.resource.data.residentProfile.diff(resource.data.residentProfile).affectedKeys().hasOnly(['points'])
+        && existsAfter(/databases/$(database)/documents/voucherRedemptions/$(redId))
+        && !exists(/databases/$(database)/documents/voucherRedemptions/$(redId))
+        && redDoc.userId == userId
+        && redDoc.pointsSpent > 0
+        && oldPts >= redDoc.pointsSpent
+        && newPts == oldPts - redDoc.pointsSpent;
+    }
+
+    // Validates atomic deposit verification points crediting on user doc by assigned partner
+    function isValidDepositVerificationUserUpdate(userId) {
+      let diff = request.resource.data.diff(resource.data);
+      let depId = request.resource.data.lastVerifiedDepositId;
+      let depBefore = get(/databases/$(database)/documents/deposits/$(depId)).data;
+      let depAfter = getAfter(/databases/$(database)/documents/deposits/$(depId)).data;
+      let oldPts = resource.data.residentProfile.get('points', 0);
+      let newPts = request.resource.data.residentProfile.get('points', 0);
+      let oldWeight = resource.data.residentProfile.get('totalRecycledKg', 0);
+      let newWeight = request.resource.data.residentProfile.get('totalRecycledKg', 0);
+      
+      return isApprovedPartner()
+        && getUserData().partnerProfile.centerId == depBefore.centerId
+        && depBefore.userId == userId
+        && depBefore.status == 'pending'
+        && depAfter.status == 'verified'
+        && depAfter.verifiedBy == request.auth.uid
+        && depAfter.pointsAwarded > 0
+        && newPts == oldPts + depAfter.pointsAwarded
+        && newWeight == oldWeight + depAfter.verifiedWeightKg
+        && diff.affectedKeys().hasOnly(['residentProfile', 'lastVerifiedDepositId', 'updatedAt'])
+        && request.resource.data.residentProfile.diff(resource.data.residentProfile).affectedKeys().hasOnly(['points', 'totalRecycledKg', 'co2ReducedKg']);
+    }
+
+    // Validates atomic reward stock decrement during voucher redemption
+    function isValidRewardStockDecrement(rewardId) {
+      let diff = request.resource.data.diff(resource.data);
+      let redId = request.resource.data.lastRedemptionId;
+      let redDoc = getAfter(/databases/$(database)/documents/voucherRedemptions/$(redId)).data;
+
+      return isAuthenticated()
+        && diff.affectedKeys().hasOnly(['stock', 'lastRedemptionId'])
+        && resource.data.stock > 0
+        && request.resource.data.stock == resource.data.stock - 1
+        && existsAfter(/databases/$(database)/documents/voucherRedemptions/$(redId))
+        && !exists(/databases/$(database)/documents/voucherRedemptions/$(redId))
+        && redDoc.rewardId == rewardId
+        && redDoc.userId == request.auth.uid
+        && (resource.data.get('costPoints', 0) == redDoc.pointsSpent || resource.data.get('pointsCost', 0) == redDoc.pointsSpent);
+    }
+
     // 1. Users Collection
     match /users/{userId} {
       allow read: if isSelf(userId) || isAdmin();
@@ -57,9 +117,11 @@ service cloud.firestore {
         )
         && request.resource.data.residentProfile.points == 0;
 
-      // Updates: regular users can only edit whitelisted profile fields
-      // Role, approvalStatus, points, verificationStatus cannot be changed by clients
-      allow update: if (isSelf(userId) && isAllowedProfileUpdate()) || isAdmin();
+      // Updates: regular users can only edit whitelisted profile fields OR valid atomic redemption OR valid atomic deposit verification
+      allow update: if (isSelf(userId) && isAllowedProfileUpdate())
+        || isValidVoucherRedemptionUserUpdate(userId)
+        || isValidDepositVerificationUserUpdate(userId)
+        || isAdmin();
       
       allow delete: if isAdmin();
     }
@@ -88,6 +150,16 @@ service cloud.firestore {
           && resource.data.centerId == getUserData().partnerProfile.centerId 
           && resource.data.status == 'pending'
           && request.resource.data.status in ['verified', 'rejected']
+          && request.resource.data.verifiedBy == request.auth.uid
+          && (
+            request.resource.data.status == 'rejected' ||
+            (
+              request.resource.data.status == 'verified'
+              && request.resource.data.pointsAwarded > 0
+              && getAfter(/databases/$(database)/documents/users/$(resource.data.userId)).data.residentProfile.points == get(/databases/$(database)/documents/users/$(resource.data.userId)).data.residentProfile.points + request.resource.data.pointsAwarded
+              && getAfter(/databases/$(database)/documents/users/$(resource.data.userId)).data.lastVerifiedDepositId == depositId
+            )
+          )
         )
       );
       allow delete: if isAdmin();
@@ -118,7 +190,7 @@ service cloud.firestore {
       allow create: if isAdmin() || (isApprovedBusiness() && request.resource.data.businessId == request.auth.uid);
       allow update: if isAdmin() 
         || (isApprovedBusiness() && resource.data.businessId == request.auth.uid)
-        || (isAuthenticated() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock']) && request.resource.data.stock < resource.data.stock); // Atomic stock decrement on redemption
+        || isValidRewardStockDecrement(rewardId);
       allow delete: if isAdmin() || (isApprovedBusiness() && resource.data.businessId == request.auth.uid);
     }
 
@@ -129,7 +201,19 @@ service cloud.firestore {
         resource.data.businessId == request.auth.uid ||
         isAdmin()
       );
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      
+      // Creation strictly validated against atomic stock decrement and points deduction
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.pointsSpent > 0
+        && get(/databases/$(database)/documents/rewards/$(request.resource.data.rewardId)).data.stock > 0
+        && getAfter(/databases/$(database)/documents/rewards/$(request.resource.data.rewardId)).data.stock == get(/databases/$(database)/documents/rewards/$(request.resource.data.rewardId)).data.stock - 1
+        && getAfter(/databases/$(database)/documents/rewards/$(request.resource.data.rewardId)).data.lastRedemptionId == redemptionId
+        && (get(/databases/$(database)/documents/rewards/$(request.resource.data.rewardId)).data.get('costPoints', 0) == request.resource.data.pointsSpent || get(/databases/$(database)/documents/rewards/$(request.resource.data.rewardId)).data.get('pointsCost', 0) == request.resource.data.pointsSpent)
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.residentProfile.points >= request.resource.data.pointsSpent
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.residentProfile.points == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.residentProfile.points - request.resource.data.pointsSpent
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastRedemptionId == redemptionId;
+
       allow update, delete: if false; // Append-only immutable vouchers
     }
 
