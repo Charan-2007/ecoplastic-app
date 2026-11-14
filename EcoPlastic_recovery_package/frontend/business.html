@@ -12,6 +12,17 @@
       display: grid;
       gap: var(--space-8);
     }
+    .business-layout > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .table-responsive {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     @media (min-width: 992px) {
       .business-layout {
         grid-template-columns: 1.1fr 1.5fr;

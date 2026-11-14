@@ -1210,9 +1210,11 @@ textarea.form-control {
 .badge-neutral { background: var(--lg-selection); color: var(--text-muted); }
 
 /* Table Container (Glass Styled) */
-.table-container {
+.table-container,
+.table-responsive {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: 12px;
 }
 
