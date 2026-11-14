@@ -13,13 +13,18 @@ function formatDate(dateStr) {
 }
 window.formatDate = formatDate;
 
-// Initialize Firebase Auth Subsystem in background
+// Initialize Firebase Auth & Firestore Adapter in background
 if (typeof window !== 'undefined') {
   window.ecoAuthReady = import('/js/auth-service.js').catch(err => {
     console.warn('[Main] Firebase Auth service deferred:', err.message);
   });
   import('/js/auth-guard.js').catch(err => {
     console.warn('[Main] Auth Guard deferred:', err.message);
+  });
+  window.ecoAdapterReady = import('/js/services/api-adapter.js').then(module => {
+    window.EcoFirestoreAdapter = module;
+  }).catch(err => {
+    console.warn('[Main] Firestore API adapter deferred:', err.message);
   });
 }
 
@@ -35,6 +40,28 @@ const getApiBaseUrl = () => {
 };
 
 async function fetchAPI(endpoint, options = {}) {
+  // Await adapter initialization if in progress
+  if (window.ecoAdapterReady) {
+    try { await window.ecoAdapterReady; } catch (e) {}
+  }
+
+  // Intercept via Firestore Service Adapter if available
+  if (window.EcoFirestoreAdapter && window.EcoFirestoreAdapter.handleApiRequest) {
+    try {
+      const adapterResult = await window.EcoFirestoreAdapter.handleApiRequest(endpoint, options);
+      if (adapterResult !== null) {
+        if (adapterResult.status >= 400 && adapterResult.data && !adapterResult.data.success) {
+          if (!endpoint.includes('log-action') && !endpoint.startsWith('/api/rewards')) {
+            showToast(adapterResult.data.message || 'API request failed', 'error');
+          }
+        }
+        return adapterResult.data;
+      }
+    } catch (adapterErr) {
+      console.warn('[FetchAPI] Firestore adapter fallback to network:', adapterErr.message);
+    }
+  }
+
   const baseUrl = getApiBaseUrl();
   const url = `${baseUrl}${endpoint}`;
   

@@ -118,7 +118,7 @@ service cloud.firestore {
       allow create: if isAdmin() || (isApprovedBusiness() && request.resource.data.businessId == request.auth.uid);
       allow update: if isAdmin() 
         || (isApprovedBusiness() && resource.data.businessId == request.auth.uid)
-        || isAuthenticated(); // Required for stock decrement during atomic redemption transaction
+        || (isAuthenticated() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock']) && request.resource.data.stock < resource.data.stock); // Atomic stock decrement on redemption
       allow delete: if isAdmin() || (isApprovedBusiness() && resource.data.businessId == request.auth.uid);
     }
 
