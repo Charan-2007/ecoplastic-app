@@ -1,6 +1,8 @@
 // EcoPlastic — Transparent API-to-Firestore Service Adapter
 // Seamlessly routes all 27 original API endpoints to Cloud Firestore
 
+import { app } from '/js/firebase-config.js';
+import { getAuth } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import * as UsersService from '/js/services/users-service.js';
 import * as CentersService from '/js/services/centers-service.js';
 import * as DepositsService from '/js/services/deposits-service.js';
@@ -88,7 +90,8 @@ export async function handleApiRequest(endpoint, options = {}) {
     try { body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body; } catch (e) {}
   }
 
-  const currentUser = window.EcoAuth && window.EcoAuth.getCurrentUser ? window.EcoAuth.getCurrentUser() : null;
+  const auth = getAuth(app);
+  const currentUser = auth.currentUser || (window.EcoAuth && window.EcoAuth.getCurrentUser ? window.EcoAuth.getCurrentUser() : null);
   const uid = currentUser ? currentUser.uid : null;
 
   // 1. Authentication

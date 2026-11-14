@@ -3,7 +3,7 @@
 **Project ID**: `eco-plastic-11a69`  
 **Plan**: Firebase Spark ($0 Tier)  
 **Last Updated**: November 14, 2026  
-**Active Phase**: Phase 4 — Cloud Firestore Database (STATUS: **SERVICES IMPLEMENTED & SECURITY TESTS PASSED — AWAITING CONSOLE RULES PUBLISH**)
+**Active Phase**: Phase 4 — Cloud Firestore Database (STATUS: **COMPLETED & VERIFIED**)
 
 ---
 
@@ -15,10 +15,10 @@
 | **Phase 1** | Technical Audit & Architecture | **COMPLETED** | Complete mapping of 27 API endpoints, 4 roles, and 9 collections in `docs/firebase/`. |
 | **Phase 2** | Project Setup & Configuration | **COMPLETED** | Modular CDN SDK (`v10.14.1`) configured in git-ignored `firebase-config.js`; template intact. |
 | **Phase 3** | Authentication & RBAC | **COMPLETED** | Live Email/Password & Google Sign-In verified; role isolation (`resident` default, applicant status) operational; route protection active. |
-| **Phase 4** | Cloud Firestore Database | **IN PROGRESS (95%)** | **Verified in `asia-south1`. 40/40 emulator security tests passed. 9 collection services & API adapter implemented and verified in browser.** Awaiting 1-click rules publish in console. |
-| **Phase 5** | AI Waste Classification | **PENDING** | Depends on Phase 4 completion. |
-| **Phase 6** | Offline & PWA Sync | **PENDING** | Depends on Phase 4 completion. |
-| **Phase 7** | Android Build (Capacitor) | **PENDING** | Depends on Phase 4–6 completion. |
+| **Phase 4** | Cloud Firestore Database | **COMPLETED** | **Verified live in `asia-south1`. Production rules active. All 9 collection services, atomic transactions, and transparent API adapter verified live in browser.** |
+| **Phase 5** | AI Waste Classification | **PENDING** | Ready to proceed (Gemini Developer API free tier). |
+| **Phase 6** | Offline & PWA Sync | **PENDING** | Ready to proceed after Phase 5. |
+| **Phase 7** | Android Build (Capacitor) | **PENDING** | Ready to proceed after Phase 6. |
 
 ---
 
