@@ -176,11 +176,11 @@ const settingsManager = new SettingsManager();
 // ============================================================================
 
 /**
- * Real Apple Liquid Glass Top Navigation Bar with Mouse Hover & Drag-Based Fluid Sliding Lens
+ * Real Apple Liquid Glass Top Navigation Bar with Fluid Sliding Lens (Drag & Click-Based, No Hover Movement)
  */
 export function TopNavGlass({ tabs, activeValue }) {
   const [active, setActive] = useState(activeValue);
-  const [hovered, setHovered] = useState(null);
+  const [dragTarget, setDragTarget] = useState(null);
   const [thumbStyle, setThumbStyle] = useState({ transform: 'translateX(0px)', width: '0px', opacity: 0 });
   const navRef = React.useRef(null);
   const thumbRef = React.useRef(null);
@@ -248,33 +248,19 @@ export function TopNavGlass({ tabs, activeValue }) {
   }, [activeValue, updateThumb]);
 
   useEffect(() => {
-    const handleResize = () => updateThumb(hovered || active);
+    const handleResize = () => updateThumb(active);
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [active, hovered, updateThumb]);
+  }, [active, updateThumb]);
 
-  // Mouse Hover handlers for smooth magnetic sliding
-  const handleTabMouseEnter = (tabVal) => {
-    if (dragRef.current.isDragging) return;
-    setHovered(tabVal);
-    updateThumb(tabVal);
-  };
-
-  const handleNavMouseLeave = () => {
-    if (dragRef.current.isDragging) return;
-    setHovered(null);
-    updateThumb(active);
-  };
-
-  // Pointer drag handlers for mouse/touch based sliding
+  // Pointer drag handlers for mouse/touch based dragging (Only moves when mouse is held down & dragged)
   const handlePointerDown = (e) => {
     if (e.button !== 0) return; // Only main left click
     const nav = navRef.current;
     if (!nav) return;
 
     const navRect = nav.getBoundingClientRect();
-    const currentTabVal = hovered || active;
-    const geom = getGeometry(currentTabVal);
+    const geom = getGeometry(active);
     const startLeft = geom ? geom.left : (e.clientX - navRect.left);
 
     dragRef.current = {
@@ -284,7 +270,7 @@ export function TopNavGlass({ tabs, activeValue }) {
       startLeft: startLeft,
       currentLeft: startLeft,
       moved: false,
-      targetTab: currentTabVal,
+      targetTab: active,
       justDragged: false
     };
 
@@ -319,7 +305,7 @@ export function TopNavGlass({ tabs, activeValue }) {
       const centerX = newLeft + thumbWidth / 2;
       const closest = getClosestTab(centerX);
       drag.targetTab = closest.value;
-      setHovered(closest.value);
+      setDragTarget(closest.value);
 
       if (thumbRef.current) {
         thumbRef.current.style.transform = `translateX(${newLeft}px)`;
@@ -352,7 +338,7 @@ export function TopNavGlass({ tabs, activeValue }) {
       const targetVal = drag.targetTab || active;
       const targetTabObj = tabs.find(t => t.value === targetVal);
       setActive(targetVal);
-      setHovered(null);
+      setDragTarget(null);
       updateThumb(targetVal);
 
       if (targetTabObj && targetTabObj.href && targetTabObj.href !== window.location.pathname && !window.location.pathname.endsWith(targetTabObj.href)) {
@@ -360,6 +346,9 @@ export function TopNavGlass({ tabs, activeValue }) {
           window.location.href = targetTabObj.href;
         }, 160);
       }
+    } else {
+      setDragTarget(null);
+      updateThumb(active);
     }
   };
 
@@ -368,12 +357,12 @@ export function TopNavGlass({ tabs, activeValue }) {
     if (drag.isDragging && e.pointerId === drag.pointerId) {
       drag.isDragging = false;
       if (navRef.current) navRef.current.classList.remove('is-dragging');
-      setHovered(null);
+      setDragTarget(null);
       updateThumb(active);
     }
   };
 
-  const currentDisplayValue = hovered || active;
+  const currentDisplayValue = dragTarget || active;
 
   return React.createElement(
     'nav',
@@ -381,7 +370,6 @@ export function TopNavGlass({ tabs, activeValue }) {
       ref: navRef,
       className: 'top-nav-glass',
       'aria-label': 'Main Navigation',
-      onMouseLeave: handleNavMouseLeave,
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,
       onPointerUp: handlePointerUp,
@@ -408,7 +396,6 @@ export function TopNavGlass({ tabs, activeValue }) {
           draggable: false,
           className: `nav-tab-item ${isSelected ? 'active' : ''}`,
           'aria-current': tab.value === active ? 'page' : undefined,
-          onMouseEnter: () => handleTabMouseEnter(tab.value),
           onDragStart: (e) => e.preventDefault(),
           onClick: (e) => {
             if (dragRef.current.justDragged) {
@@ -416,7 +403,7 @@ export function TopNavGlass({ tabs, activeValue }) {
               return;
             }
             setActive(tab.value);
-            setHovered(null);
+            setDragTarget(null);
             updateThumb(tab.value);
             if (tab.href && tab.href !== window.location.pathname && !window.location.pathname.endsWith(tab.href)) {
               e.preventDefault();

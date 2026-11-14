@@ -26557,7 +26557,7 @@
   var settingsManager = new SettingsManager();
   function TopNavGlass({ tabs, activeValue }) {
     const [active, setActive] = (0, import_react2.useState)(activeValue);
-    const [hovered, setHovered] = (0, import_react2.useState)(null);
+    const [dragTarget, setDragTarget] = (0, import_react2.useState)(null);
     const [thumbStyle, setThumbStyle] = (0, import_react2.useState)({ transform: "translateX(0px)", width: "0px", opacity: 0 });
     const navRef = import_react2.default.useRef(null);
     const thumbRef = import_react2.default.useRef(null);
@@ -26620,27 +26620,16 @@
       return () => clearTimeout(t);
     }, [activeValue, updateThumb]);
     (0, import_react2.useEffect)(() => {
-      const handleResize = () => updateThumb(hovered || active);
+      const handleResize = () => updateThumb(active);
       window.addEventListener("resize", handleResize);
       return () => window.removeEventListener("resize", handleResize);
-    }, [active, hovered, updateThumb]);
-    const handleTabMouseEnter = (tabVal) => {
-      if (dragRef.current.isDragging) return;
-      setHovered(tabVal);
-      updateThumb(tabVal);
-    };
-    const handleNavMouseLeave = () => {
-      if (dragRef.current.isDragging) return;
-      setHovered(null);
-      updateThumb(active);
-    };
+    }, [active, updateThumb]);
     const handlePointerDown = (e) => {
       if (e.button !== 0) return;
       const nav = navRef.current;
       if (!nav) return;
       const navRect = nav.getBoundingClientRect();
-      const currentTabVal = hovered || active;
-      const geom = getGeometry(currentTabVal);
+      const geom = getGeometry(active);
       const startLeft = geom ? geom.left : e.clientX - navRect.left;
       dragRef.current = {
         isDragging: true,
@@ -26649,7 +26638,7 @@
         startLeft,
         currentLeft: startLeft,
         moved: false,
-        targetTab: currentTabVal,
+        targetTab: active,
         justDragged: false
       };
       try {
@@ -26679,7 +26668,7 @@
         const centerX = newLeft + thumbWidth / 2;
         const closest = getClosestTab(centerX);
         drag.targetTab = closest.value;
-        setHovered(closest.value);
+        setDragTarget(closest.value);
         if (thumbRef.current) {
           thumbRef.current.style.transform = `translateX(${newLeft}px)`;
           const closestGeom = getGeometry(closest.value);
@@ -26709,13 +26698,16 @@
         const targetVal = drag.targetTab || active;
         const targetTabObj = tabs.find((t) => t.value === targetVal);
         setActive(targetVal);
-        setHovered(null);
+        setDragTarget(null);
         updateThumb(targetVal);
         if (targetTabObj && targetTabObj.href && targetTabObj.href !== window.location.pathname && !window.location.pathname.endsWith(targetTabObj.href)) {
           setTimeout(() => {
             window.location.href = targetTabObj.href;
           }, 160);
         }
+      } else {
+        setDragTarget(null);
+        updateThumb(active);
       }
     };
     const handlePointerCancel = (e) => {
@@ -26723,18 +26715,17 @@
       if (drag.isDragging && e.pointerId === drag.pointerId) {
         drag.isDragging = false;
         if (navRef.current) navRef.current.classList.remove("is-dragging");
-        setHovered(null);
+        setDragTarget(null);
         updateThumb(active);
       }
     };
-    const currentDisplayValue = hovered || active;
+    const currentDisplayValue = dragTarget || active;
     return import_react2.default.createElement(
       "nav",
       {
         ref: navRef,
         className: "top-nav-glass",
         "aria-label": "Main Navigation",
-        onMouseLeave: handleNavMouseLeave,
         onPointerDown: handlePointerDown,
         onPointerMove: handlePointerMove,
         onPointerUp: handlePointerUp,
@@ -26763,7 +26754,6 @@
             draggable: false,
             className: `nav-tab-item ${isSelected ? "active" : ""}`,
             "aria-current": tab.value === active ? "page" : void 0,
-            onMouseEnter: () => handleTabMouseEnter(tab.value),
             onDragStart: (e) => e.preventDefault(),
             onClick: (e) => {
               if (dragRef.current.justDragged) {
@@ -26771,7 +26761,7 @@
                 return;
               }
               setActive(tab.value);
-              setHovered(null);
+              setDragTarget(null);
               updateThumb(tab.value);
               if (tab.href && tab.href !== window.location.pathname && !window.location.pathname.endsWith(tab.href)) {
                 e.preventDefault();
