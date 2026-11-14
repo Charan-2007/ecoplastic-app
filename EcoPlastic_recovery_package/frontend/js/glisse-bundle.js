@@ -26557,10 +26557,22 @@
   var settingsManager = new SettingsManager();
   function TopNavGlass({ tabs, activeValue }) {
     const [active, setActive] = (0, import_react2.useState)(activeValue);
+    const [hovered, setHovered] = (0, import_react2.useState)(null);
     const [thumbStyle, setThumbStyle] = (0, import_react2.useState)({ transform: "translateX(0px)", width: "0px", opacity: 0 });
     const navRef = import_react2.default.useRef(null);
+    const thumbRef = import_react2.default.useRef(null);
     const itemsRef = import_react2.default.useRef({});
-    const updateThumb = import_react2.default.useCallback((val) => {
+    const dragRef = import_react2.default.useRef({
+      isDragging: false,
+      pointerId: null,
+      startX: 0,
+      startLeft: 0,
+      currentLeft: 0,
+      moved: false,
+      targetTab: null,
+      justDragged: false
+    });
+    const getGeometry = import_react2.default.useCallback((val) => {
       const nav = navRef.current;
       const item = itemsRef.current[val];
       if (nav && item) {
@@ -26568,32 +26580,169 @@
         const itemRect = item.getBoundingClientRect();
         const left = itemRect.left - navRect.left;
         const width = itemRect.width;
+        return { left, width, center: left + width / 2 };
+      }
+      return null;
+    }, []);
+    const getClosestTab = import_react2.default.useCallback((centerX) => {
+      let closestTab = tabs[0];
+      let minDiff = Infinity;
+      for (const tab of tabs) {
+        const geom = getGeometry(tab.value);
+        if (geom) {
+          const diff = Math.abs(geom.center - centerX);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestTab = tab;
+          }
+        }
+      }
+      return closestTab;
+    }, [tabs, getGeometry]);
+    const updateThumb = import_react2.default.useCallback((val) => {
+      const geom = getGeometry(val);
+      if (geom) {
         setThumbStyle({
-          transform: `translateX(${left}px)`,
-          width: `${width}px`,
+          transform: `translateX(${geom.left}px)`,
+          width: `${geom.width}px`,
           opacity: 1
         });
+        if (thumbRef.current) {
+          thumbRef.current.style.transform = `translateX(${geom.left}px)`;
+          thumbRef.current.style.width = `${geom.width}px`;
+          thumbRef.current.style.opacity = "1";
+        }
       }
-    }, []);
+    }, [getGeometry]);
     (0, import_react2.useEffect)(() => {
       setActive(activeValue);
-      const t = setTimeout(() => updateThumb(activeValue), 25);
+      const t = setTimeout(() => updateThumb(activeValue), 30);
       return () => clearTimeout(t);
     }, [activeValue, updateThumb]);
     (0, import_react2.useEffect)(() => {
-      const handleResize = () => updateThumb(active);
+      const handleResize = () => updateThumb(hovered || active);
       window.addEventListener("resize", handleResize);
       return () => window.removeEventListener("resize", handleResize);
-    }, [active, updateThumb]);
+    }, [active, hovered, updateThumb]);
+    const handleTabMouseEnter = (tabVal) => {
+      if (dragRef.current.isDragging) return;
+      setHovered(tabVal);
+      updateThumb(tabVal);
+    };
+    const handleNavMouseLeave = () => {
+      if (dragRef.current.isDragging) return;
+      setHovered(null);
+      updateThumb(active);
+    };
+    const handlePointerDown = (e) => {
+      if (e.button !== 0) return;
+      const nav = navRef.current;
+      if (!nav) return;
+      const navRect = nav.getBoundingClientRect();
+      const currentTabVal = hovered || active;
+      const geom = getGeometry(currentTabVal);
+      const startLeft = geom ? geom.left : e.clientX - navRect.left;
+      dragRef.current = {
+        isDragging: true,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startLeft,
+        currentLeft: startLeft,
+        moved: false,
+        targetTab: currentTabVal,
+        justDragged: false
+      };
+      try {
+        nav.setPointerCapture(e.pointerId);
+      } catch (_) {
+      }
+    };
+    const handlePointerMove = (e) => {
+      const drag = dragRef.current;
+      if (!drag.isDragging || e.pointerId !== drag.pointerId) return;
+      const dx = e.clientX - drag.startX;
+      if (!drag.moved && Math.abs(dx) > 3) {
+        drag.moved = true;
+        if (navRef.current) navRef.current.classList.add("is-dragging");
+      }
+      if (drag.moved) {
+        const nav = navRef.current;
+        const navRect = nav.getBoundingClientRect();
+        const currentVal = drag.targetTab || active;
+        const currentGeom = getGeometry(currentVal);
+        const thumbWidth = currentGeom ? currentGeom.width : 100;
+        const minLeft = 4;
+        const maxLeft = Math.max(4, navRect.width - thumbWidth - 4);
+        const rawLeft = drag.startLeft + dx;
+        const newLeft = Math.max(minLeft, Math.min(maxLeft, rawLeft));
+        drag.currentLeft = newLeft;
+        const centerX = newLeft + thumbWidth / 2;
+        const closest = getClosestTab(centerX);
+        drag.targetTab = closest.value;
+        setHovered(closest.value);
+        if (thumbRef.current) {
+          thumbRef.current.style.transform = `translateX(${newLeft}px)`;
+          const closestGeom = getGeometry(closest.value);
+          if (closestGeom) {
+            thumbRef.current.style.width = `${closestGeom.width}px`;
+          }
+        }
+      }
+    };
+    const handlePointerUp = (e) => {
+      const drag = dragRef.current;
+      if (!drag.isDragging || e.pointerId !== drag.pointerId) return;
+      const nav = navRef.current;
+      if (nav) {
+        try {
+          if (nav.hasPointerCapture(e.pointerId)) nav.releasePointerCapture(e.pointerId);
+        } catch (_) {
+        }
+        nav.classList.remove("is-dragging");
+      }
+      drag.isDragging = false;
+      if (drag.moved) {
+        drag.justDragged = true;
+        setTimeout(() => {
+          drag.justDragged = false;
+        }, 120);
+        const targetVal = drag.targetTab || active;
+        const targetTabObj = tabs.find((t) => t.value === targetVal);
+        setActive(targetVal);
+        setHovered(null);
+        updateThumb(targetVal);
+        if (targetTabObj && targetTabObj.href && targetTabObj.href !== window.location.pathname && !window.location.pathname.endsWith(targetTabObj.href)) {
+          setTimeout(() => {
+            window.location.href = targetTabObj.href;
+          }, 160);
+        }
+      }
+    };
+    const handlePointerCancel = (e) => {
+      const drag = dragRef.current;
+      if (drag.isDragging && e.pointerId === drag.pointerId) {
+        drag.isDragging = false;
+        if (navRef.current) navRef.current.classList.remove("is-dragging");
+        setHovered(null);
+        updateThumb(active);
+      }
+    };
+    const currentDisplayValue = hovered || active;
     return import_react2.default.createElement(
       "nav",
       {
         ref: navRef,
         className: "top-nav-glass",
-        "aria-label": "Main Navigation"
+        "aria-label": "Main Navigation",
+        onMouseLeave: handleNavMouseLeave,
+        onPointerDown: handlePointerDown,
+        onPointerMove: handlePointerMove,
+        onPointerUp: handlePointerUp,
+        onPointerCancel: handlePointerCancel
       },
       // The fluid liquid glass sliding pill!
       import_react2.default.createElement("div", {
+        ref: thumbRef,
         className: "top-nav-liquid-thumb",
         style: {
           transform: thumbStyle.transform,
@@ -26602,7 +26751,7 @@
         }
       }),
       tabs.map((tab) => {
-        const isActive = tab.value === active;
+        const isSelected = tab.value === currentDisplayValue;
         return import_react2.default.createElement(
           "a",
           {
@@ -26611,10 +26760,18 @@
               if (el) itemsRef.current[tab.value] = el;
             },
             href: tab.href,
-            className: `nav-tab-item ${isActive ? "active" : ""}`,
-            "aria-current": isActive ? "page" : void 0,
+            draggable: false,
+            className: `nav-tab-item ${isSelected ? "active" : ""}`,
+            "aria-current": tab.value === active ? "page" : void 0,
+            onMouseEnter: () => handleTabMouseEnter(tab.value),
+            onDragStart: (e) => e.preventDefault(),
             onClick: (e) => {
+              if (dragRef.current.justDragged) {
+                e.preventDefault();
+                return;
+              }
               setActive(tab.value);
+              setHovered(null);
               updateThumb(tab.value);
               if (tab.href && tab.href !== window.location.pathname && !window.location.pathname.endsWith(tab.href)) {
                 e.preventDefault();

@@ -507,6 +507,9 @@ a:hover {
   gap: 4px;
   margin: 0;
   box-sizing: border-box;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
 }
 
 /* Fluid Liquid Glass Sliding Thumb */
@@ -530,6 +533,11 @@ a:hover {
   will-change: transform, width;
 }
 
+/* While dragging with mouse, disable transition for instantaneous 60fps tracking */
+.top-nav-glass.is-dragging .top-nav-liquid-thumb {
+  transition: none !important;
+}
+
 /* Tab Items (Sitting Above the Sliding Glass Lens) */
 .top-nav-glass .nav-tab-item {
   position: relative;
@@ -546,6 +554,8 @@ a:hover {
   box-sizing: border-box;
   line-height: 1;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
   cursor: pointer;
   background: transparent !important;
   border: 1px solid transparent !important;
