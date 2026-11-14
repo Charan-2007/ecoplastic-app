@@ -402,8 +402,8 @@
   border-radius: calc(var(--lg-tab-height) / 2 - var(--lg-thumb-inset));
   pointer-events: none;
   transform: translateX(calc(var(--lg-tab-width) * var(--lg-index, 0)));
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
-  will-change: transform !important;
+  transition: opacity 140ms ease;
+  will-change: transform;
 }
 
 .lg-tab-tint {
@@ -419,8 +419,7 @@
   margin: calc(var(--lg-thumb-inset) * -1) 0 0 calc(var(--lg-thumb-inset) * -1);
   transform: translateX(calc(var(--lg-tab-width) * var(--lg-index, 0) * -1));
   transform-origin: 0 0;
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  will-change: transform !important;
+  will-change: transform;
 }
 
 /* Lifted, the lens casts iOS's shadow (fitted to iOS 26.1), faded in with its

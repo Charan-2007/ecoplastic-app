@@ -647,7 +647,7 @@ a:hover {
 }
 
 .lg-segmented-thumb,
-.lg-tab-lens {
+.lg-tab-bar .lg-tab-lens {
   background: var(--nav-thumb-bg) !important;
   border-top: 1px solid var(--nav-thumb-border) !important;
   border-left: 1px solid var(--nav-thumb-border) !important;
@@ -656,18 +656,45 @@ a:hover {
   box-shadow: var(--nav-thumb-shadow) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
-  will-change: transform !important;
+}
+
+/* In segmented controls, resting lens must not paint over labels */
+.lg-segmented .lg-tab-lens {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  pointer-events: none !important;
+}
+
+/* Ensure tab labels are always in front of the thumb */
+.lg-segmented-thumb {
+  z-index: 1 !important;
+}
+
+.lg-segmented .lg-tab-labels:not(.lg-tab-lensed),
+.lg-tab-bar .lg-tab-labels:not(.lg-tab-lensed) {
+  position: relative !important;
+  z-index: 5 !important;
+}
+
+.lg-tab-lensed {
+  position: absolute !important;
+  pointer-events: none !important;
+}
+
+.lg-segmented .lg-tab,
+.lg-tab-bar .lg-tab {
+  position: relative !important;
+  z-index: 6 !important;
 }
 
 .lg-tab-tint {
   color: var(--nav-text-active) !important;
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
-  will-change: transform !important;
 }
 
 .lg-tab-row {
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) !important;
   will-change: transform !important;
 }
 
