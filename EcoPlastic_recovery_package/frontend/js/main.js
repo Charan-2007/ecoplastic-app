@@ -529,13 +529,42 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Tab Switching Mechanism (Clean, Immediate, No Liquid Jitter)
+// Tab Switching Mechanism (Fluid Liquid Glass Sliding Lens - Image 1 & 2)
 function initTabNavigation() {
   const container = document.getElementById('featureTabsContainer');
   if (!container) return;
   
   const tabBtns = container.querySelectorAll('.tab-btn');
   const tabContents = document.querySelectorAll('.tab-content');
+
+  // Insert fluid liquid glass sliding thumb behind tab buttons if missing
+  let thumb = container.querySelector('.subnav-tabs-liquid-thumb');
+  if (!thumb) {
+    thumb = document.createElement('div');
+    thumb.className = 'subnav-tabs-liquid-thumb';
+    container.insertBefore(thumb, container.firstChild);
+  }
+
+  function updateSubnavThumb(activeBtn) {
+    if (!activeBtn || !thumb) return;
+    const containerRect = container.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const left = btnRect.left - containerRect.left + container.scrollLeft;
+    const width = btnRect.width;
+    thumb.style.transform = `translateX(${left}px)`;
+    thumb.style.width = `${width}px`;
+    thumb.style.opacity = '1';
+  }
+
+  const initialActive = container.querySelector('.tab-btn.active') || tabBtns[0];
+  if (initialActive) {
+    setTimeout(() => updateSubnavThumb(initialActive), 40);
+  }
+
+  window.addEventListener('resize', () => {
+    const curActive = container.querySelector('.tab-btn.active');
+    if (curActive) updateSubnavThumb(curActive);
+  });
 
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -544,6 +573,8 @@ function initTabNavigation() {
       tabContents.forEach(c => c.classList.remove('active'));
 
       btn.classList.add('active');
+      updateSubnavThumb(btn);
+
       const targetEl = document.getElementById(`tab-${targetTab}`);
       if (targetEl) {
         targetEl.classList.add('active');

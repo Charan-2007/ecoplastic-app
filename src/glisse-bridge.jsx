@@ -176,6 +176,87 @@ const settingsManager = new SettingsManager();
 // ============================================================================
 
 /**
+ * Real Apple Liquid Glass Top Navigation Bar with Fluid Sliding Thumb
+ */
+export function TopNavGlass({ tabs, activeValue }) {
+  const [active, setActive] = useState(activeValue);
+  const [thumbStyle, setThumbStyle] = useState({ transform: 'translateX(0px)', width: '0px', opacity: 0 });
+  const navRef = React.useRef(null);
+  const itemsRef = React.useRef({});
+
+  const updateThumb = React.useCallback((val) => {
+    const nav = navRef.current;
+    const item = itemsRef.current[val];
+    if (nav && item) {
+      const navRect = nav.getBoundingClientRect();
+      const itemRect = item.getBoundingClientRect();
+      const left = itemRect.left - navRect.left;
+      const width = itemRect.width;
+      setThumbStyle({
+        transform: `translateX(${left}px)`,
+        width: `${width}px`,
+        opacity: 1
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    setActive(activeValue);
+    const t = setTimeout(() => updateThumb(activeValue), 25);
+    return () => clearTimeout(t);
+  }, [activeValue, updateThumb]);
+
+  useEffect(() => {
+    const handleResize = () => updateThumb(active);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [active, updateThumb]);
+
+  return React.createElement(
+    'nav',
+    {
+      ref: navRef,
+      className: 'top-nav-glass',
+      'aria-label': 'Main Navigation'
+    },
+    // The fluid liquid glass sliding pill!
+    React.createElement('div', {
+      className: 'top-nav-liquid-thumb',
+      style: {
+        transform: thumbStyle.transform,
+        width: thumbStyle.width,
+        opacity: thumbStyle.opacity
+      }
+    }),
+    tabs.map((tab) => {
+      const isActive = tab.value === active;
+      return React.createElement(
+        'a',
+        {
+          key: tab.value,
+          ref: (el) => { if (el) itemsRef.current[tab.value] = el; },
+          href: tab.href,
+          className: `nav-tab-item ${isActive ? 'active' : ''}`,
+          'aria-current': isActive ? 'page' : undefined,
+          onClick: (e) => {
+            setActive(tab.value);
+            updateThumb(tab.value);
+            if (tab.href && tab.href !== window.location.pathname && !window.location.pathname.endsWith(tab.href)) {
+              e.preventDefault();
+              setTimeout(() => {
+                window.location.href = tab.href;
+              }, 160);
+            }
+          }
+        },
+        React.createElement('span', { className: 'nav-tab-icon' }, tab.icon),
+        React.createElement('span', { className: 'nav-tab-label' }, tab.label)
+      );
+    })
+  );
+}
+
+/**
  * Real Apple Liquid Glass Navigation Dock for #main-header
  */
 export function NavigationDock({ user, currentPath }) {
@@ -289,27 +370,7 @@ export function NavigationDock({ user, currentPath }) {
     React.createElement(
       'div',
       { className: 'nav-links-center' },
-      React.createElement(
-        'nav',
-        {
-          className: 'top-nav-glass',
-          'aria-label': 'Main Navigation'
-        },
-        tabs.map((tab) => {
-          const isActive = tab.value === activeValue;
-          return React.createElement(
-            'a',
-            {
-              key: tab.value,
-              href: tab.href,
-              className: `nav-tab-item ${isActive ? 'active' : ''}`,
-              'aria-current': isActive ? 'page' : undefined
-            },
-            React.createElement('span', { className: 'nav-tab-icon' }, tab.icon),
-            React.createElement('span', { className: 'nav-tab-label' }, tab.label)
-          );
-        })
-      )
+      React.createElement(TopNavGlass, { tabs, activeValue })
     ),
 
     // Right: Actions (Points pill, Quick Menu, Theme Button)
@@ -433,17 +494,22 @@ export function RecycleHubSegmentedControl({ activeRoute }) {
     { value: 'centers', label: 'Depot Directory' }
   ];
 
-  let active = 'deposit';
-  if (activeRoute.includes('pickup.html')) active = 'pickup';
-  else if (activeRoute.includes('centers.html')) active = 'centers';
+  let initialActive = 'deposit';
+  if (activeRoute.includes('pickup.html')) initialActive = 'pickup';
+  else if (activeRoute.includes('centers.html')) initialActive = 'centers';
+
+  const [active, setActive] = useState(initialActive);
 
   return React.createElement(SegmentedControl, {
-    defaultValue: active,
+    defaultValue: initialActive,
     items: items,
     onValueChange: (val) => {
-      if (val === 'deposit' && !activeRoute.endsWith('deposit.html')) window.location.href = '/deposit.html';
-      else if (val === 'pickup' && !activeRoute.endsWith('pickup.html')) window.location.href = '/pickup.html';
-      else if (val === 'centers' && !activeRoute.endsWith('centers.html')) window.location.href = '/centers.html';
+      setActive(val);
+      setTimeout(() => {
+        if (val === 'deposit' && !activeRoute.endsWith('deposit.html')) window.location.href = '/deposit.html';
+        else if (val === 'pickup' && !activeRoute.endsWith('pickup.html')) window.location.href = '/pickup.html';
+        else if (val === 'centers' && !activeRoute.endsWith('centers.html')) window.location.href = '/centers.html';
+      }, 160);
     }
   });
 }
@@ -621,6 +687,7 @@ window.Glisse = {
   roots: new Map(),
 
   // React component classes for direct mounting
+  TopNavGlass,
   NavigationDock,
   MobileTabBar,
   RecycleHubSegmentedControl,
