@@ -45,13 +45,26 @@ npx -y firebase-tools@latest use <YOUR_PROJECT_ID>
 
 Open the [Firebase Console](https://console.firebase.google.com/):
 
-### 3.1 Cloud Firestore
-1. Navigate to **Build > Firestore Database**.
-2. Click **Create database**.
-3. **Database mode**: Choose **Standard (Native)** mode.
-4. **Location**: Select **`asia-south1 (Mumbai)`** (or nearest regional data center).
-5. **Security rules**: Start in production mode (we will deploy our audited `firestore.rules`).
-6. Click **Create**.
+### 3.1 Cloud Firestore (CRITICAL: Distinct from Realtime Database)
+
+> [!WARNING]
+> **Important Database Distinction**:
+> In Firebase project `eco-plastic-11a69`, a **Firebase Realtime Database** instance was previously created.
+> - **Realtime Database** is a legacy JSON-tree database and is **NOT** Cloud Firestore.
+> - **Operational Boundary**: The existing Realtime Database instance must be left completely untouched. Do NOT delete, modify, query, or deploy `firestore.rules` to Realtime Database.
+> - **EcoPlastic Schema Requirement**: EcoPlastic strictly uses **Cloud Firestore** for its 9-collection relational document architecture (`users`, `collectionCenters`, `deposits`, `pickupRequests`, `rewards`, `voucherRedemptions`, `events`, `eventRegistrations`, `auditLogs`).
+
+#### Exact Console Steps to Create Cloud Firestore:
+1. Open [Firebase Console](https://console.firebase.google.com/) and select project **`eco-plastic-11a69`**.
+2. In the left navigation menu under **Build**, locate and click **Firestore Database** (do **NOT** click *Realtime Database*).
+   - Direct link: [https://console.firebase.google.com/project/eco-plastic-11a69/firestore](https://console.firebase.google.com/project/eco-plastic-11a69/firestore)
+3. Click **Create database**.
+4. **Database mode**: Choose **Standard (Native)** mode (do NOT choose Datastore mode).
+5. **Database ID**: Leave as `(default)`.
+6. **Location**: Select your preferred regional location (e.g., `asia-south1 (Mumbai)` or `nam5 / us-central1`).
+   - *Note: Cloud Firestore database location cannot be altered after creation.*
+7. **Security rules**: Choose **Locked / Production mode** (`allow read, write: if false;`). Our audited `firestore.rules` will be deployed in Step 2.
+8. Click **Create** (or **Enable**) and wait for the initialization wizard to finish.
 
 ### 3.2 Firebase Authentication
 1. Navigate to **Build > Authentication**.

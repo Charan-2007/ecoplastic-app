@@ -11,6 +11,10 @@
 
 EcoPlastic operates on a **Serverless Decoupled Architecture** designed specifically to comply with the zero-cost **Firebase Spark Plan** while providing native-grade performance, real-time sync, and offline resilience.
 
+> [!NOTE]
+> **Database Specification**:
+> EcoPlastic exclusively utilizes **Cloud Firestore** for structured multi-collection data, atomic transactions, and declarative RBAC. Any existing Firebase Realtime Database in project `eco-plastic-11a69` is completely separate, unused by EcoPlastic, and preserved without modification.
+
 ```mermaid
 flowchart TD
     subgraph ClientLayer ["Client Layer (Web & Capacitor Android)"]
