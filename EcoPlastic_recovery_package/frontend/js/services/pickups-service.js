@@ -7,6 +7,7 @@ import {
   addDoc,
   getDocs,
   updateDoc,
+  runTransaction,
   query,
   where,
   serverTimestamp,
@@ -91,6 +92,7 @@ export async function createPickupRequest(data) {
       phone: data.contactNumber || data.phone || '',
       notes: data.notes || '',
       status: 'pending',
+      ...(data.clientDraftId ? { clientDraftId: data.clientDraftId } : {}),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     });
@@ -124,59 +126,87 @@ export async function updatePickupStatus(pickupId, status, verifiedWeightKg = nu
     }
     const currentData = snap.data();
 
-    const updates = {
-      status: status,
-      updatedAt: serverTimestamp()
-    };
-
-    if (status === 'assigned') {
-      updates.assignedPartnerId = actorUid || 'partner';
-      updates.assignedAt = serverTimestamp();
-    } else if (status === 'approved') {
-      updates.approvedAt = serverTimestamp();
-      updates.approvedBy = actorUid || 'admin';
-    } else if (status === 'completed') {
+    if (status === 'completed') {
       const weight = Number(verifiedWeightKg || currentData.weightKgEstimate || 1);
       const points = Math.round(weight * 10);
       const co2Offset = Number((weight * 1.5).toFixed(2));
       const plastic = verifiedPlasticType || currentData.plasticType || 'Mixed Plastics';
+      const userId = currentData.userId;
 
-      updates.verifiedWeightKg = weight;
-      updates.verifiedPlasticType = plastic;
-      updates.pointsEarned = points;
-      updates.co2ReducedKg = co2Offset;
-      updates.completedAt = serverTimestamp();
-      updates.completedBy = actorUid || 'partner';
+      await runTransaction(db, async (transaction) => {
+        const livePickupSnap = await transaction.get(pickupRef);
+        if (!livePickupSnap.exists()) throw new Error(`Pickup not found`);
+        const liveData = livePickupSnap.data();
+        if (liveData.status === 'completed') {
+          throw new Error(`Pickup ${pickupId} is already completed`);
+        }
 
-      // Attempt to credit resident user points if authorized
-      if (currentData.userId) {
-        try {
-          const userRef = doc(db, 'users', currentData.userId);
-          await updateDoc(userRef, {
+        // 1. Atomically update pickup request to completed
+        transaction.update(pickupRef, {
+          status: 'completed',
+          verifiedWeightKg: weight,
+          verifiedPlasticType: plastic,
+          pointsEarned: points,
+          co2ReducedKg: co2Offset,
+          completedBy: actorUid || 'partner',
+          completedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+
+        // 2. Atomically credit resident points and recyclables ledger
+        if (userId) {
+          const userRef = doc(db, 'users', userId);
+          transaction.update(userRef, {
             'residentProfile.points': increment(points),
             'residentProfile.totalRecycledKg': increment(weight),
             'residentProfile.co2ReducedKg': increment(co2Offset),
+            lastCompletedPickupId: pickupId,
             updatedAt: serverTimestamp()
           });
-        } catch (e) {
-          console.info('[PickupsService] Direct user balance credit requires admin execution:', e.message);
         }
+      });
+
+      return {
+        success: true,
+        pickup: {
+          _id: pickupId,
+          id: pickupId,
+          ...currentData,
+          status: 'completed',
+          verifiedWeightKg: weight,
+          verifiedPlasticType: plastic,
+          pointsEarned: points,
+          co2ReducedKg: co2Offset
+        }
+      };
+    } else {
+      const updates = {
+        status: status,
+        updatedAt: serverTimestamp()
+      };
+
+      if (status === 'assigned') {
+        updates.assignedPartnerId = actorUid || 'partner';
+        updates.assignedAt = serverTimestamp();
+      } else if (status === 'approved') {
+        updates.approvedAt = serverTimestamp();
+        updates.approvedBy = actorUid || 'admin';
+      } else if (status === 'cancelled') {
+        updates.cancelledAt = serverTimestamp();
       }
-    } else if (status === 'cancelled') {
-      updates.cancelledAt = serverTimestamp();
+
+      await updateDoc(pickupRef, updates);
+
+      return {
+        success: true,
+        pickup: {
+          _id: pickupId,
+          id: pickupId,
+          ...currentData,
+          ...updates
+        }
+      };
     }
-
-    await updateDoc(pickupRef, updates);
-
-    return {
-      success: true,
-      pickup: {
-        _id: pickupId,
-        id: pickupId,
-        ...currentData,
-        ...updates
-      }
-    };
   } catch (err) {
     console.error('[PickupsService] updatePickupStatus error:', err);
     throw err;

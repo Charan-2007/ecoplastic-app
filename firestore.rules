@@ -34,6 +34,7 @@ service cloud.firestore {
     function isAllowedProfileUpdate() {
       let allowedKeys = [
         'displayName', 
+        'username',
         'phoneNumber', 
         'photoURL', 
         'address', 
@@ -86,6 +87,29 @@ service cloud.firestore {
         && request.resource.data.residentProfile.diff(resource.data.residentProfile).affectedKeys().hasOnly(['points', 'totalRecycledKg', 'co2ReducedKg']);
     }
 
+    // Validates atomic pickup completion points crediting on user doc by approved partner
+    function isValidPickupCompletionUserUpdate(userId) {
+      let diff = request.resource.data.diff(resource.data);
+      let pickupId = request.resource.data.lastCompletedPickupId;
+      let pickupBefore = get(/databases/$(database)/documents/pickupRequests/$(pickupId)).data;
+      let pickupAfter = getAfter(/databases/$(database)/documents/pickupRequests/$(pickupId)).data;
+      let oldPts = resource.data.residentProfile.get('points', 0);
+      let newPts = request.resource.data.residentProfile.get('points', 0);
+      let oldWeight = resource.data.residentProfile.get('totalRecycledKg', 0);
+      let newWeight = request.resource.data.residentProfile.get('totalRecycledKg', 0);
+
+      return isApprovedPartner()
+        && pickupBefore.userId == userId
+        && (pickupBefore.status in ['pending', 'claimed', 'assigned'])
+        && pickupAfter.status == 'completed'
+        && pickupAfter.completedBy == request.auth.uid
+        && pickupAfter.pointsEarned > 0
+        && newPts == oldPts + pickupAfter.pointsEarned
+        && newWeight == oldWeight + pickupAfter.verifiedWeightKg
+        && diff.affectedKeys().hasOnly(['residentProfile', 'lastCompletedPickupId', 'updatedAt'])
+        && request.resource.data.residentProfile.diff(resource.data.residentProfile).affectedKeys().hasOnly(['points', 'totalRecycledKg', 'co2ReducedKg']);
+    }
+
     // Validates atomic reward stock decrement during voucher redemption
     function isValidRewardStockDecrement(rewardId) {
       let diff = request.resource.data.diff(resource.data);
@@ -117,10 +141,11 @@ service cloud.firestore {
         )
         && request.resource.data.residentProfile.points == 0;
 
-      // Updates: regular users can only edit whitelisted profile fields OR valid atomic redemption OR valid atomic deposit verification
+      // Updates: regular users can only edit whitelisted profile fields OR valid atomic redemption OR valid atomic deposit verification OR valid atomic pickup completion
       allow update: if (isSelf(userId) && isAllowedProfileUpdate())
         || isValidVoucherRedemptionUserUpdate(userId)
         || isValidDepositVerificationUserUpdate(userId)
+        || isValidPickupCompletionUserUpdate(userId)
         || isAdmin();
       
       allow delete: if isAdmin();
@@ -178,7 +203,16 @@ service cloud.firestore {
       
       allow update: if isAuthenticated() && (
         isAdmin() ||
-        (isApprovedPartner() && resource.data.status in ['pending', 'claimed']) ||
+        (isApprovedPartner() && resource.data.status in ['pending', 'claimed', 'assigned'] && (
+          request.resource.data.status in ['claimed', 'assigned'] ||
+          (
+            request.resource.data.status == 'completed'
+            && request.resource.data.pointsEarned > 0
+            && request.resource.data.completedBy == request.auth.uid
+            && getAfter(/databases/$(database)/documents/users/$(resource.data.userId)).data.residentProfile.points == get(/databases/$(database)/documents/users/$(resource.data.userId)).data.residentProfile.points + request.resource.data.pointsEarned
+            && getAfter(/databases/$(database)/documents/users/$(resource.data.userId)).data.lastCompletedPickupId == pickupId
+          )
+        )) ||
         (isSelf(resource.data.userId) && resource.data.status == 'pending' && request.resource.data.status == 'cancelled')
       );
       allow delete: if isAdmin();
@@ -242,6 +276,22 @@ service cloud.firestore {
       );
       allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
       allow update, delete: if false; // Append-only audit trail
+    }
+
+    // 10. Unique Username Registry
+    match /usernames/{username} {
+      allow get: if true;
+      allow list: if false; // Disallow collection enumeration
+      allow create: if isAuthenticated()
+        && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/usernames/$(username));
+      allow update, delete: if false;
+    }
+
+    // 11. In-App Configuration & Update Metadata
+    match /app_config/{docId} {
+      allow read: if true;
+      allow write: if false;
     }
   }
 }

@@ -497,9 +497,29 @@ export function NavigationDock({ user, currentPath }) {
       label: 'Sign Out Session',
       icon: React.createElement('i', { className: 'fa-solid fa-right-from-bracket' }),
       destructive: true,
-      onSelect: () => {
-        localStorage.removeItem('ecoplastic_user');
-        window.location.href = '/login.html';
+      onSelect: async () => {
+        if (typeof window !== 'undefined' && typeof window.logout === 'function') {
+          await window.logout();
+        } else {
+          sessionStorage.setItem('ecoplastic_logging_out', 'true');
+          try {
+            if (window.EcoAuth && typeof window.EcoAuth.signOut === 'function') {
+              await window.EcoAuth.signOut();
+            } else {
+              const authMod = await import('/js/auth-service.js');
+              await authMod.signOut();
+            }
+          } catch (e) {
+            console.warn('[GlisseBridge] SignOut error:', e);
+          } finally {
+            localStorage.removeItem('ecoplastic_user');
+            localStorage.removeItem('ecoplastic_token');
+            localStorage.removeItem('ecoplastic_role');
+            localStorage.removeItem('ecoplastic_activity_history');
+            sessionStorage.removeItem('ecoplastic_logging_out');
+            window.location.replace('/login.html');
+          }
+        }
       }
     }
   ];

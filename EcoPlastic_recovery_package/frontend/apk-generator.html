@@ -36,10 +36,15 @@
       </div>
 
       <div style="display: flex; flex-direction: column; gap: var(--space-3);">
-        <a href="/EcoPlastic.apk" class="btn btn-primary" download>
-          <i class="fa-solid fa-download"></i>
-          <span>Download Recovered APK (41 MB)</span>
-        </a>
+        <button id="btn-install-pwa" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span id="pwa-install-text">Install Progressive Web App (PWA)</span>
+        </button>
+
+        <div style="padding: var(--space-3); border-radius: var(--radius-sm); background: var(--surface-subtle); border: 1px solid var(--border-hairline); font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-circle-info" style="color: var(--accent);"></i>
+          <span>Native Standalone APK: Compilation ready via Capacitor in Phase 6/7.</span>
+        </div>
 
         <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
           <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -58,5 +63,31 @@
 
   <script src="/js/glisse-bundle.js"></script>
   <script src="/js/main.js"></script>
+  <script>
+    let deferredPrompt;
+    const installBtn = document.getElementById('btn-install-pwa');
+    const installText = document.getElementById('pwa-install-text');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = 'flex';
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            installText.textContent = 'App Installed!';
+          }
+          deferredPrompt = null;
+        } else {
+          showToast('Tap browser menu (⋮) and select "Add to Home screen" or "Install App"', 'info');
+        }
+      });
+    }
+  </script>
 </body>
 </html>

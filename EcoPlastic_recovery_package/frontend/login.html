@@ -29,8 +29,8 @@
       
       <form id="login-form">
         <div class="form-group">
-          <label for="email">Email address</label>
-          <input type="email" id="email" class="form-control" placeholder="name@domain.com" required autocomplete="email">
+          <label for="login-identifier">Email or Username</label>
+          <input type="text" id="login-identifier" class="form-control" placeholder="name@domain.com or username" required autocomplete="username">
         </div>
         
         <div class="form-group">
@@ -40,7 +40,12 @@
               Forgot password?
             </button>
           </div>
-          <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password" style="margin-top: 6px;">
+          <div style="position: relative; margin-top: 6px;">
+            <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password" style="padding-right: 42px;">
+            <button type="button" id="btn-toggle-password" aria-label="Show password" title="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: color 0.15s ease;">
+              <i class="fa-solid fa-eye" id="password-eye-icon"></i>
+            </button>
+          </div>
         </div>
 
         <button type="submit" id="btn-login-submit" class="btn btn-primary lg-button" data-variant="filled" style="width: 100%; margin-top: var(--space-4); height: 44px; font-weight: 600;">
@@ -81,20 +86,34 @@
   <script src="/js/main.js"></script>
   <script type="module" src="/js/auth-guard.js"></script>
   <script type="module">
-    import { signIn, signInWithGoogle, sendPasswordReset, checkRedirectResult } from '/js/auth-service.js';
+    import { signIn, signInWithGoogle, sendPasswordReset, checkRedirectResult, resolveEmailFromUsername } from '/js/auth-service.js';
     import { getRedirectForRole } from '/js/auth-guard.js';
 
     document.addEventListener('DOMContentLoaded', async () => {
       // 1. Check for incoming Google redirect result
       const redirectRes = await checkRedirectResult();
       if (redirectRes && redirectRes.success) {
-        handleAuthSuccess(redirectRes.profile?.role || 'resident');
+        handleAuthSuccess(redirectRes.profile);
         return;
       } else if (redirectRes && !redirectRes.success) {
         showError(redirectRes.error);
       }
 
-      // 2. Email / Password Login
+      // 2. Show/Hide Password Toggle
+      const togglePasswordBtn = document.getElementById('btn-toggle-password');
+      const passwordInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('password-eye-icon');
+      if (togglePasswordBtn && passwordInput && eyeIcon) {
+        togglePasswordBtn.addEventListener('click', () => {
+          const isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          eyeIcon.className = isPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+          togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+          togglePasswordBtn.setAttribute('title', isPassword ? 'Hide password' : 'Show password');
+        });
+      }
+
+      // 3. Email / Username & Password Login Form
       const form = document.getElementById('login-form');
       const submitBtn = document.getElementById('btn-login-submit');
       const btnText = document.getElementById('btn-login-text');
@@ -104,11 +123,12 @@
         e.preventDefault();
         hideError();
 
-        const email = document.getElementById('email').value.trim();
+        const identifierInput = document.getElementById('login-identifier') || document.getElementById('email');
+        const identifier = identifierInput ? identifierInput.value.trim() : '';
         const password = document.getElementById('password').value;
 
-        if (!email || !password) {
-          showError('Please enter both your email address and password.');
+        if (!identifier || !password) {
+          showError('Please enter both your email or username and password.');
           return;
         }
 
@@ -117,12 +137,12 @@
         btnText.textContent = 'Verifying...';
         btnIcon.className = 'fa-solid fa-spinner fa-spin';
 
-        const res = await signIn(email, password);
+        const res = await signIn(identifier, password);
 
         if (res.success) {
           btnText.textContent = 'Success!';
           btnIcon.className = 'fa-solid fa-check';
-          handleAuthSuccess(res.profile?.role || 'resident');
+          handleAuthSuccess(res.profile);
         } else {
           submitBtn.disabled = false;
           btnText.textContent = 'Sign In';
@@ -131,7 +151,7 @@
         }
       });
 
-      // 3. Google Sign-In
+      // 4. Google Sign-In
       const googleBtn = document.getElementById('btn-google-login');
       googleBtn.addEventListener('click', async () => {
         hideError();
@@ -141,7 +161,7 @@
         const res = await signInWithGoogle();
 
         if (res.success) {
-          handleAuthSuccess(res.profile?.role || 'resident');
+          handleAuthSuccess(res.profile);
         } else if (res.redirecting) {
           // Browser is redirecting to Google Accounts
         } else {
@@ -153,20 +173,34 @@
         }
       });
 
-      // 4. Password Reset Trigger
+      // 5. Password Reset Trigger (supports email or username)
       const forgotBtn = document.getElementById('btn-forgot-password');
       forgotBtn.addEventListener('click', async () => {
-        const emailInput = document.getElementById('email');
-        const email = emailInput.value.trim();
-        if (!email || !email.includes('@')) {
-          showError('Please enter your email address in the field above to reset your password.');
-          emailInput.focus();
+        const identifierInput = document.getElementById('login-identifier') || document.getElementById('email');
+        const identifier = identifierInput ? identifierInput.value.trim() : '';
+        if (!identifier) {
+          showError('Please enter your email address or username in the field above to reset your password.');
+          if (identifierInput) identifierInput.focus();
           return;
         }
 
         forgotBtn.disabled = true;
         forgotBtn.textContent = 'Sending...';
-        const res = await sendPasswordReset(email);
+
+        let emailToReset = identifier;
+        if (!identifier.includes('@')) {
+          const resolvedEmail = await resolveEmailFromUsername(identifier);
+          if (resolvedEmail) {
+            emailToReset = resolvedEmail;
+          } else {
+            forgotBtn.disabled = false;
+            forgotBtn.textContent = 'Forgot password?';
+            showError('Could not find an account with that username. Please enter your email address.');
+            return;
+          }
+        }
+
+        const res = await sendPasswordReset(emailToReset);
         forgotBtn.disabled = false;
         forgotBtn.textContent = 'Forgot password?';
 
@@ -196,15 +230,23 @@
       if (box) box.style.display = 'none';
     }
 
-    function handleAuthSuccess(role) {
-      const params = new URLSearchParams(window.location.search);
-      const redirectTarget = params.get('redirect');
+    function handleAuthSuccess(profile) {
+      const role = profile?.role || 'resident';
+      const hasUsername = Boolean(profile && profile.username && profile.username.trim().length > 0);
 
       if (typeof showToast === 'function') {
         showToast('Login verified. Access granted.', 'success');
       }
 
       setTimeout(() => {
+        // If user lacks a unique username, direct to profile completion setup
+        if (!hasUsername) {
+          window.location.href = '/complete-profile.html';
+          return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const redirectTarget = params.get('redirect');
         if (redirectTarget && redirectTarget.startsWith('/') && !redirectTarget.includes('//')) {
           window.location.href = decodeURIComponent(redirectTarget);
         } else {

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete Profile — EcoPlastic</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/glisse.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header id="main-header" class="header"></header>
+
+  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-height) - 40px); padding: var(--space-4);">
+    <div class="card" style="width: 100%; max-width: 480px; padding: var(--space-8);">
+      <div style="margin-bottom: var(--space-6); text-align: center;">
+        <span class="material-stamp" style="margin-bottom: var(--space-2);"><i class="fa-solid fa-id-badge"></i> Profile Onboarding</span>
+        <h2 style="font-size: 1.5rem; margin-top: var(--space-2); margin-bottom: var(--space-1);">Choose Your Unique Username</h2>
+        <p style="font-size: 0.875rem; color: var(--text-muted);">Set your permanent handle on the EcoPlastic network and optionally create an app password for cross-device access.</p>
+      </div>
+
+      <!-- User Account Info Pill -->
+      <div id="account-info-pill" style="display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-hairline); border-radius: 12px; padding: 10px 14px; margin-bottom: var(--space-5); font-size: 13px;">
+        <div style="display: flex; align-items: center; gap: 9px; overflow: hidden;">
+          <i class="fa-solid fa-circle-user" style="font-size: 18px; color: var(--accent); flex-shrink: 0;"></i>
+          <span id="active-email-display" style="color: var(--text-main); font-weight: 500; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">Loading account...</span>
+        </div>
+        <span class="badge badge-success" style="font-size: 11px; text-transform: uppercase;">Authenticated</span>
+      </div>
+
+      <!-- Auth Error Notification Area -->
+      <div id="auth-error-box" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 12px; padding: 10px 14px; margin-bottom: var(--space-4); font-size: 13px; color: #FCA5A5; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="auth-error-text"></span>
+      </div>
+
+      <form id="complete-profile-form">
+        <!-- Username Field -->
+        <div class="form-group" style="margin-bottom: var(--space-4);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <label for="username" style="font-weight: 600;">Unique Username</label>
+            <span style="font-size: 11.5px; color: var(--text-muted);">3–20 characters</span>
+          </div>
+          <div style="position: relative; margin-top: 6px;">
+            <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; font-weight: 600; pointer-events: none;">@</span>
+            <input 
+              type="text" 
+              id="username" 
+              class="form-control" 
+              placeholder="eco_champion" 
+              required 
+              maxlength="20"
+              autocomplete="username" 
+              style="padding-left: 30px; padding-right: 40px; font-weight: 500;"
+            >
+            <span id="username-status-icon" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; display: flex; align-items: center; justify-content: center;"></span>
+          </div>
+          <div id="username-feedback" style="font-size: 12px; margin-top: 6px; min-height: 18px; display: flex; align-items: center; gap: 6px; color: var(--text-muted);">
+            <span>Lowercase letters, numbers, and underscores only.</span>
+          </div>
+        </div>
+
+        <!-- Optional App Password for Google/OAuth Users -->
+        <div class="form-group" style="margin-bottom: var(--space-5);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <label for="password" style="font-weight: 600;">App Password <span style="font-size: 11.5px; font-weight: 400; color: var(--text-muted);">(Optional / Recommended)</span></label>
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px; margin-bottom: 6px; line-height: 1.4;">
+            Allows you to log in with your email or username directly on any device without relying on Google popup.
+          </p>
+          <div style="position: relative;">
+            <input 
+              type="password" 
+              id="password" 
+              class="form-control" 
+              placeholder="•••••••• (Min. 6 characters)" 
+              minlength="6" 
+              autocomplete="new-password" 
+              style="padding-right: 42px;"
+            >
+            <button type="button" id="btn-toggle-password" aria-label="Show password" title="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: color 0.15s ease;">
+              <i class="fa-solid fa-eye" id="password-eye-icon"></i>
+            </button>
+          </div>
+          <div id="password-feedback" style="font-size: 11.5px; margin-top: 4px; color: var(--text-muted);">
+            Leave blank if you prefer Google-only authentication.
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="btn-complete-submit" class="btn btn-primary lg-button" data-variant="filled" style="width: 100%; height: 44px; font-weight: 600;" disabled>
+          <span id="btn-complete-text">Save & Finish Setup</span>
+          <i id="btn-complete-icon" class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i>
+        </button>
+      </form>
+
+      <!-- Account Switcher / Sign-Out Link -->
+      <div style="margin-top: var(--space-6); text-align: center; font-size: 0.875rem; border-top: 1px solid var(--border-hairline); padding-top: var(--space-4);">
+        <span class="text-muted">Signed into the wrong account?</span> 
+        <button type="button" id="btn-switch-account" style="background: transparent; border: none; color: var(--accent); font-weight: 500; cursor: pointer; font-family: var(--font-body); margin-left: 4px; text-decoration: underline;">
+          Log Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <!-- Core scripts -->
+  <script src="/js/glisse-bundle.js"></script>
+  <script src="/js/main.js"></script>
+  <script type="module" src="/js/auth-guard.js"></script>
+  <script type="module">
+    import { 
+      onAuthStateChanged, 
+      checkUsernameAvailable, 
+      validateUsernameFormat, 
+      completeUserProfile,
+      signOut
+    } from '/js/auth-service.js';
+    import { getRedirectForRole } from '/js/auth-guard.js';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('complete-profile-form');
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const submitBtn = document.getElementById('btn-complete-submit');
+      const btnText = document.getElementById('btn-complete-text');
+      const btnIcon = document.getElementById('btn-complete-icon');
+      const statusIcon = document.getElementById('username-status-icon');
+      const feedback = document.getElementById('username-feedback');
+      const emailDisplay = document.getElementById('active-email-display');
+      const switchAccountBtn = document.getElementById('btn-switch-account');
+
+      let currentUsernameValid = false;
+      let checkTimer = null;
+      let activeUser = null;
+      let activeProfile = null;
+
+      // 1. Observe Authentication State & Prepopulate Info
+      onAuthStateChanged((user, profile) => {
+        if (!user) {
+          // Guard will handle redirect to login
+          return;
+        }
+        activeUser = user;
+        activeProfile = profile;
+
+        if (emailDisplay) {
+          emailDisplay.textContent = user.email || user.displayName || 'Active Account';
+        }
+
+        // If user already has a username, route them cleanly to their dashboard
+        if (profile && profile.username && profile.username.trim().length > 0) {
+          window.location.replace(getRedirectForRole(profile.role || 'resident'));
+          return;
+        }
+
+        // Suggest a starting username from email or display name if available
+        if (!usernameInput.value) {
+          const suggested = (user.email ? user.email.split('@')[0] : (user.displayName || ''))
+            .toLowerCase()
+            .replace(/[^a-z0-9_]/g, '_')
+            .slice(0, 15);
+          if (suggested && suggested.length >= 3) {
+            usernameInput.value = suggested;
+            validateAndCheckUsername(suggested);
+          }
+        }
+      });
+
+      // 2. Show/Hide Password Toggle
+      const togglePasswordBtn = document.getElementById('btn-toggle-password');
+      const eyeIcon = document.getElementById('password-eye-icon');
+      if (togglePasswordBtn && passwordInput && eyeIcon) {
+        togglePasswordBtn.addEventListener('click', () => {
+          const isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          eyeIcon.className = isPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+          togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+          togglePasswordBtn.setAttribute('title', isPassword ? 'Hide password' : 'Show password');
+        });
+      }
+
+      // 3. Username Input Live Validation & Debounced Availability Check
+      usernameInput.addEventListener('input', (e) => {
+        // Enforce lowercase and remove invalid characters
+        let val = e.target.value.toLowerCase().replace(/@/g, '').replace(/[^a-z0-9_]/g, '');
+        e.target.value = val;
+
+        clearTimeout(checkTimer);
+        currentUsernameValid = false;
+        submitBtn.disabled = true;
+
+        if (!val) {
+          statusIcon.innerHTML = '';
+          feedback.innerHTML = '<span style="color: var(--text-muted);">Lowercase letters, numbers, and underscores only.</span>';
+          return;
+        }
+
+        if (val.length < 3) {
+          statusIcon.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="color: #F59E0B;"></i>';
+          feedback.innerHTML = '<span style="color: #F59E0B;">Must be at least 3 characters.</span>';
+          return;
+        }
+
+        if (val.length > 20) {
+          statusIcon.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #EF4444;"></i>';
+          feedback.innerHTML = '<span style="color: #EF4444;">Must not exceed 20 characters.</span>';
+          return;
+        }
+
+        // Show verifying state
+        statusIcon.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="color: var(--accent);"></i>';
+        feedback.innerHTML = '<span style="color: var(--text-muted);">Checking handle availability...</span>';
+
+        checkTimer = setTimeout(() => {
+          validateAndCheckUsername(val);
+        }, 300);
+      });
+
+      async function validateAndCheckUsername(val) {
+        const formatRes = validateUsernameFormat(val);
+        if (!formatRes.valid) {
+          statusIcon.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #EF4444;"></i>';
+          feedback.innerHTML = `<span style="color: #EF4444;">${formatRes.error}</span>`;
+          currentUsernameValid = false;
+          submitBtn.disabled = true;
+          return;
+        }
+
+        try {
+          const res = await checkUsernameAvailable(val);
+          if (res.available) {
+            statusIcon.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #34D399;"></i>';
+            feedback.innerHTML = `<span style="color: #34D399; font-weight: 500;">@${val} is available!</span>`;
+            currentUsernameValid = true;
+            checkFormValidity();
+          } else {
+            statusIcon.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #EF4444;"></i>';
+            feedback.innerHTML = `<span style="color: #EF4444;">${res.error || 'Username is already taken.'}</span>`;
+            currentUsernameValid = false;
+            submitBtn.disabled = true;
+          }
+        } catch (err) {
+          statusIcon.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="color: #F59E0B;"></i>';
+          feedback.innerHTML = `<span style="color: #F59E0B;">Error checking availability: ${err.message}</span>`;
+          currentUsernameValid = false;
+          submitBtn.disabled = true;
+        }
+      }
+
+      // Password input validation
+      passwordInput.addEventListener('input', () => {
+        checkFormValidity();
+      });
+
+      function checkFormValidity() {
+        const pwd = passwordInput.value;
+        const pwdFeedback = document.getElementById('password-feedback');
+
+        if (pwd.length > 0 && pwd.length < 6) {
+          if (pwdFeedback) {
+            pwdFeedback.innerHTML = '<span style="color: #EF4444;">Password must be at least 6 characters if provided.</span>';
+          }
+          submitBtn.disabled = true;
+          return;
+        } else {
+          if (pwdFeedback) {
+            pwdFeedback.innerHTML = '<span style="color: var(--text-muted);">Leave blank if you prefer Google-only authentication.</span>';
+          }
+        }
+
+        submitBtn.disabled = !currentUsernameValid;
+      }
+
+      // 4. Form Submission
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideError();
+
+        const username = usernameInput.value.trim().toLowerCase();
+        const password = passwordInput.value;
+
+        if (!currentUsernameValid) {
+          showError('Please enter a valid, available username before submitting.');
+          return;
+        }
+
+        if (password.length > 0 && password.length < 6) {
+          showError('Password must be at least 6 characters.');
+          return;
+        }
+
+        // Loading state
+        submitBtn.disabled = true;
+        btnText.textContent = 'Setting up handle...';
+        btnIcon.className = 'fa-solid fa-spinner fa-spin';
+
+        const res = await completeUserProfile(username, password || null);
+
+        if (res.success) {
+          btnText.textContent = 'Profile Complete!';
+          btnIcon.className = 'fa-solid fa-check';
+
+          if (res.passwordError) {
+            console.warn('[ProfileComplete] App password notice:', res.passwordError);
+          }
+
+          if (typeof showToast === 'function') {
+            showToast(`Welcome @${username}! Profile setup complete.`, 'success');
+          }
+
+          const targetRole = res.profile?.role || activeProfile?.role || 'resident';
+          setTimeout(() => {
+            window.location.replace(getRedirectForRole(targetRole));
+          }, 450);
+        } else {
+          submitBtn.disabled = false;
+          btnText.textContent = 'Save & Finish Setup';
+          btnIcon.className = 'fa-solid fa-arrow-right';
+          showError(res.error || 'Failed to complete profile.');
+        }
+      });
+
+      // 5. Account Switcher / Sign Out Handler
+      if (switchAccountBtn) {
+        switchAccountBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          switchAccountBtn.disabled = true;
+          if (typeof window.logout === 'function') {
+            await window.logout();
+          } else {
+            sessionStorage.setItem('ecoplastic_logging_out', 'true');
+            try {
+              await signOut();
+            } finally {
+              sessionStorage.removeItem('ecoplastic_logging_out');
+              window.location.replace('/login.html');
+            }
+          }
+        });
+      }
+    });
+
+    function showError(msg) {
+      const box = document.getElementById('auth-error-box');
+      const text = document.getElementById('auth-error-text');
+      if (box && text) {
+        text.textContent = msg;
+        box.style.display = 'flex';
+      }
+    }
+
+    function hideError() {
+      const box = document.getElementById('auth-error-box');
+      if (box) box.style.display = 'none';
+    }
+  </script>
+</body>
+</html>

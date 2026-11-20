@@ -59,7 +59,12 @@
 
         <div class="form-group">
           <label for="password">Password (minimum 6 characters)</label>
-          <input type="password" id="password" class="form-control" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+          <div style="position: relative; margin-top: 6px;">
+            <input type="password" id="password" class="form-control" placeholder="••••••••" required minlength="6" autocomplete="new-password" style="padding-right: 42px;">
+            <button type="button" id="btn-toggle-password" aria-label="Show password" title="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: color 0.15s ease;">
+              <i class="fa-solid fa-eye" id="password-eye-icon"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Glisse Liquid Glass Segmented Role Control -->
@@ -141,13 +146,27 @@
       // 1. Check for incoming Google redirect result
       const redirectRes = await checkRedirectResult();
       if (redirectRes && redirectRes.success) {
-        handleSignupSuccess(redirectRes.profile?.role || 'resident');
+        handleSignupSuccess(redirectRes.profile, 'resident');
         return;
       } else if (redirectRes && !redirectRes.success) {
         showError(redirectRes.error);
       }
 
-      // 2. Email / Password Registration Form
+      // 2. Show/Hide Password Toggle
+      const togglePasswordBtn = document.getElementById('btn-toggle-password');
+      const passwordInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('password-eye-icon');
+      if (togglePasswordBtn && passwordInput && eyeIcon) {
+        togglePasswordBtn.addEventListener('click', () => {
+          const isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          eyeIcon.className = isPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+          togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+          togglePasswordBtn.setAttribute('title', isPassword ? 'Hide password' : 'Show password');
+        });
+      }
+
+      // 3. Email / Password Registration Form
       const form = document.getElementById('signup-form');
       const submitBtn = document.getElementById('btn-signup-submit');
       const btnText = document.getElementById('btn-signup-text');
@@ -205,7 +224,7 @@
         if (res.success) {
           btnText.textContent = 'Registered!';
           btnIcon.className = 'fa-solid fa-check';
-          handleSignupSuccess(res.profile?.role || 'resident', requestedRole);
+          handleSignupSuccess(res.profile, requestedRole);
         } else {
           submitBtn.disabled = false;
           btnText.textContent = 'Complete Registration';
@@ -214,7 +233,7 @@
         }
       });
 
-      // 3. Google Sign-Up
+      // 4. Google Sign-Up
       const googleBtn = document.getElementById('btn-google-signup');
       googleBtn.addEventListener('click', async () => {
         hideError();
@@ -224,7 +243,7 @@
         const res = await signInWithGoogle();
 
         if (res.success) {
-          handleSignupSuccess(res.profile?.role || 'resident', 'resident');
+          handleSignupSuccess(res.profile, 'resident');
         } else if (res.redirecting) {
           // Browser is redirecting
         } else {
@@ -251,17 +270,24 @@
       if (box) box.style.display = 'none';
     }
 
-    function handleSignupSuccess(effectiveRole, requestedRole) {
+    function handleSignupSuccess(profile, requestedRole) {
+      const effectiveRole = profile?.role || 'resident';
+      const hasUsername = Boolean(profile && profile.username && profile.username.trim().length > 0);
+
       if (typeof showToast === 'function') {
         if (requestedRole && requestedRole !== 'resident') {
           showToast('Account created! Partner/Sponsor application submitted for review.', 'success');
         } else {
-          showToast('Account registered successfully. Directing to dashboard...', 'success');
+          showToast('Account registered successfully.', 'success');
         }
       }
 
       setTimeout(() => {
-        // Effective role is resident upon creation, so route to dashboard
+        // If user lacks a unique username, direct to profile completion setup
+        if (!hasUsername) {
+          window.location.href = '/complete-profile.html';
+          return;
+        }
         window.location.href = getRedirectForRole(effectiveRole);
       }, 500);
     }

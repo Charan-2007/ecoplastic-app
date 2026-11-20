@@ -12,6 +12,12 @@ import * as RewardsService from '/js/services/rewards-service.js';
 import * as EventsService from '/js/services/events-service.js';
 import * as AuditService from '/js/services/audit-service.js';
 import * as AdminService from '/js/services/admin-service.js';
+import {
+  saveDepositDraft,
+  enqueueDepositDraft,
+  savePickupDraft,
+  enqueuePickupDraft
+} from '/js/services/offline-store.js';
 
 // Expose services on window.EcoFirestore for direct component consumption
 window.EcoFirestore = {
@@ -216,8 +222,56 @@ export async function handleApiRequest(endpoint, options = {}) {
   // ==========================================
   if (endpoint === '/api/deposits' && method === 'POST') {
     if (!uid) return { status: 401, data: { success: false, message: 'Unauthenticated' } };
-    const res = await DepositsService.createDeposit({ userId: uid, userName: currentUser.displayName, ...body });
-    return { status: 201, data: res };
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const draft = await saveDepositDraft(uid, { ...body, status: 'QUEUED' });
+      await enqueueDepositDraft(draft.id);
+      return {
+        status: 201,
+        data: {
+          success: true,
+          isOfflineDraft: true,
+          deposit: {
+            _id: draft.id,
+            id: draft.id,
+            depositCode: 'OFFLINE-DRAFT',
+            plasticType: draft.plasticType,
+            weightKg: draft.estimatedWeightKg,
+            pointsEarned: Math.round(draft.estimatedWeightKg * 10),
+            status: 'queued_offline',
+            centerId: draft.centerId
+          },
+          message: 'Saved offline. Submission queued to sync upon reconnection.'
+        }
+      };
+    }
+    try {
+      const res = await DepositsService.createDeposit({ userId: uid, userName: currentUser.displayName, ...body });
+      return { status: 201, data: res };
+    } catch (netErr) {
+      if (!navigator.onLine || netErr.code === 'unavailable' || netErr.message?.includes('network')) {
+        const draft = await saveDepositDraft(uid, { ...body, status: 'QUEUED' });
+        await enqueueDepositDraft(draft.id);
+        return {
+          status: 201,
+          data: {
+            success: true,
+            isOfflineDraft: true,
+            deposit: {
+              _id: draft.id,
+              id: draft.id,
+              depositCode: 'OFFLINE-DRAFT',
+              plasticType: draft.plasticType,
+              weightKg: draft.estimatedWeightKg,
+              pointsEarned: Math.round(draft.estimatedWeightKg * 10),
+              status: 'queued_offline',
+              centerId: draft.centerId
+            },
+            message: 'Saved offline. Submission queued to sync upon reconnection.'
+          }
+        };
+      }
+      throw netErr;
+    }
   }
 
   if (endpoint.startsWith('/api/deposits/my-deposits')) {
@@ -274,8 +328,58 @@ export async function handleApiRequest(endpoint, options = {}) {
   // ==========================================
   if (endpoint === '/api/pickups' && method === 'POST') {
     if (!uid) return { status: 401, data: { success: false, message: 'Unauthenticated' } };
-    const res = await PickupsService.createPickupRequest({ userId: uid, userName: currentUser.displayName, ...body });
-    return { status: 201, data: res };
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const draft = await savePickupDraft(uid, { ...body, status: 'QUEUED' });
+      await enqueuePickupDraft(draft.id);
+      return {
+        status: 201,
+        data: {
+          success: true,
+          isOfflineDraft: true,
+          pickup: {
+            _id: draft.id,
+            id: draft.id,
+            plasticType: draft.plasticType,
+            weightKgEstimate: draft.weightKgEstimate,
+            pickupDate: draft.preferredDate,
+            address: draft.address,
+            contactNumber: draft.contactNumber,
+            notes: draft.notes,
+            status: 'queued_offline'
+          },
+          message: 'Saved offline. Doorstep pickup queued to sync upon reconnection.'
+        }
+      };
+    }
+    try {
+      const res = await PickupsService.createPickupRequest({ userId: uid, userName: currentUser.displayName, ...body });
+      return { status: 201, data: res };
+    } catch (netErr) {
+      if (!navigator.onLine || netErr.code === 'unavailable' || netErr.message?.includes('network')) {
+        const draft = await savePickupDraft(uid, { ...body, status: 'QUEUED' });
+        await enqueuePickupDraft(draft.id);
+        return {
+          status: 201,
+          data: {
+            success: true,
+            isOfflineDraft: true,
+            pickup: {
+              _id: draft.id,
+              id: draft.id,
+              plasticType: draft.plasticType,
+              weightKgEstimate: draft.weightKgEstimate,
+              pickupDate: draft.preferredDate,
+              address: draft.address,
+              contactNumber: draft.contactNumber,
+              notes: draft.notes,
+              status: 'queued_offline'
+            },
+            message: 'Saved offline. Doorstep pickup queued to sync upon reconnection.'
+          }
+        };
+      }
+      throw netErr;
+    }
   }
 
   if (endpoint.startsWith('/api/pickups/pending') && method === 'GET') {

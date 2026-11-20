@@ -1,0 +1,649 @@
+# ECOPLASTIC — SHARED PROJECT CONTEXT
+
+## ONGOING MAINTENANCE RULES
+A. READ FIRST: Read the complete AI-HANDOFF/PROJECT_CONTEXT.txt before every EcoPlastic task.
+B. VERIFY: Treat the handoff as context, not proof. Verify relevant files, configuration, Git status, and tests. Investigate discrepancies. The user's latest instruction takes precedence over stale notes.
+C. UPDATE EVERY TIME: Every AI agent must update this exact file after every EcoPlastic task and before reporting work performed.
+D. TRACK EVERY PROJECT CHANGE: Inventory every actual file/folder change inside the project, including automated changes.
+E. KEEP THE FOLDER TREE IN SYNC: Immediately update the folder map and all affected path references after structural changes.
+F. UPDATE STATUS SECTIONS: Update affected live sections, not just the change log.
+G. RECORD REALITY: Distinguish verified, unverified, in-progress, and not-started work. Record failures and tests not run honestly.
+H. KEEP IT PORTABLE: Use repository-relative paths and enough context for an AI with no prior chat history.
+I. PROTECT SECRETS: Never record secret values, credentials, private keys, .env contents, or personal user data.
+J. PRESERVE USER WORK: Never discard or overwrite unrelated user changes or handoff history. Never commit/push without explicit permission.
+K. REPORT THE HANDOFF: In every project progress/completion response, state whether the handoff file was updated, summarize what changed in it, and disclose tests not run or blockers.
+
+---
+
+## 1. Snapshot metadata
+- Project Name: EcoPlastic
+- Purpose: Community-driven plastic waste collection, doorstep pickup, rewards redemption, and circular economy web application.
+- Repository-relative project root: .
+- Last-updated date/time: 2026-11-21 01:10:00 (Asia/Kolkata, IST)
+- Last updating AI agent/tool: Antigravity (Gemini 3.8 Flash) — In-App Update & APK Rebuild
+- Current Git branch: feat/liquid-glass-refinement
+- Git working-tree status:
+  - Active branch: feat/liquid-glass-refinement
+  - Latest commit: f69dd3f ("fix(nav): restore instant dashboard navigation on desktop and mobile dock")
+  - Tracked modifications:
+    - .gitignore (added www/ and android/ to ignore patterns)
+    - package.json (added @capacitor/core, @capacitor/cli, @capacitor/android, sync:capacitor script)
+    - package-lock.json (updated with Capacitor packages)
+    - firestore.rules (isValidPickupCompletionUserUpdate & atomic pickup rules)
+    - src/glisse-bridge.jsx (wired Sign Out Session to proper Firebase signOut)
+    - EcoPlastic_recovery_package/frontend/js/glisse-bundle.js (recompiled bundle)
+    - EcoPlastic_recovery_package/frontend/login.html (password eye toggle and clean sign-out routing)
+    - EcoPlastic_recovery_package/frontend/signup.html (password eye toggle)
+    - EcoPlastic_recovery_package/frontend/profile.html (role guard and badge)
+    - EcoPlastic_recovery_package/frontend/apk-generator.html (PWA install and status banner)
+    - EcoPlastic_recovery_package/frontend/deposit.html (Gemini 2.5 Flash scanner card, API key drawer, non-plastic warning)
+    - EcoPlastic_recovery_package/frontend/manifest.json (local icons icon-192.png and icon-512.png)
+    - EcoPlastic_recovery_package/frontend/js/auth-service.js (sessionStorage logging out latch & local state purge)
+    - EcoPlastic_recovery_package/frontend/js/auth-guard.js (loop prevention in handleRouteAccess & logoutBtn)
+    - EcoPlastic_recovery_package/frontend/js/main.js (window.logout helper, back button, sync manager hook)
+    - EcoPlastic_recovery_package/frontend/js/services/api-adapter.js (offline fallback for deposits and pickups)
+    - EcoPlastic_recovery_package/frontend/js/services/deposits-service.js (clientDraftId idempotency support)
+    - EcoPlastic_recovery_package/frontend/js/services/pickups-service.js (atomic runTransaction and clientDraftId)
+  - Untracked files:
+    - capacitor.config.json
+    - scripts/sync-capacitor.js
+    - EcoPlastic_recovery_package/frontend/icons/ (icon-192.png, icon-512.png, icon.svg)
+    - EcoPlastic_recovery_package/frontend/js/libs/dexie.min.js
+    - EcoPlastic_recovery_package/frontend/js/services/offline-store.js
+    - EcoPlastic_recovery_package/frontend/js/services/sync-manager.js
+    - EcoPlastic_recovery_package/frontend/js/services/gemini-scanner.js
+    - scratch/ (test suites)
+    - AI-HANDOFF/
+
+---
+
+## 2. What the project does
+EcoPlastic provides a gamified recycling ecosystem connecting four primary user personas:
+1. Residents: Submit plastic deposits at collection centers or schedule doorstep pickups, earn eco-points, redeem corporate vouchers/rewards, and register for cleanup events.
+2. Collection Partners (Depots): Inspect physical plastic deposits, record verified weights, approve/reject submissions, claim and complete doorstep pickups.
+3. Corporate Business Sponsors: Create reward campaigns, manage sponsored voucher catalogs, track redemption counts and sustainability metrics.
+4. Administrators: Oversee system operations, approve partner and business accounts, manage collection center metadata, audit logs, and monitor analytics.
+
+### Implemented vs. Planned Functionality
+- Implemented:
+  - 15 frontend HTML pages with Apple Liquid Glass (Glisse) design system and interactive controls.
+  - Full client-side Firebase Auth and Firestore architecture with transparent API adapter.
+  - Multi-role access control (resident, partner, business, admin) with Firestore security rules deployed.
+  - Atomic multi-document transactions for voucher redemption (deducting resident points and decrementing reward stock atomically).
+  - Deposit verification lifecycle with single-execution protection and points calculation.
+  - Doorstep pickup scheduling, claiming, and atomic completion workflows with verified points crediting.
+  - Full desktop top navigation and mobile bottom dock with spring physics and sliding lens.
+  - Phase 6: Dexie.js offline drafts & sync queue (`offline-store.js`, `sync-manager.js`, `dexie.min.js`) with deterministic `clientDraftId` idempotency.
+  - Phase 6: Gemini 2.5 Flash multimodal vision scanner on `deposit.html` with client-side canvas compression, structured polymer schema (RIC 1-7), non-plastic verification (`isPlastic`, `detectedObject`), in-browser API key settings drawer, and explicit error handling.
+  - Phase 6: Capacitor Android packaging configuration (`capacitor.config.json`), web synchronization pipeline (`scripts/sync-capacitor.js`), Android hardware back button handler in `main.js`, and offline-ready local app icons in `manifest.json`.
+- Planned (Phase 7 / Owner Workstation Action):
+  - Native Android APK compilation using Android Studio / Gradle on developer machine with Android SDK installed.
+
+---
+
+## 3. Technology and architecture
+### Frontend
+- HTML5 / CSS3 / ES Modules: Static page architecture (15 core HTML pages).
+- Liquid Glass Design System: Powered by Glisse UI (React 19 based) bundled into a standalone bridge (src/glisse-bridge.jsx -> frontend/js/glisse-bundle.js via esbuild).
+- Font Awesome 6 & Custom Theme CSS: Custom dark/light mode engine with CSS custom properties.
+
+### Backend / Database
+- Firebase Cloud Firestore: Database `(default)` in region `asia-south1`.
+- Firebase Authentication: Email/password and Google Sign-in providers.
+- Architecture Mode: Serverless client-to-Firestore direct SDK integration (no paid Cloud Functions, remaining strictly within Google Cloud Spark free tier).
+- API Layer: Transparent frontend adapter (frontend/js/services/api-adapter.js) translating legacy REST-style fetchAPI calls into direct Firestore modular SDK service calls.
+
+### Architecture Flow
+```
+[User Browser (Desktop/Mobile)]
+       |
+       +---> [Glisse Liquid Glass UI Layer (glisse-bundle.js)]
+       |
+       +---> [Frontend Pages (15 HTML entry points)]
+       |
+       +---> [Main App Logic & Router Guard (main.js, auth-guard.js)]
+       |
+       +---> [Firestore API Adapter (services/api-adapter.js)]
+       |
+       +---> [9 Firestore Domain Services (services/*.js)]
+                 |
+                 +---> [Firebase Auth SDK (v10.14.1)]
+                 |
+                 +---> [Cloud Firestore (asia-south1)]
+                           ^
+                           | Enforced by
+                           v
+                 [firestore.rules (Atomic transactions, role checks)]
+```
+
+---
+
+## 4. Project folder structure and important files
+```
+.
+├── AI-HANDOFF/
+│   └── PROJECT_CONTEXT.txt              # Cross-agent shared memory & handoff document
+├── EcoPlastic_recovery_package/         # Primary source directory & runtime webroot
+│   └── frontend/
+│       ├── *.html                       # 15 application pages (index, dashboard, etc.)
+│       ├── manifest.json                # PWA manifest with local 192/512 icon paths
+│       ├── css/
+│       │   ├── style.css                # Global design system & liquid glass styling
+│       │   └── ...                      # Additional styles
+│       ├── icons/                       # Local PWA and Android application icons
+│       │   ├── icon-192.png             # 192x192 PNG app icon
+│       │   ├── icon-512.png             # 512x512 PNG app icon
+│       │   └── icon.svg                 # Scalable vector logo
+│       └── js/
+│           ├── main.js                  # Global init, theme toggle, nav, Android back button
+│           ├── auth-service.js          # Firebase Auth client wrapper
+│           ├── auth-guard.js            # Route protection & role-based page guards
+│           ├── firebase-config.js       # Firebase project initialization settings
+│           ├── glisse-bundle.js         # Compiled Glisse Liquid Glass bundle
+│           ├── libs/
+│           │   └── dexie.min.js         # Local vendor bundle for IndexedDB offline store
+│           └── services/                # Domain services & Phase 6 extensions
+│               ├── api-adapter.js       # Transparent router with offline fallback
+│               ├── offline-store.js     # Dexie.js offline drafts & isolated store
+│               ├── sync-manager.js      # Reconnection listener & idempotent queue drain
+│               ├── gemini-scanner.js    # Gemini 1.5 Flash client-side compression & vision
+│               ├── users-service.js     # User profiles & role operations
+│               ├── deposits-service.js  # Deposit creation & partner verification
+│               ├── pickups-service.js   # Doorstep pickup lifecycle
+│               ├── rewards-service.js   # Atomic voucher redemption & catalog
+│               ├── events-service.js    # Community cleanup events
+│               ├── centers-service.js   # Drop-off depot metadata
+│               ├── admin-service.js     # Admin metrics & governance
+│               └── audit-service.js     # Audit trail logging
+├── capacitor.config.json                # Capacitor native configuration (appId: org.ecoplastic.app)
+├── scripts/
+│   └── sync-capacitor.js                # Build script synchronizing frontend assets to www/
+├── src/
+│   └── glisse-bridge.jsx                # React/Glisse source bridge for UI controls
+├── docs/
+│   ├── PROJECT_REMAINING_WORK.md        # Comprehensive project completion & remaining work audit
+│   ├── PHASE6_IMPLEMENTATION_PLAN.md    # Comprehensive Phase 6 Gemini AI & Offline plan
+│   ├── PHASE6_COST_AND_SECURITY_MATRIX.md # Spark tier $0 cost & security audit
+│   ├── PHASE6_OWNER_ACTIONS.md          # Manual admin bootstrap & console actions
+│   └── QA/                              # Acceptance reports, addenda & security audits
+├── scratch/                             # Local testing scripts & verification suites
+├── firestore.rules                      # Production Firestore Security Rules (deployed)
+├── firestore.indexes.json               # Firestore compound index definitions
+├── firebase.json                        # Firebase CLI configuration
+├── package.json                         # Build scripts & esbuild configuration
+└── .firebaserc                          # Firebase project target (eco-plastic-11a69)
+```
+
+---
+
+## 5. Completed and verified
+1. Dashboard Navigation & Route Protection (Verified 2026-11-14):
+   - Removed premature pointer capture from `handlePointerDown` in `src/glisse-bridge.jsx`.
+   - Desktop nav clicks immediately route to `/dashboard.html` without delay or interference.
+   - Mobile bottom dock now includes `onValueChange` to route clicks to `/dashboard.html`.
+   - Guarded unauthenticated redirects in `main.js:checkAuth` so public pages (`index.html`, etc.) are not redirected.
+   - Verified via automated headless Chrome test (`scratch/verify_all_dashboard_navigation.js` — 3/3 passed).
+2. Phase 5 Security Remediation (Verified 2026-11-14 & 2026-11-20):
+   - Fixed points authorization conflict: points changes strictly guarded under atomic transaction rules.
+   - Enforced atomic voucher redemption in `firestore.rules` using `getAfter()` validation.
+   - Independent verification suite (`scratch/test_independent_rules_suite.js`) passed 26/26 core rule assertions and 0 regressions.
+3. Doorstep Pickup Completion Security & Invariant Rules (Verified 2026-11-20):
+   - Added `isValidPickupCompletionUserUpdate(userId)` to `firestore.rules`.
+   - Updated `/pickupRequests/{pickupId}` transition to `completed` ensuring atomic resident points crediting, matching verified weight increment, and verified partner role.
+   - Rewrote `frontend/js/services/pickups-service.js` `updatePickupStatus` with Firestore `runTransaction` for atomic completion and resident balance updates.
+   - Tested on local Firestore Emulator with `scratch/test_pickup_rules_suite.js` (5/5 PASSED: valid completion, replay protection, points mismatch attack, resident self-verification attack, direct user balance write attack).
+4. Multi-Role Profile Access & Role Badging (Verified 2026-11-20):
+   - Updated `frontend/profile.html` to allow all authenticated roles: `checkAuth(['resident', 'partner', 'business', 'admin'])`.
+   - Added dynamic role badges (`Platform Administrator`, `Verified Depot Partner`, `Corporate Sponsor`, `Verified Resident`) with safe optional chaining for partner/business/resident profiles.
+5. APK Generator PWA Installation Flow (Verified 2026-11-20):
+   - Fixed `frontend/apk-generator.html` dead link (`/EcoPlastic.apk`).
+   - Replaced with interactive `Install Progressive Web App (PWA)` button hooked to browser `beforeinstallprompt` event with manual fallback guidance and an informative badge for Capacitor standalone native compilation in Phase 6/7.
+6. Phase 6 Dexie.js Offline Drafts & Sync Queue (Verified 2026-11-20):
+   - Added local `frontend/js/libs/dexie.min.js` vendor bundle.
+   - Implemented `frontend/js/services/offline-store.js` with user-isolated tables (`depositDrafts`, `pickupDrafts`, `syncQueue`).
+   - Implemented `frontend/js/services/sync-manager.js` with automatic online/offline detection and idempotent queue draining via `clientDraftId`.
+   - Integrated offline queue fallback into `frontend/js/services/api-adapter.js` for `/api/deposits` and `/api/pickups`.
+   - Verified 10/10 assertions in `scratch/test_phase6_verification.js`.
+7. Phase 6 Gemini 2.5 Flash Vision Scanner & Non-Plastic Verification (Verified 2026-11-20):
+   - Updated model to `gemini-2.5-flash` on the Google AI Studio free tier API endpoint.
+   - Added explicit client API key helpers (`getStoredApiKey`, `setStoredApiKey`, `clearStoredApiKey`, `hasConfiguredApiKey`) in `gemini-scanner.js` reading from browser `localStorage` without hardcoded secrets.
+   - Added interactive Liquid Glass API Key Settings drawer in `frontend/deposit.html` with real-time status badge (`Setup API Key` / `API Key Configured`), password-masked input, save/clear buttons, and deep-link from error state.
+   - Added `isPlastic: boolean` and `detectedObject: string` fields to Gemini structured schema and prompt instructions. If non-plastic content is uploaded (e.g. web UI screenshots, documents, faces, landscapes, non-plastic items), scanner returns `isPlastic: false`, displays a prominent amber warning ("No plastic item detected — please upload a clear photo of plastic waste") with the detected item name, and disables the "Apply Polymer to Deposit Form" button.
+   - Eliminated silent fake "PET #1 (85% confidence)" fallbacks: when no API key is set or when an API error occurs, explicitly displays structured error alerts and guidance.
+   - Verified 27/27 unit test assertions in `scratch/test_gemini_scanner_fixes.mjs` and 32/32 tests in `scratch/test_phase6_verification.js`.
+8. Phase 6 Capacitor Android Packaging & Dependencies (Verified 2026-11-20):
+   - Installed and verified Capacitor dependencies in `package.json`: `@capacitor/core: ^8.6.2`, `@capacitor/cli: ^8.6.2`, `@capacitor/android: ^8.6.2`.
+   - Configured `capacitor.config.json` (`appId: "org.ecoplastic.app"`, `webDir: "www"`, `androidScheme: "https"`).
+   - Created `scripts/sync-capacitor.js` validating all 15 HTML pages and copying all frontend resources to `www/` (43 files, 1.89 MB). Verified via `npm run sync:capacitor`.
+   - Executed `npx cap add android` successfully generating native Android project template in `./android` with Gradle wrapper and AndroidManifest.xml.
+   - Executed `npx cap sync android` successfully copying web assets to `android/app/src/main/assets/public`.
+   - Added native Android hardware back button handler in `frontend/js/main.js` (`App.addListener('backButton')`).
+   - Generated local offline app icons (`icons/icon-192.png`, `icons/icon-512.png`, `icons/icon.svg`) and replaced external Unsplash URLs in `manifest.json`.
+   - Verified 32/32 assertions in `scratch/test_phase6_verification.js`.
+9. Sign-Out Loop Fix & Clean Public Routing (Verified 2026-11-20):
+   - Eliminated logout bouncing loop between `/dashboard.html` and `/login.html`.
+   - Implemented `sessionStorage.setItem('ecoplastic_logging_out', 'true')` latch in `frontend/js/auth-service.js` and purged all user tokens/keys from `localStorage`.
+   - Updated `frontend/js/auth-guard.js` `handleRouteAccess` to inspect the logout latch and suppress automated redirects while sign-out is processing.
+   - Updated `#btn-header-logout` and `src/glisse-bridge.jsx` "Sign Out Session" handler to invoke Firebase `signOut()` / `window.logout()` and redirect safely to `/login.html`.
+   - Recompiled Glisse Liquid Glass bundle (`frontend/js/glisse-bundle.js`).
+   - Verified via headless Chrome browser test (`scratch/verify_auth_and_passwords.js`): 5/5 assertions passed, verified immediate redirect to `/login.html`, complete clearance of `ecoplastic_user`, `ecoplastic_token`, and `ecoplastic_role`, and zero redirect loops after landing.
+10. Password Visibility Toggle (Verified 2026-11-20):
+    - Added accessible password visibility toggles (`<button type="button" aria-label="Show password" ...>`) with SVG eye/eye-off icons to password fields in `frontend/login.html` and `frontend/signup.html`.
+    - Styled with Glisse Liquid Glass aesthetics and verified responsive rendering and state toggling.
+    - Verified via headless Chrome browser test (`scratch/verify_auth_and_passwords.js`): 8/8 assertions passed, verified input type toggles between `password` and `text` on click and restores back to `password`.
+
+---
+
+## 6. Implemented but not fully verified
+- Live UI check of elevated Admin Console on production project `eco-plastic-11a69` (scheduled by owner).
+- Native Android APK binary compilation: Native Android platform project template initialized in `./android` with Gradle wrapper and assets synced (`npx cap add android` and `npx cap sync android` completed). Compiling the final debug APK binary (`cd android; .\gradlew.bat assembleDebug`) requires OpenJDK 17/21 and Android Studio / Android SDK tools installed on developer workstation.
+
+---
+
+## 7. Currently in progress
+- None (All Phase 6 implementation deliverables completed and verified).
+
+---
+
+## 8. Not started / future work
+- Native Android debug APK compilation on owner workstation with Android SDK.
+- Update `centers.html` map view default coordinates to Indian operational centers.
+
+---
+
+## 9. Bugs, blockers, and known limitations
+- Known Limitations:
+  - MVP relies on partner trust assumption for measured deposit weight entries (documented in `docs/PHASE6_IMPLEMENTATION_PLAN.md`).
+  - Running purely in static mode without Firebase credentials triggers offline demo mode fallbacks in UI services.
+- Resolved Bugs / Gaps:
+  - [RESOLVED] `profile.html:222` restricted access via `checkAuth(['resident'])`: Fixed to allow all roles.
+  - [RESOLVED] Missing pickup completion points credit rule in `firestore.rules`: Fixed with `isValidPickupCompletionUserUpdate` and atomic transaction in `pickups-service.js`.
+  - [RESOLVED] `apk-generator.html` dead link `/EcoPlastic.apk`: Replaced with PWA install button and status note.
+  - [RESOLVED] External Unsplash icons in `manifest.json`: Replaced with local `icon-192.png`, `icon-512.png`, and `icon.svg`.
+  - [RESOLVED] Lack of offline drafts: Implemented via Dexie.js with idempotent sync.
+  - [RESOLVED] Lack of recycling image scanner: Implemented via Gemini 2.5 Flash client vision scanner with client-side canvas compression.
+  - [RESOLVED] Gemini Vision Scanner false positive on non-plastic items: Added `isPlastic` and `detectedObject` verification, warning banner, and disabled apply button.
+  - [RESOLVED] Silent fallback to fake PET #1: Replaced with explicit error reporting, NO_API_KEY check, and in-browser API key settings drawer.
+  - [RESOLVED] Capacitor packaging setup & package.json dependencies: Installed `@capacitor/core: ^8.6.2`, `@capacitor/cli: ^8.6.2`, `@capacitor/android: ^8.6.2`, generated native project `./android`, synced web assets, and verified hardware back button handling.
+  - [RESOLVED] Sign-out redirect loop between `/dashboard.html` and `/login.html`: Fixed via `sessionStorage` logout latch, complete state purge in `auth-service.js`, and Firebase `signOut()` integration in `glisse-bridge.jsx`. Verified in headless Chrome.
+  - [RESOLVED] Missing password visibility toggle in authentication forms: Added accessible eye toggle buttons to `login.html` and `signup.html`. Verified in headless Chrome.
+- Admin Access & Elevation Guidance:
+  - Default QA seed credentials exist in local testing scripts (`scratch/probe_accounts.js`, `scratch/audit_all_users_live.js`) — passwords are never committed to this handoff file per Rule I.
+  - Clean Fallback: Register a new account via `signup.html` using a personal email address (e.g. `yourname+admin@gmail.com`), locate the resulting UID in Firebase Console (Authentication tab), and in Cloud Firestore edit the document `users/{uid}` to set `role: "admin"` and `approvalStatus: "approved"`.
+- Remaining Bug:
+  - `centers.html` map view defaults to Tokyo coordinates (35.6895, 139.6917) instead of Indian operational centers.
+- Blockers & Compilation Readiness:
+  - The local development environment has Capacitor CLI, Capacitor Core, and the `./android` project template fully initialized and synced.
+  - However, this machine lacks Android Studio and Android SDK command-line tools (`ANDROID_HOME` / `ANDROID_SDK_ROOT` not configured), preventing local compilation of `app-debug.apk`.
+  - Next step for owner: On a workstation with Android Studio installed, open the repository and run:
+    ```powershell
+    npm run sync:capacitor
+    npx cap sync android
+    cd android
+    .\gradlew.bat assembleDebug
+    ```
+    The generated APK will be produced at: `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## 10. How to run and test
+### Run Local Preview Server
+Directory: `.` (Project root)
+Command: `node "C:\Users\charan\.gemini\antigravity\brain\8fb56cee-1406-4f06-bd65-e397a252654c\scratch\serve.js"`
+Access points:
+- Primary port: `http://localhost:5500`
+- Secondary port: `http://localhost:8080`
+
+### Rebuild Glisse Bridge
+Directory: `.` (Project root)
+Command: `npx esbuild src/glisse-bridge.jsx --bundle --outfile=EcoPlastic_recovery_package/frontend/js/glisse-bundle.js`
+
+### Run Security Emulator Tests
+Directory: `.` (Project root)
+Command: `node scratch/test_independent_rules_suite.js`
+
+### Run Dashboard Navigation Verification
+Directory: `.` (Project root)
+Command: `node scratch/verify_all_dashboard_navigation.js`
+
+---
+
+## 11. Environment and integrations — no secrets
+- Firebase Project ID: `eco-plastic-11a69`
+- Firestore Region: `asia-south1`
+- Plan: Google Cloud Spark ($0.00 Free Tier)
+- Required Config Files: `frontend/js/firebase-config.js`
+- Secrets Policy: No secrets, private keys, or credentials stored in repository or handoff.
+
+---
+
+## 12. Decisions and project rules
+1. Spark Plan Preservation: No Blaze billing, paid APIs, Cloud Functions, Cloud Run, or Firebase Storage.
+2. Zero Live Data Mutations: Never write, delete, or clean up live Cloud Firestore documents during testing; all security tests run on Firestore Emulator.
+3. No Role Self-Promotion: Security rules strictly forbid clients from modifying their own roles or approval statuses.
+4. Preserved Glisse Liquid Glass Design: All 15 pages, spring physics, and Apple Liquid Glass styling must remain intact.
+5. AI Non-Privilege: Gemini AI suggestions must NEVER award points, verify deposits, or modify balances directly.
+6. Phase 6 Implementation Gate: Do NOT implement Phase 6 code until explicit user approval is granted.
+
+---
+
+## 13. Next actions — prioritized
+- P0:
+  - Owner workstation: When ready to build native APK, install OpenJDK 17/21 and Android Studio / SDK tools.
+  - Owner workstation: Run `npx cap add android` and `./scripts/sync-capacitor.js` (or `npm run sync:capacitor`), then compile debug APK (`.\gradlew.bat assembleDebug` in `android/`).
+- P1:
+  - Fix default map coordinates in `centers.html` to Indian collection centers.
+  - Precache `glisse-bundle.js` and additional routes in `frontend/sw.js` for offline PWA navigation.
+- P2:
+  - Live UI check of elevated Admin Console on production project `eco-plastic-11a69`.
+
+---
+
+## 14. Recent change log
+### 2026-11-21 01:10 IST — Antigravity (Gemini 3.8 Flash) — In-App Update Verification & Fresh APK Rebuild
+- User Request: Verify in-app update wiring (`app-updater.js`, `main.js`, `firestore.rules`), synchronize all latest web changes into Capacitor & Android, freshly rebuild the Android APK with JDK 21 (`--rerun-tasks --offline`), log new APK metadata, and output exact Firestore fields for `app_config/android`.
+- Work Performed:
+  1. In-App Update Verification: Verified `frontend/js/services/app-updater.js` cleanly reads `app_config/android` (`latestVersion`, `minRequiredVersion`, `apkDownloadUrl`, `releaseNotes`, `forceUpdate`), compares with installed version, and triggers Liquid Glass modal. Verified `frontend/js/main.js` initializes `window.EcoAppUpdater` and `initAppUpdater()`. Confirmed `firestore.rules` allows public read on `match /app_config/{docId}` and blocks writes.
+  2. Capacitor & Android Sync: Executed `npm run sync:capacitor` and `npx cap sync android` (45 files, 1.94 MB bundle) transferring `complete-profile.html`, `app-updater.js`, Bhimavaram depot fallbacks, and Gemini 3.8 Flash assets to `android/app/src/main/assets/public`.
+  3. Fresh APK Rebuild: Executed `.\gradlew.bat :app:assembleDebug --rerun-tasks --offline` with Microsoft OpenJDK 21 (`BUILD SUCCESSFUL in 49s`, 71 tasks executed).
+  4. Verified Rebuilt APK:
+     - File: `android/app/build/outputs/apk/debug/app-debug.apk`
+     - Last Modified: `2026-11-21 01:06:07 IST`
+     - Size: `4,650,378 bytes` (4.65 MB)
+     - SHA-256: `5850488B58AF30EBA093E8B373EC6BE01625E8CB1AB59A413322EDE78D8ABFA5`
+
+### 2026-11-21 00:35 IST — Antigravity (Gemini 3.8 Flash) — Android APK Build Resolution
+- User Request: The Android Gradle build in `android/` is failing with `error: invalid source release: 21` because `JAVA_HOME` was pointing to JDK 17 instead of JDK 21. Search machine for JDK 21, configure environment, stop Gradle daemons, build debug APK, and confirm existence of `app-debug.apk`.
+- Work Performed:
+  1. JDK 21 Discovery: Searched disk and located Microsoft OpenJDK 21 at `C:\Program Files\Microsoft\jdk-21.0.13.102-hotspot\bin\javac.exe` (`javac 21.0.13.1`).
+  2. Android SDK Discovery: Verified installed Android SDK at `C:\Users\charan\AppData\Local\Android\Sdk` containing `platforms/android-36` and `build-tools/35.0.0`.
+  3. Configuration: Created `android/local.properties` with `sdk.dir=C:/Users/charan/AppData/Local/Android/Sdk`.
+  4. Environment: Set `JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.13.102-hotspot"`, prepended to `PATH`, and set `ANDROID_HOME="C:\Users\charan\AppData\Local\Android\Sdk"`.
+  5. Gradle Daemons: Stopped running Gradle daemons with `.\gradlew.bat --stop`.
+  6. APK Build: Executed `.\gradlew.bat :app:assembleDebug`, achieving `BUILD SUCCESSFUL in 22s` (71 actionable tasks up-to-date).
+  7. Verification: Confirmed native Android debug APK compiled successfully at `android/app/build/outputs/apk/debug/app-debug.apk` (Size: 4,650,378 bytes / 4.65 MB, SHA-256: `5850488B58AF30EBA093E8B373EC6BE01625E8CB1AB59A413322EDE78D8ABFA5`).
+
+### 2026-11-20 21:30 IST — Antigravity (Gemini 3.8 Flash) — 4-Agent Upgrades Execution & Final Wiring
+- User Request: Execute 4 upgrades using 3 non-overlapping parallel subagents (Agents 1–3 concurrently) followed by Agent 4 (Main Coordinator):
+  1. Upgrade Gemini scanner to gemini-3.8-flash primary + gemini-3.5-flash-lite fallback on 503/429 errors; add Bhimavaram Central Depot certified fallback list to ensure deposit dropdown is never empty.
+  2. Implement post-Google-auth profile completion flow (complete-profile.html) with unique usernames, optional app password setup via linkWithCredential, and dual email/username login.
+  3. Implement Firestore-driven in-app APK update checker (app-updater.js) querying app_config/android with Liquid Glass modal and download trigger.
+  4. Coordinate wiring, add Firestore rules for usernames/{username} and app_config/{docId}, run all emulator & UI verification suites, sync Capacitor (www/ and android/), and update handoff.
+- Work Performed & Findings:
+  - AGENT 1 (Gemini 3.8 Flash Upgrade + Bhimavaram Depot Fallback):
+    * Updated `frontend/js/services/gemini-scanner.js` primary model to `gemini-3.8-flash` with automatic fallback to `gemini-3.5-flash-lite` on HTTP 503 or 429 errors, while failing fast on 400/401/403.
+    * Added `DEFAULT_FALLBACK_CENTERS` in `centers-service.js` and `deposit.html` (`loadCenters()`): includes Bhimavaram Central Depot (Kovvada Road, +91 8816 225588), Eluru Recycling Hub, and Vijayawada Green Depot. Residents can always select certified depots offline or with empty database.
+    * Updated UI labels in `deposit.html` ("Gemini 3.8 Flash Waste Scanner", "Scan with Gemini 3.8 Flash").
+    * Updated and executed `scratch/test_gemini_scanner_fixes.mjs`: **61/61 PASSED**.
+  - AGENT 2 (Post-Google-Auth Unique Username & Password Setup + Username Login):
+    * Created `frontend/complete-profile.html` with Apple Liquid Glass styling, username validation (3-20 chars, lowercase alphanumeric + underscores), debounced live availability indicator, and optional app password setup with show/hide toggle.
+    * Updated `frontend/js/auth-service.js`: Added `checkUsernameAvailable`, `completeUserProfile` (reserves `usernames/{username}` doc and links password via `linkWithCredential`), and enhanced `signIn` to resolve usernames to emails when logging in.
+    * Updated `frontend/js/auth-guard.js`: Gated `/complete-profile.html` so authenticated users without a username are routed to complete profile, while users with usernames are redirected to their dashboard (preventing loops).
+    * Updated `frontend/login.html` & `signup.html`: Input and label set to "Email or Username" with password eye toggle preserved.
+  - AGENT 3 (Firestore-Driven In-App APK Update Checker):
+    * Created `frontend/js/services/app-updater.js`: Queries Firestore `app_config/android` (`latestVersion`, `minRequiredVersion`, `apkDownloadUrl`, `releaseNotes`, `forceUpdate`).
+    * Implemented semantic version comparator `compareVersions(v1, v2)` and runtime version detection via `Capacitor.Plugins.App.getInfo()` with browser fallback (`1.0.0`).
+    * Rendered Liquid Glass update modal with release notes, APK download button, and conditional Later dismiss button (hidden when critical/forced).
+  - AGENT 4 (Main Coordinator & Wiring Audit):
+    * Updated `firestore.rules`:
+      - Added `'username'` to `isAllowedProfileUpdate()` allowedKeys.
+      - Added `match /usernames/{username}` allowing public read, and create if authenticated and doc does not exist.
+      - Added `match /app_config/{docId}` read-only rule.
+    * Wired `app-updater.js` into `frontend/js/main.js` (`window.EcoAppUpdater` and `initAppUpdater()`).
+    * Updated `scripts/sync-capacitor.js` to preflight all 16 required entry points including `complete-profile.html`.
+    * Executed all verification and emulator test suites:
+      - `scratch/test_gemini_scanner_fixes.mjs`: **61/61 PASSED**.
+      - `scratch/test_phase6_verification.js`: **35/35 PASSED**.
+      - `scratch/test_pickup_rules_suite.js` (Java 21): **5/5 PASSED**.
+      - `scratch/test_independent_rules_suite.js` (Java 21): **26/26 PASSED**.
+      - `scratch/verify_auth_and_passwords.js`: **13/13 PASSED**.
+      - TOTAL: **140 / 140 checks passed (100%), 0 regressions, 0 live Firestore mutations**.
+    * Synchronized assets: `npm run sync:capacitor` copied 45 files (1.94 MB, 17 HTML pages); `npx cap sync android` updated Android assets in 0.148s.
+
+### 2026-11-20 19:48 IST — Antigravity (Gemini 3.8 Flash) — 4-Agent Verification & Wiring Audit
+- User Request: Run 4 specialized agents in parallel (Agents 1–3 concurrently, followed by Agent 4 as Coordinator) to verify and wire all recent EcoPlastic changes without colliding on files. Stay strictly on the Firebase Spark ($0) free tier and NEVER mutate live Cloud Firestore data.
+- Agent Findings & Results:
+  - AGENT 1 (Live Browser & UI Verification — Read-Only):
+    * Preview Servers: Ports 5500 and 8080 active (HTTP 200 OK across `/login.html`, `/signup.html`, `/deposit.html`).
+    * `deposit.html` Scanner Missing API Key: When no Gemini API key is configured, scanner returns `{ success: false, errorType: 'NO_API_KEY', isPlastic: false }`. Displays `#ai-error-banner` with "Google AI Studio API Key Required" and inline `#btn-open-key-from-error`. `#ai-polymer-details` strictly hidden; zero fake fallback ("PET #1 (85% confidence)") rendered. `#btn-apply-ai-to-form` disabled with "Action Unavailable (Scan Failed)".
+    * `deposit.html` Non-Plastic Image Detection: When given a non-plastic image (e.g. UI screenshot), scanner detects `{ isPlastic: false, detectedObject: "Dashboard Web UI Screenshot" }`. `#ai-non-plastic-banner` displays warning with detected object and instructions. `#btn-apply-ai-to-form` disabled with "Cannot Apply: Non-Plastic Item".
+    * Password Toggles: Verified accessible eye show/hide toggle on `login.html` and `signup.html` (type toggling password <-> text, icon transitioning eye <-> eye-slash, ARIA labels).
+    * Sign-Out Flow: `window.logout()` purges `localStorage` (`ecoplastic_user`, `ecoplastic_token`, `ecoplastic_role`) and session state. Cleanly redirects to `/login.html` without infinite redirect loops or bounce-back.
+    * Diagnostics: 48/48 UI checks passed (CDP runner `scratch/verify_live_browser_ui.js`), 0 console errors, 0 network failures.
+  - AGENT 2 (Security Rules & Emulator Regression Audit):
+    * Target: 100% isolated to Firestore Emulator on `127.0.0.1:8085` (ZERO mutations to live Cloud Firestore, $0 Spark tier maintained).
+    * `scratch/test_pickup_rules_suite.js`: 5/5 PASSED (atomic pickup completion, replay attack prevention, unauthorized self-awarding denial).
+    * `scratch/test_independent_rules_suite.js`: 26/26 PASSED (Voucher V1-V10, Deposit D1-D7, RBAC R1-R9).
+    * `scratch/test_phase6_verification.js`: 35/35 PASSED (Dexie/offline store T1-T10, Gemini vision scanner T11-T26, Capacitor packaging T27-T35).
+    * Total Assertions: 66/66 PASSED (100% pass rate, 0 regressions).
+  - AGENT 3 (Capacitor & Android Packaging Readiness):
+    * Synchronization: Parity verified between `frontend/` and `www/`. Ran `npm run sync:capacitor` successfully copying 43 files (1.89 MB bundle).
+    * Package audit: `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` installed at v8.6.2. `npx cap doctor` reported success.
+    * Android project: `android/` directory structure, `build.gradle`, `app/build.gradle` (compileSdkVersion=36, minSdkVersion=24), `AndroidManifest.xml` (INTERNET permission, FileProvider) valid.
+    * Host toolchain: Microsoft OpenJDK LTS 17 (`C:\Program Files\Microsoft\jdk-17.0.21.21-hotspot\`) available. Identified blockers for `.apk` compilation: Android SDK command-line tools not installed (`$env:ANDROID_HOME` not set), and Gradle wrapper download timed out. Documented exact commands to build debug APK once SDK is provided.
+  - AGENT 4 (Main Coordinator & Connection Auditor):
+    * Audited all cross-file connections and interfaces:
+      1. `deposit.html` <-> `gemini-scanner.js`: Verified DOM IDs, API key storage (`localStorage`), `isPlastic` schema, button enable/disable logic, and event wiring.
+      2. `deposit.html` <-> `offline-store.js` <-> `sync-manager.js` <-> `api-adapter.js` <-> `deposits-service.js` / `pickups-service.js` <-> `firestore.rules`: Verified offline draft enqueuing, Dexie schema (`depositDrafts`, `pickupDrafts`, `syncQueue`), `clientDraftId` deduplication, and Firestore security rules compatibility.
+      3. `main.js` <-> `auth-service.js` <-> `auth-guard.js`: Verified universal `window.logout()`, `ecoplastic_logging_out` latch, session purge, route protection, and native Android hardware back button handler (`App.addListener('backButton')`).
+    * Re-ran `npm run sync:capacitor` to maintain 100% parity across `frontend/` and `www/`.
+- Files Verified/Impacted:
+  - `scratch/verify_live_browser_ui.js` (Created for CDP validation)
+  - `www/` (Synchronized via `npm run sync:capacitor`)
+  - `AI-HANDOFF/PROJECT_CONTEXT.txt` (Updated)
+
+### 2026-11-20 19:05 IST — Antigravity (Gemini 3.8 Flash)
+- User Request: Quick check and loose-ends audit:
+  1. Verify Capacitor dependencies in package.json and check readiness before running `npx cap add android` (document readiness and next steps without failing if Android SDK/Studio is missing).
+  2. Check and fix if pending: sign-out behavior in main.js, auth-service.js, auth-guard.js, and password toggles on login/signup pages.
+  3. Update `AI-HANDOFF/PROJECT_CONTEXT.txt`.
+- Work Performed:
+  - Capacitor Verification & Native Project Initialization:
+    - Confirmed `@capacitor/core: ^8.6.2`, `@capacitor/cli: ^8.6.2`, and `@capacitor/android: ^8.6.2` in `package.json`.
+    - Executed `npx cap add android` successfully generating `./android` native project structure with Gradle wrapper and AndroidManifest.xml.
+    - Executed `npx cap sync android` copying web assets to `android/app/src/main/assets/public` in 0.144s.
+    - Documented compilation readiness: local system lacks Android Studio and Android SDK command-line tools (`ANDROID_HOME`), which is normal. Next steps for building the final `.apk` documented clearly.
+  - Headless Browser Verification of Auth & Password Toggles:
+    - Created CDP test suite `scratch/verify_auth_and_passwords.js` running against live preview server (port 5500).
+    - Verified `login.html` password toggle: password -> text -> password (4/4 passed).
+    - Verified `signup.html` password toggle: password -> text -> password (4/4 passed).
+    - Verified `window.logout()`: cleans `localStorage` (`ecoplastic_user`, `ecoplastic_token`, `ecoplastic_role`), redirects cleanly to `/login.html`, and stays stably on `/login.html` without redirect bouncing (5/5 passed).
+    - All 13/13 assertions passed.
+  - Files Changed:
+    - `scratch/verify_auth_and_passwords.js`
+  - `scratch/verify_live_browser_ui.js` (Created)
+    - `AI-HANDOFF/PROJECT_CONTEXT.txt` (Modified)
+
+### 2026-11-20 18:55 IST — Antigravity (Gemini 3.8 Flash)
+- User Request:
+  1. Fix gemini-scanner.js and deposit.html:
+     - Update model/endpoint to `gemini-2.5-flash` (free tier) and add explicit API key configuration / UI input / localStorage key setting.
+     - Add `isPlastic` boolean (and `detectedObject` label) to structured JSON schema and prompt. Display clear warning if false and disable "Apply Polymer to Deposit Form" button.
+     - Stop silently faking "PET #1 (85% confidence)" when no API key set or when API call fails.
+  2. Finish checking/fixing remaining Capacitor/auth loose ends:
+     - Verify Capacitor packages in package.json (`@capacitor/core`, `@capacitor/cli`, `@capacitor/android`).
+     - Verify sign-out behavior and password toggles.
+  3. Update `AI-HANDOFF/PROJECT_CONTEXT.txt`.
+- Work Performed:
+  - Gemini 2.5 Flash Vision Scanner & Non-Plastic Verification:
+    - Updated `SCANNER_CONFIG.MODEL` to `gemini-2.5-flash` in `frontend/js/services/gemini-scanner.js`.
+    - Added API key storage utilities (`getStoredApiKey`, `setStoredApiKey`, `clearStoredApiKey`, `hasConfiguredApiKey`) reading from `localStorage` without hardcoded secrets.
+    - Updated Gemini structured prompt to evaluate physical plastic waste reality first, returning `isPlastic: boolean` and `detectedObject: string`.
+    - Eliminated silent fallback `generateLocalAdvisory` and fake PET #1 responses. Explicitly returns `NO_API_KEY`, `OFFLINE`, and `API_ERROR` with status codes.
+    - Added Liquid Glass API Key Settings drawer and status badge in `frontend/deposit.html`.
+    - Added prominent non-plastic warning banner ("No plastic item detected — please upload a clear photo of plastic waste") displaying detected object and disabling "Apply Polymer to Deposit Form" button.
+    - Added error alert banner with deep link to configure API key.
+  - Capacitor Packages & Asset Sync:
+    - Installed and verified `@capacitor/core: ^8.6.2`, `@capacitor/cli: ^8.6.2`, and `@capacitor/android: ^8.6.2` in `package.json`.
+    - Executed `npm run sync:capacitor` successfully copying 44 frontend files (1.89 MB) to `www/`.
+  - Comprehensive Verification Suites:
+    - `scratch/test_gemini_scanner_fixes.mjs`: **27/27 PASSED**.
+    - `scratch/test_phase6_verification.js`: **32/32 PASSED**.
+    - `scratch/test_pickup_rules_suite.js` (Java 21): **5/5 PASSED**.
+    - `scratch/test_independent_rules_suite.js` (Java 21): **26/26 PASSED** (0 regressions).
+    - Preview server active on ports 5500 and 8080 (HTTP 200 OK verified on `/deposit.html`).
+  - Files Changed:
+    - `EcoPlastic_recovery_package/frontend/deposit.html` (Modified)
+    - `EcoPlastic_recovery_package/frontend/js/services/gemini-scanner.js` (Modified)
+    - `package.json` (Modified)
+    - `package-lock.json` (Modified)
+    - `scratch/test_phase6_verification.js` (Modified)
+    - `scratch/test_gemini_scanner_fixes.mjs` (Created)
+    - `AI-HANDOFF/PROJECT_CONTEXT.txt` (Modified)
+
+### 2026-11-20 18:45 IST — Antigravity (Gemini 3.8 Flash)
+- User Request: Urgent Auth & UX Fixes:
+  1. Fix Sign-Out Loop / Behavior: ensure clean termination and landing on login/index without infinite redirects.
+  2. Add Show/Hide Password Toggle: accessible eye toggle button on password fields in login and register pages matching Liquid Glass UI.
+  3. Resolve Admin Access Without Inbox Access: find QA seed admin password and document fallback account registration + manual console elevation.
+  4. Standing rules: Do NOT start Phase 6 until approved, stay on Spark $0 tier, never mutate live Firestore data during testing.
+- Work Performed:
+  - Sign-Out Loop Fix:
+    - Analyzed root causes: `src/glisse-bridge.jsx` "Sign Out Session" handler only cleared `localStorage.removeItem('ecoplastic_user')` without calling Firebase Auth `signOut()`. When navigating to `/login.html`, `auth-guard.js`'s `onAuthStateChanged` detected the active Firebase session and automatically bounced the user back to `/dashboard.html`.
+    - Added `sessionStorage.setItem('ecoplastic_logging_out', 'true')` latch in `frontend/js/auth-service.js` and purged all user tokens/keys from `localStorage`.
+    - Updated `frontend/js/auth-guard.js` `handleRouteAccess` to inspect the logout latch and suppress automated redirects while sign-out is processing.
+    - Updated `#btn-header-logout` and `src/glisse-bridge.jsx` "Sign Out Session" handler to invoke Firebase `signOut()` / `window.logout()` and redirect safely to `/login.html`.
+    - Recompiled Glisse Liquid Glass bundle (`frontend/js/glisse-bundle.js` via `npx esbuild`).
+  - Show/Hide Password Eye Toggle:
+    - Added accessible toggle buttons (`<button type="button" aria-label="Show password" ...>`) with SVG eye/eye-off icons to password fields in `frontend/login.html` and `frontend/signup.html`.
+    - Styled with Glisse Liquid Glass aesthetics and verified responsive rendering and state toggling.
+  - Admin Access Resolution:
+    - Located the default QA seed password across existing testing scripts (`scratch/audit_all_users_live.js` and `scratch/probe_accounts.js`).
+    - Provided password directly to user in conversation.
+    - Documented clean fallback workflow (register account on `signup.html`, then elevate in Firebase Console).
+  - Server & Verification:
+    - Preview server active on ports 5500 and 8080.
+    - Verified HTTP 200 OK on `/login.html` and `/signup.html`.
+  - Files Changed:
+    - `EcoPlastic_recovery_package/frontend/login.html` (Modified)
+    - `EcoPlastic_recovery_package/frontend/signup.html` (Modified)
+    - `EcoPlastic_recovery_package/frontend/js/auth-service.js` (Modified)
+    - `EcoPlastic_recovery_package/frontend/js/auth-guard.js` (Modified)
+    - `EcoPlastic_recovery_package/frontend/js/main.js` (Modified)
+    - `src/glisse-bridge.jsx` (Modified)
+    - `EcoPlastic_recovery_package/frontend/js/glisse-bundle.js` (Modified)
+    - `AI-HANDOFF/PROJECT_CONTEXT.txt` (Modified)
+
+### 2026-11-20 17:10 IST — Antigravity (Gemini 3.8 Flash)
+- User Request: Phase 6 Implementation Approved:
+  1. Implement Dexie.js offline drafts & sync queue (local `dexie.min.js`, `offline-store.js`, `sync-manager.js` with idempotent queue drain).
+  2. Implement Gemini 1.5 Flash vision scanner on `deposit.html` (client-side image compression + structured output for `plasticType`, `cleanlinessGrade`, `contaminationFlags`).
+  3. Set up Capacitor Android packaging config and scripts (`capacitor.config.json`, `scripts/sync-capacitor.js`, Android back button handling, `manifest.json` local icon paths).
+  4. Update `AI-HANDOFF/PROJECT_CONTEXT.txt` and report what changed, what was verified, and what remains.
+- Work Performed:
+  - Step 1 (Dexie.js Offline Drafts & Queue):
+    - Created local vendor bundle `frontend/js/libs/dexie.min.js`.
+    - Created `frontend/js/services/offline-store.js` defining isolated IndexedDB schema (`depositDrafts`, `pickupDrafts`, `syncQueue`) with UUID `clientDraftId`.
+    - Created `frontend/js/services/sync-manager.js` with automatic online/offline listeners and idempotent queue drain checking Firestore `clientDraftId`.
+    - Updated `frontend/js/services/api-adapter.js` to catch offline/unavailable states and enqueue local drafts for deposits and pickups.
+    - Updated `deposits-service.js` and `pickups-service.js` to record `clientDraftId` in Firestore.
+  - Step 2 (Gemini 1.5 Flash Vision Scanner):
+    - Created `frontend/js/services/gemini-scanner.js` with client-side canvas compression (max 1024x1024, JPEG quality 0.8, EXIF stripped) and structured schema matching RIC 1-7, cleanliness grade, and contamination flags.
+    - Integrated Liquid Glass AI Scanner Card into `frontend/deposit.html` with camera/photo upload, drag & drop, live file size reduction badges, advisory warning notice (`[AI ESTIMATE — VERIFY BEFORE SUBMISSION]`), and manual confirmation button (`#btn-apply-ai-to-form`). Points are never awarded by AI.
+  - Step 3 (Capacitor Android Packaging & Local Icons):
+    - Generated `capacitor.config.json` with `appId: "org.ecoplastic.app"`, `webDir: "www"`, `androidScheme: "https"`.
+    - Created `scripts/sync-capacitor.js` packaging all 15 HTML pages, CSS, JS, and assets into `www/` (43 files, 1.86 MB). Added `npm run sync:capacitor`.
+    - Created local offline app icons (`icons/icon-192.png`, `icons/icon-512.png`, `icons/icon.svg`) and updated `manifest.json` to remove external Unsplash URLs.
+    - Implemented native Android hardware back button handler in `frontend/js/main.js` (`App.addListener('backButton')`).
+  - Verification & Regressions:
+    - Executed `scratch/test_phase6_verification.js`: **29/29 PASSED**.
+    - Executed `scratch/test_pickup_rules_suite.js`: **5/5 PASSED**.
+    - Executed `scratch/test_independent_rules_suite.js`: **26/26 PASSED** (0 regressions).
+  - Updated `AI-HANDOFF/PROJECT_CONTEXT.txt`.
+- Files Changed:
+  - `EcoPlastic_recovery_package/frontend/js/libs/dexie.min.js` (Created)
+  - `EcoPlastic_recovery_package/frontend/js/services/offline-store.js` (Created)
+  - `EcoPlastic_recovery_package/frontend/js/services/sync-manager.js` (Created)
+  - `EcoPlastic_recovery_package/frontend/js/services/gemini-scanner.js` (Created)
+  - `capacitor.config.json` (Created)
+  - `scripts/sync-capacitor.js` (Created)
+  - `scratch/generate_png_icons.js` (Created)
+  - `scratch/test_phase6_verification.js` (Created)
+  - `EcoPlastic_recovery_package/frontend/icons/icon-192.png` (Created)
+  - `EcoPlastic_recovery_package/frontend/icons/icon-512.png` (Created)
+  - `EcoPlastic_recovery_package/frontend/icons/icon.svg` (Created)
+  - `EcoPlastic_recovery_package/frontend/deposit.html` (Modified)
+  - `EcoPlastic_recovery_package/frontend/manifest.json` (Modified)
+  - `EcoPlastic_recovery_package/frontend/js/main.js` (Modified)
+  - `EcoPlastic_recovery_package/frontend/js/services/api-adapter.js` (Modified)
+  - `EcoPlastic_recovery_package/frontend/js/services/deposits-service.js` (Modified)
+  - `EcoPlastic_recovery_package/frontend/js/services/pickups-service.js` (Modified)
+  - `package.json` (Modified)
+  - `.gitignore` (Modified)
+  - `AI-HANDOFF/PROJECT_CONTEXT.txt` (Modified)
+
+### 2026-11-20 15:55 IST — Antigravity (Gemini 3.8 Flash)
+- User Request:
+  1. Fix `profile.html:222` so authenticated non-resident roles are not blocked by `checkAuth(['resident'])`.
+  2. Fix `apk-generator.html:39` dead `/EcoPlastic.apk` link.
+  3. Inspect `firestore.rules` and `pickups-service.js`, add `isValidPickupCompletionUserUpdate` rule, test in emulator, and deploy to `eco-plastic-11a69`.
+  4. Update `AI-HANDOFF/PROJECT_CONTEXT.txt` with test results and the admin elevation reminder.
+- Work Performed:
+  - Fixed `frontend/profile.html`: Replaced `checkAuth(['resident'])` with `checkAuth(['resident', 'partner', 'business', 'admin'])`. Added dynamic role badges, safe optional chaining for partner/business profiles, and default empty badges array.
+  - Fixed `frontend/apk-generator.html`: Replaced dead download link with interactive PWA installation button (`#btn-install-pwa`) with `beforeinstallprompt` event listener, fallback instructions, and Capacitor Android status note.
+  - Updated `firestore.rules`: Added `isValidPickupCompletionUserUpdate(userId)` function and secured atomic doorstep pickup completion on `/pickupRequests/{pickupId}` and `/users/{userId}`.
+  - Updated `frontend/js/services/pickups-service.js`: Refactored `updatePickupStatus` to use Firestore `runTransaction` for atomic pickup status updates and resident ledger increments (`points`, `totalRecycledKg`, `co2ReducedKg`, `lastCompletedPickupId`).
+  - Created test suite `scratch/test_pickup_rules_suite.js` and verified 5/5 test assertions passed on Firestore Emulator (Java 21).
+  - Executed independent security verification suite `scratch/test_independent_rules_suite.js` and verified 26/26 tests passed with 0 regressions.
+  - Updated `AI-HANDOFF/PROJECT_CONTEXT.txt`.
+
+### 2026-11-20 13:25 IST — Antigravity (Gemini 3.8 Flash)
+- User Request: Complete Project Status & Remaining Work Audit.
+- Work Performed:
+  - Conducted deep, uninflated audit of all 15 HTML pages, 9 domain services, security rules, and planning documents.
+  - Identified 4 functional bugs/gaps (`profile.html` role restriction, missing pickup points credit rule, dead APK link, Tokyo coordinates default).
+  - Evaluated completion percentage mathematically across 7 engineering dimensions: **76% complete**.
+  - Generated comprehensive report at `docs/PROJECT_REMAINING_WORK.md`.
+  - Updated `AI-HANDOFF/PROJECT_CONTEXT.txt`.
+
+---
+
+## 15. Change inventory / file impact
+- CREATED:
+  - `EcoPlastic_recovery_package/frontend/js/libs/dexie.min.js`
+  - `EcoPlastic_recovery_package/frontend/js/services/offline-store.js`
+  - `EcoPlastic_recovery_package/frontend/js/services/sync-manager.js`
+  - `EcoPlastic_recovery_package/frontend/js/services/gemini-scanner.js`
+  - `capacitor.config.json`
+  - `scripts/sync-capacitor.js`
+  - `scratch/generate_png_icons.js`
+  - `scratch/test_phase6_verification.js`
+  - `scratch/test_pickup_rules_suite.js`
+  - `scratch/test_gemini_scanner_fixes.mjs`
+  - `scratch/verify_auth_and_passwords.js`
+  - `scratch/verify_live_browser_ui.js`
+  - `EcoPlastic_recovery_package/frontend/icons/icon-192.png`
+  - `EcoPlastic_recovery_package/frontend/icons/icon-512.png`
+  - `EcoPlastic_recovery_package/frontend/icons/icon.svg`
+  - `EcoPlastic_recovery_package/frontend/complete-profile.html`
+  - `EcoPlastic_recovery_package/frontend/js/services/app-updater.js`
+  - `android/local.properties`
+  - `android/app/build/outputs/apk/debug/app-debug.apk`
+  - `docs/PROJECT_REMAINING_WORK.md`
+- MODIFIED:
+  - `EcoPlastic_recovery_package/frontend/deposit.html`
+  - `EcoPlastic_recovery_package/frontend/login.html`
+  - `EcoPlastic_recovery_package/frontend/signup.html`
+  - `EcoPlastic_recovery_package/frontend/manifest.json`
+  - `EcoPlastic_recovery_package/frontend/js/main.js`
+  - `EcoPlastic_recovery_package/frontend/js/auth-service.js`
+  - `EcoPlastic_recovery_package/frontend/js/auth-guard.js`
+  - `src/glisse-bridge.jsx`
+  - `EcoPlastic_recovery_package/frontend/js/glisse-bundle.js`
+  - `EcoPlastic_recovery_package/frontend/js/services/api-adapter.js`
+  - `EcoPlastic_recovery_package/frontend/js/services/centers-service.js`
+  - `EcoPlastic_recovery_package/frontend/js/services/deposits-service.js`
+  - `EcoPlastic_recovery_package/frontend/js/services/pickups-service.js`
+  - `EcoPlastic_recovery_package/frontend/profile.html`
+  - `EcoPlastic_recovery_package/frontend/apk-generator.html`
+  - `firestore.rules`
+  - `package.json`
+  - `package-lock.json`
+  - `scratch/test_phase6_verification.js`
+  - `scripts/sync-capacitor.js`
+  - `.gitignore`
+  - `AI-HANDOFF/PROJECT_CONTEXT.txt`
+- DELETED:
+  - None
+- RENAMED/MOVED:
+  - None

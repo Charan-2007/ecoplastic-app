@@ -26,6 +26,20 @@ if (typeof window !== 'undefined') {
   }).catch(err => {
     console.warn('[Main] Firestore API adapter deferred:', err.message);
   });
+  window.ecoSyncReady = import('/js/services/sync-manager.js').then(module => {
+    module.initSyncManager();
+    window.EcoSyncManager = module;
+  }).catch(err => {
+    console.warn('[Main] Offline SyncManager deferred:', err.message);
+  });
+  window.ecoAppUpdaterReady = import('/js/services/app-updater.js').then(module => {
+    window.EcoAppUpdater = module;
+    if (typeof module.initAppUpdater === 'function') {
+      module.initAppUpdater();
+    }
+  }).catch(err => {
+    console.warn('[Main] App updater deferred:', err.message);
+  });
 }
 
 // API & Authentication Helpers
@@ -109,6 +123,10 @@ async function fetchAPI(endpoint, options = {}) {
 }
 
 async function checkAuth(allowedRoles = []) {
+  if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('ecoplastic_logging_out') === 'true') {
+    return null;
+  }
+
   if (window.ecoAuthReady) {
     try {
       await window.ecoAuthReady;
@@ -162,6 +180,9 @@ async function checkAuth(allowedRoles = []) {
     } else {
       // Unauthenticated state in Firebase
       if (allowedRoles.length > 0) {
+        if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('ecoplastic_logging_out') === 'true') {
+          return null;
+        }
         const isAuthPage = window.location.pathname.includes('login.html') || window.location.pathname.includes('signup.html');
         if (!isAuthPage) {
           const target = encodeURIComponent(window.location.pathname + window.location.search);
@@ -174,6 +195,34 @@ async function checkAuth(allowedRoles = []) {
 
   return null;
 }
+
+// Universal Global Sign-Out Helper (prevents redirect loops and lands cleanly on login.html)
+window.logout = async function() {
+  if (typeof sessionStorage !== 'undefined') {
+    sessionStorage.setItem('ecoplastic_logging_out', 'true');
+  }
+  try {
+    if (window.EcoAuth && typeof window.EcoAuth.signOut === 'function') {
+      await window.EcoAuth.signOut();
+    } else {
+      const authMod = await import('/js/auth-service.js');
+      await authMod.signOut();
+    }
+  } catch (err) {
+    console.warn('[Main] Universal logout error:', err);
+  } finally {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('ecoplastic_user');
+      localStorage.removeItem('ecoplastic_token');
+      localStorage.removeItem('ecoplastic_role');
+      localStorage.removeItem('ecoplastic_activity_history');
+    }
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem('ecoplastic_logging_out');
+    }
+    window.location.replace('/login.html');
+  }
+};
 
 async function logClientAction(action) {
   const localHistory = JSON.parse(localStorage.getItem('ecoplastic_activity_history')) || [];
@@ -387,6 +436,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
   injectNavigation();
   initPageGlisseComponents();
+  initAndroidBackButton();
   
   const authUser = await checkAuth();
   if (authUser) {
@@ -421,6 +471,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 });
+
+// Native Android Hardware Back Button Handling for Capacitor
+function initAndroidBackButton() {
+  if (typeof window === 'undefined') return;
+
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+    try {
+      const App = window.Capacitor.Plugins?.App;
+      if (App && typeof App.addListener === 'function') {
+        App.addListener('backButton', ({ canGoBack }) => {
+          const path = window.location.pathname;
+          const isHome = path === '/' || path.endsWith('/index.html') || path.endsWith('/dashboard.html');
+          if (isHome) {
+            App.exitApp();
+          } else if (canGoBack) {
+            window.history.back();
+          } else {
+            window.location.href = '/dashboard.html';
+          }
+        });
+        console.info('[Android] Hardware back button listener attached');
+      }
+    } catch (e) {
+      console.warn('[Android] Back button handler failed to bind:', e.message);
+    }
+  }
+}
 
 // Theme Switcher
 function initTheme() {

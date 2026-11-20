@@ -2,7 +2,8 @@
  * EcoPlastic — Route Protection & Auth Guard Subsystem
  * 
  * Enforces page access rules, role-based page routing, session persistence checks,
- * pending partner/business application banners, and offline status indicators.
+ * profile completion verification (username gating), pending partner/business application banners,
+ * and offline status indicators.
  */
 
 import { onAuthStateChanged, signOut } from '/js/auth-service.js';
@@ -41,12 +42,52 @@ export function initAuthGuard() {
  * Evaluates route access rules
  */
 function handleRouteAccess(currentPath, user, profile) {
+  // If actively logging out, suppress automated route redirection
+  if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('ecoplastic_logging_out') === 'true') {
+    return;
+  }
+
   const isAuthPage = PUBLIC_AUTH_PAGES.some(p => currentPath.endsWith(p));
   const isProtectedPage = PROTECTED_PAGES.some(p => currentPath.endsWith(p));
   const isAdminPage = ADMIN_ONLY_PAGES.some(p => currentPath.endsWith(p));
+  const isCompleteProfilePage = currentPath.endsWith('/complete-profile.html');
 
-  // If on login/signup but already authenticated -> redirect to appropriate dashboard
+  // Case 1: On /complete-profile.html
+  if (isCompleteProfilePage) {
+    // Unauthenticated visitors must log in first
+    if (!user) {
+      window.location.replace('/login.html');
+      return;
+    }
+    // Authenticated users who ALREADY have a username should go to their role dashboard
+    const hasUsername = Boolean(profile && profile.username && profile.username.trim().length > 0);
+    if (hasUsername) {
+      const role = profile ? profile.role : 'resident';
+      window.location.replace(getRedirectForRole(role));
+      return;
+    }
+    // Authenticated user lacking username: allowed to stay and complete profile setup
+    return;
+  }
+
+  // Case 2: Authenticated user lacking a unique username -> must complete profile
+  if (user) {
+    const hasUsername = Boolean(profile && profile.username && profile.username.trim().length > 0);
+    if (!hasUsername) {
+      if (isProtectedPage || isAuthPage) {
+        window.location.replace('/complete-profile.html');
+        return;
+      }
+    }
+  }
+
+  // Case 3: On login/signup but already authenticated
   if (isAuthPage && user) {
+    const hasUsername = Boolean(profile && profile.username && profile.username.trim().length > 0);
+    if (!hasUsername) {
+      window.location.replace('/complete-profile.html');
+      return;
+    }
     const role = profile ? profile.role : 'resident';
     const redirectUrl = getRedirectForRole(role);
     if (!currentPath.endsWith(redirectUrl)) {
@@ -55,14 +96,14 @@ function handleRouteAccess(currentPath, user, profile) {
     return;
   }
 
-  // If on protected page but unauthenticated -> redirect to login
+  // Case 4: On protected page but unauthenticated -> redirect to login
   if (isProtectedPage && !user) {
     const target = encodeURIComponent(window.location.pathname + window.location.search);
     window.location.replace(`/login.html?redirect=${target}`);
     return;
   }
 
-  // If on admin page but role is not admin -> redirect to resident dashboard
+  // Case 5: On admin page but role is not admin -> redirect to resident dashboard
   if (isAdminPage && user) {
     const role = profile ? profile.role : 'resident';
     if (role !== 'admin') {
@@ -72,7 +113,7 @@ function handleRouteAccess(currentPath, user, profile) {
     }
   }
 
-  // If user has a pending partner/business application -> show pending banner
+  // Case 6: If user has a pending partner/business application -> show pending banner
   if (user && profile && profile.approvalStatus === 'pending') {
     renderPendingApprovalBanner(profile.requestedRole);
   }
@@ -199,11 +240,11 @@ function updateHeaderAuthUI(user, profile) {
   }
 
   if (user) {
-    const name = profile?.displayName || user.displayName || user.email.split('@')[0];
+    const handle = profile?.username ? `@${profile.username}` : (profile?.displayName || user.displayName || user.email.split('@')[0]);
     const roleBadge = profile?.role === 'admin' ? '<span class="badge badge-success" style="font-size: 10px; margin-left: 4px;">ADMIN</span>' : '';
     authContainer.innerHTML = `
       <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, 0.85);">${name}${roleBadge}</span>
+        <span style="font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, 0.85);">${handle}${roleBadge}</span>
         <button id="btn-header-logout" class="btn btn-secondary lg-button" style="padding: 4px 10px; font-size: 11px; height: 28px; border-radius: 9999px;">
           <i class="fa-solid fa-arrow-right-from-bracket"></i>
           <span>Log Out</span>
@@ -213,14 +254,31 @@ function updateHeaderAuthUI(user, profile) {
 
     const logoutBtn = document.getElementById('btn-header-logout');
     if (logoutBtn) {
-      logoutBtn.addEventListener('click', async () => {
-        await signOut();
-        window.location.href = '/login.html';
-      });
+      logoutBtn.onclick = async (e) => {
+        e.preventDefault();
+        logoutBtn.disabled = true;
+        if (typeof window.logout === 'function') {
+          await window.logout();
+        } else {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem('ecoplastic_logging_out', 'true');
+          }
+          try {
+            await signOut();
+          } catch (err) {
+            console.warn('[AuthGuard] signOut error:', err);
+          } finally {
+            if (typeof sessionStorage !== 'undefined') {
+              sessionStorage.removeItem('ecoplastic_logging_out');
+            }
+            window.location.replace('/login.html');
+          }
+        }
+      };
     }
   } else {
     // If on public page and unauthenticated
-    if (!window.location.pathname.endsWith('login.html') && !window.location.pathname.endsWith('signup.html')) {
+    if (!window.location.pathname.endsWith('login.html') && !window.location.pathname.endsWith('signup.html') && !window.location.pathname.endsWith('complete-profile.html')) {
       authContainer.innerHTML = `
         <a href="/login.html" class="btn btn-primary lg-button" style="padding: 5px 14px; font-size: 12px; height: 30px; border-radius: 9999px; text-decoration: none;">
           <i class="fa-solid fa-lock"></i>

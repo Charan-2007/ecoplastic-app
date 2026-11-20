@@ -14,3 +14,5 @@ frontend/js/firebase-config.js
 EcoPlastic_recovery_package/frontend/js/firebase-config.js
 .env
 .env.local
+www/
+android/

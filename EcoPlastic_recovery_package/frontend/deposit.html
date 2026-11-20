@@ -79,6 +79,156 @@
         <div id="recycle-hub-subnav" style="margin-bottom: var(--space-6);"></div>
       </div>
 
+      <!-- AI Recycling Scanner Card -->
+      <div class="card" id="ai-scanner-card" style="margin-bottom: var(--space-6); background: var(--surface-raised); border: 1px solid var(--border-subtle);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-3);">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+              <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent);"></i>
+              <h2 style="font-size: 1.125rem; font-weight: 600; margin: 0;">Gemini 3.8 Flash Waste Scanner</h2>
+            </div>
+            <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0;">
+              Multimodal verification to detect polymer types, cleanliness, and non-plastic waste.
+            </p>
+          </div>
+          <button type="button" id="btn-toggle-key-panel" class="badge badge-secondary" style="font-size: 0.6875rem; border: none; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 4px 8px;">
+            <i class="fa-solid fa-key"></i> <span id="key-badge-text">API Key Settings</span>
+          </button>
+        </div>
+
+        <!-- API Key Configuration Drawer -->
+        <div id="ai-key-config-panel" style="display: none; margin-bottom: var(--space-4); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border-subtle);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+            <label for="ai-key-input" style="font-size: 0.75rem; font-weight: 600; color: var(--text-primary); margin: 0;">
+              <i class="fa-solid fa-key" style="color: var(--accent);"></i> Google AI Studio API Key (Free Tier)
+            </label>
+            <button type="button" id="btn-close-key-config" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.875rem;">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <p style="font-size: 0.6875rem; color: var(--text-muted); margin-bottom: var(--space-2);">
+            Stored locally in your browser's localStorage. Never committed or sent to database.
+          </p>
+          <div style="display: flex; gap: var(--space-2); align-items: center;">
+            <input type="password" id="ai-key-input" class="form-control" placeholder="AIzaSy..." style="font-size: 0.8125rem; height: 34px; flex: 1;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-ai-key" style="padding: 6px 12px; font-size: 0.75rem;">
+              Save
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-ai-key" style="padding: 6px 10px; font-size: 0.75rem;">
+              Clear
+            </button>
+          </div>
+          <div id="ai-key-feedback" style="font-size: 0.6875rem; margin-top: 4px; display: none;"></div>
+        </div>
+
+        <input type="file" id="ai-photo-input" accept="image/*" capture="environment" style="display: none;">
+
+        <div id="ai-upload-placeholder" style="border: 2px dashed var(--border-subtle); border-radius: var(--radius-sm); padding: var(--space-5); text-align: center; cursor: pointer; background: var(--surface); transition: border-color 0.2s;">
+          <i class="fa-solid fa-camera" style="font-size: 2rem; color: var(--text-muted); margin-bottom: var(--space-2);"></i>
+          <p style="font-size: 0.875rem; font-weight: 500; margin-bottom: 4px;">Take or Upload Plastic Photo</p>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">JPEG, PNG, WebP — automatically compressed client-side</p>
+        </div>
+
+        <!-- Preview & Analysis Zone -->
+        <div id="ai-preview-zone" style="display: none; margin-top: var(--space-3);">
+          <div style="display: flex; gap: var(--space-3); align-items: center; margin-bottom: var(--space-3);">
+            <img id="ai-preview-img" style="width: 84px; height: 84px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);">
+            <div style="flex: 1; font-size: 0.75rem;">
+              <div id="ai-compression-stats" style="color: var(--text-secondary); margin-bottom: 4px;">Compressed: —</div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-change-photo" style="font-size: 0.6875rem; padding: 4px 8px;">
+                <i class="fa-solid fa-rotate-left"></i> Change Photo
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="btn-run-ai-scan">
+            <i class="fa-solid fa-bolt"></i> Scan with Gemini 3.8 Flash
+          </button>
+        </div>
+
+        <!-- Scanning Indicator -->
+        <div id="ai-scanning-indicator" style="display: none; text-align: center; padding: var(--space-5);">
+          <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 1.75rem; color: var(--accent); margin-bottom: var(--space-2);"></i>
+          <p style="font-size: 0.8125rem; color: var(--text-secondary); margin: 0;">Analyzing visual features with Gemini 3.8 Flash...</p>
+        </div>
+
+        <!-- Result Box -->
+        <div id="ai-result-box" style="display: none; margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border-hairline);">
+          
+          <!-- Error Alert Banner -->
+          <div id="ai-error-banner" style="display: none; padding: var(--space-3); border-radius: var(--radius-sm); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); margin-bottom: var(--space-3);">
+            <div style="display: flex; align-items: flex-start; gap: 8px;">
+              <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; font-size: 1rem; margin-top: 2px;"></i>
+              <div style="flex: 1;">
+                <div id="ai-error-title" style="font-size: 0.8125rem; font-weight: 600; color: #ef4444;">Scanner Configuration Error</div>
+                <p id="ai-error-desc" style="font-size: 0.75rem; color: var(--text-secondary); margin: 2px 0 0;"></p>
+                <button type="button" id="btn-open-key-from-error" class="btn btn-secondary btn-sm" style="font-size: 0.6875rem; padding: 4px 8px; margin-top: 6px; display: none;">
+                  <i class="fa-solid fa-key"></i> Configure API Key Now
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Non-Plastic Warning Banner -->
+          <div id="ai-non-plastic-banner" style="display: none; padding: var(--space-3); border-radius: var(--radius-sm); background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); margin-bottom: var(--space-3);">
+            <div style="display: flex; align-items: flex-start; gap: 8px;">
+              <i class="fa-solid fa-ban" style="color: #f59e0b; font-size: 1.125rem; margin-top: 2px;"></i>
+              <div style="flex: 1;">
+                <div style="font-size: 0.875rem; font-weight: 600; color: #f59e0b;">
+                  No plastic item detected — please upload a clear photo of plastic waste
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 0;">
+                  Detected content: <strong id="ai-non-plastic-detected" style="color: var(--text-primary);">Screenshot / Non-plastic</strong>
+                </p>
+                <p id="ai-non-plastic-reason" style="font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0;"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Polymer Result Content -->
+          <div id="ai-polymer-details">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
+              <span class="badge badge-warning" style="font-size: 0.6875rem;">
+                <i class="fa-solid fa-triangle-exclamation"></i> AI ESTIMATE — VERIFY BEFORE SUBMISSION
+              </span>
+              <span id="ai-confidence-badge" class="badge badge-secondary" style="font-size: 0.6875rem;">92% confidence</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-3); font-size: 0.8125rem;">
+              <div>
+                <span style="font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; display: block;">Detected Polymer</span>
+                <strong id="ai-detected-polymer" style="color: var(--accent);">PET #1</strong>
+              </div>
+              <div>
+                <span style="font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; display: block;">Cleanliness Grade</span>
+                <span id="ai-cleanliness-badge" class="badge badge-success" style="font-size: 0.6875rem;">Clean / Rinsed</span>
+              </div>
+            </div>
+
+            <div id="ai-contamination-container" style="margin-bottom: var(--space-3); font-size: 0.8125rem;">
+              <span style="font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 2px;">Contamination Checks</span>
+              <div id="ai-contamination-flags" style="display: flex; flex-wrap: wrap; gap: 4px;">
+                <span class="badge badge-secondary" style="font-size: 0.6875rem;">No contamination detected</span>
+              </div>
+            </div>
+
+            <div style="margin-bottom: var(--space-4); font-size: 0.8125rem;">
+              <span style="font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 2px;">Sorting Instructions</span>
+              <p id="ai-sorting-instructions" style="color: var(--text-secondary); margin: 0; line-height: 1.4; font-size: 0.75rem;">
+                Rinse thoroughly and flatten container before drop-off.
+              </p>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-sm btn-full" id="btn-apply-ai-to-form">
+            <i class="fa-solid fa-check"></i> Apply Polymer to Deposit Form
+          </button>
+          <p style="font-size: 0.6875rem; color: var(--text-muted); text-align: center; margin: var(--space-2) 0 0;">
+            Note: Suggestions do not award points. Physical weight is verified on certified depot scales.
+          </p>
+        </div>
+      </div>
+
       <!-- Deposit Generation Form -->
       <div class="card" id="form-card">
         <h2 style="font-size: 1.25rem; margin-bottom: var(--space-2);">Generate Depot Deposit Slip</h2>
@@ -184,14 +334,314 @@
 
   <script src="/js/glisse-bundle.js"></script>
   <script src="/js/main.js"></script>
-  <script>
+  <script type="module">
+    import {
+      compressImage,
+      scanRecyclableImage,
+      getStoredApiKey,
+      setStoredApiKey,
+      clearStoredApiKey,
+      hasConfiguredApiKey
+    } from '/js/services/gemini-scanner.js';
+
     let activeDepositCode = '';
+    let currentCompressedImage = null;
+    let latestScanResult = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
       const user = await checkAuth(['resident']);
       if (!user) return;
 
       loadCenters();
+
+      // Setup Gemini AI Vision Scanner Controls
+      const photoInput = document.getElementById('ai-photo-input');
+      const uploadPlaceholder = document.getElementById('ai-upload-placeholder');
+      const previewZone = document.getElementById('ai-preview-zone');
+      const previewImg = document.getElementById('ai-preview-img');
+      const compressionStats = document.getElementById('ai-compression-stats');
+      const btnChangePhoto = document.getElementById('btn-change-photo');
+      const btnRunScan = document.getElementById('btn-run-ai-scan');
+      const scanningIndicator = document.getElementById('ai-scanning-indicator');
+      const resultBox = document.getElementById('ai-result-box');
+      const btnApplyToForm = document.getElementById('btn-apply-ai-to-form');
+
+      // API Key Configuration Elements
+      const btnToggleKeyPanel = document.getElementById('btn-toggle-key-panel');
+      const keyBadgeText = document.getElementById('key-badge-text');
+      const keyConfigPanel = document.getElementById('ai-key-config-panel');
+      const btnCloseKeyConfig = document.getElementById('btn-close-key-config');
+      const apiKeyInput = document.getElementById('ai-key-input');
+      const btnSaveApiKey = document.getElementById('btn-save-ai-key');
+      const btnClearApiKey = document.getElementById('btn-clear-ai-key');
+      const keyFeedback = document.getElementById('ai-key-feedback');
+
+      // Result Box sub-sections
+      const errorBanner = document.getElementById('ai-error-banner');
+      const errorTitle = document.getElementById('ai-error-title');
+      const errorDesc = document.getElementById('ai-error-desc');
+      const btnOpenKeyFromError = document.getElementById('btn-open-key-from-error');
+      const nonPlasticBanner = document.getElementById('ai-non-plastic-banner');
+      const nonPlasticDetected = document.getElementById('ai-non-plastic-detected');
+      const nonPlasticReason = document.getElementById('ai-non-plastic-reason');
+      const polymerDetails = document.getElementById('ai-polymer-details');
+
+      function refreshApiKeyBadge() {
+        const hasKey = hasConfiguredApiKey();
+        if (hasKey) {
+          keyBadgeText.textContent = 'API Key Configured';
+          btnToggleKeyPanel.className = 'badge badge-success';
+          btnToggleKeyPanel.style.color = '#10b981';
+          if (apiKeyInput) apiKeyInput.value = '••••••••••••••••';
+        } else {
+          keyBadgeText.textContent = 'Setup API Key';
+          btnToggleKeyPanel.className = 'badge badge-secondary';
+          btnToggleKeyPanel.style.color = 'var(--text-secondary)';
+          if (apiKeyInput) apiKeyInput.value = '';
+        }
+      }
+
+      refreshApiKeyBadge();
+
+      if (btnToggleKeyPanel && keyConfigPanel) {
+        btnToggleKeyPanel.addEventListener('click', () => {
+          const isVisible = keyConfigPanel.style.display !== 'none';
+          keyConfigPanel.style.display = isVisible ? 'none' : 'block';
+          if (!isVisible && apiKeyInput) {
+            apiKeyInput.focus();
+            if (hasConfiguredApiKey()) {
+              apiKeyInput.value = getStoredApiKey() || '';
+            }
+          }
+        });
+      }
+
+      if (btnCloseKeyConfig && keyConfigPanel) {
+        btnCloseKeyConfig.addEventListener('click', () => {
+          keyConfigPanel.style.display = 'none';
+        });
+      }
+
+      if (btnOpenKeyFromError && keyConfigPanel) {
+        btnOpenKeyFromError.addEventListener('click', () => {
+          keyConfigPanel.style.display = 'block';
+          if (apiKeyInput) {
+            apiKeyInput.focus();
+            apiKeyInput.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      }
+
+      if (btnSaveApiKey && apiKeyInput) {
+        btnSaveApiKey.addEventListener('click', () => {
+          const val = apiKeyInput.value.trim();
+          if (!val || val.startsWith('•••')) {
+            showToast('Please enter a valid Google AI Studio API key', 'warning');
+            return;
+          }
+          setStoredApiKey(val);
+          refreshApiKeyBadge();
+          keyFeedback.style.display = 'block';
+          keyFeedback.style.color = '#10b981';
+          keyFeedback.textContent = 'API key saved locally in browser.';
+          showToast('Gemini API key saved locally', 'success');
+          setTimeout(() => {
+            keyConfigPanel.style.display = 'none';
+            keyFeedback.style.display = 'none';
+          }, 1200);
+        });
+      }
+
+      if (btnClearApiKey) {
+        btnClearApiKey.addEventListener('click', () => {
+          clearStoredApiKey();
+          refreshApiKeyBadge();
+          keyFeedback.style.display = 'block';
+          keyFeedback.style.color = 'var(--text-muted)';
+          keyFeedback.textContent = 'API key removed from browser storage.';
+          showToast('Gemini API key cleared', 'info');
+        });
+      }
+
+      if (uploadPlaceholder && photoInput) {
+        uploadPlaceholder.addEventListener('click', () => photoInput.click());
+        uploadPlaceholder.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          uploadPlaceholder.style.borderColor = 'var(--accent)';
+        });
+        uploadPlaceholder.addEventListener('dragleave', () => {
+          uploadPlaceholder.style.borderColor = 'var(--border-subtle)';
+        });
+        uploadPlaceholder.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          uploadPlaceholder.style.borderColor = 'var(--border-subtle)';
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleImageSelection(e.dataTransfer.files[0]);
+          }
+        });
+
+        photoInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleImageSelection(e.target.files[0]);
+          }
+        });
+      }
+
+      async function handleImageSelection(file) {
+        try {
+          showToast('Compressing photo client-side...', 'info');
+          currentCompressedImage = await compressImage(file);
+          previewImg.src = currentCompressedImage.dataUrl;
+          const origKb = (currentCompressedImage.originalSizeBytes / 1024).toFixed(0);
+          const compKb = (currentCompressedImage.compressedSizeBytes / 1024).toFixed(0);
+          const reduction = Math.round((1 - currentCompressedImage.compressionRatio) * 100);
+          compressionStats.textContent = `Original: ${origKb} KB → Compressed: ${compKb} KB (${reduction}% reduction, EXIF stripped)`;
+
+          uploadPlaceholder.style.display = 'none';
+          resultBox.style.display = 'none';
+          previewZone.style.display = 'block';
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      if (btnChangePhoto) {
+        btnChangePhoto.addEventListener('click', () => {
+          photoInput.value = '';
+          currentCompressedImage = null;
+          previewZone.style.display = 'none';
+          resultBox.style.display = 'none';
+          uploadPlaceholder.style.display = 'block';
+        });
+      }
+
+      if (btnRunScan) {
+        btnRunScan.addEventListener('click', async () => {
+          if (!currentCompressedImage) return;
+
+          previewZone.style.display = 'none';
+          scanningIndicator.style.display = 'block';
+
+          try {
+            latestScanResult = await scanRecyclableImage(currentCompressedImage);
+            scanningIndicator.style.display = 'none';
+
+            // Check if scan reported failure (e.g. NO_API_KEY, OFFLINE, API_ERROR)
+            if (!latestScanResult.success) {
+              polymerDetails.style.display = 'none';
+              nonPlasticBanner.style.display = 'none';
+              errorBanner.style.display = 'block';
+
+              if (latestScanResult.errorType === 'NO_API_KEY') {
+                errorTitle.textContent = 'Google AI Studio API Key Required';
+                errorDesc.textContent = latestScanResult.message;
+                btnOpenKeyFromError.style.display = 'inline-flex';
+              } else {
+                errorTitle.textContent = `Gemini Scanner Error (${latestScanResult.errorType || 'FAILED'})`;
+                errorDesc.textContent = latestScanResult.message || 'API request failed';
+                btnOpenKeyFromError.style.display = 'none';
+              }
+
+              // Disable apply button
+              btnApplyToForm.disabled = true;
+              btnApplyToForm.style.opacity = '0.4';
+              btnApplyToForm.style.cursor = 'not-allowed';
+              btnApplyToForm.innerHTML = '<i class="fa-solid fa-ban"></i> Action Unavailable (Scan Failed)';
+
+              resultBox.style.display = 'block';
+              previewZone.style.display = 'block';
+              showToast(latestScanResult.message, 'error');
+              return;
+            }
+
+            // Case: Non-plastic image detected (e.g. UI screenshot, human, document)
+            if (!latestScanResult.isPlastic) {
+              errorBanner.style.display = 'none';
+              polymerDetails.style.display = 'none';
+              nonPlasticBanner.style.display = 'block';
+
+              nonPlasticDetected.textContent = latestScanResult.detectedObject || 'Non-plastic / Screenshot';
+              nonPlasticReason.textContent = latestScanResult.instructions || 'This item cannot be accepted in plastic recycling streams.';
+
+              // Disable apply button
+              btnApplyToForm.disabled = true;
+              btnApplyToForm.style.opacity = '0.4';
+              btnApplyToForm.style.cursor = 'not-allowed';
+              btnApplyToForm.innerHTML = '<i class="fa-solid fa-ban"></i> Cannot Apply: Non-Plastic Item';
+
+              resultBox.style.display = 'block';
+              previewZone.style.display = 'block';
+              showToast('No plastic item detected in photo', 'warning');
+              return;
+            }
+
+            // Case: Valid plastic detected
+            errorBanner.style.display = 'none';
+            nonPlasticBanner.style.display = 'none';
+            polymerDetails.style.display = 'block';
+
+            document.getElementById('ai-detected-polymer').textContent = `${latestScanResult.plasticType} #${latestScanResult.resinCode} (${latestScanResult.commonItemName})`;
+            
+            const cleanlinessBadge = document.getElementById('ai-cleanliness-badge');
+            cleanlinessBadge.textContent = latestScanResult.cleanlinessGrade;
+            if (latestScanResult.cleanlinessGrade && latestScanResult.cleanlinessGrade.includes('Clean')) {
+              cleanlinessBadge.className = 'badge badge-success';
+            } else if (latestScanResult.cleanlinessGrade && latestScanResult.cleanlinessGrade.includes('Light')) {
+              cleanlinessBadge.className = 'badge badge-warning';
+            } else {
+              cleanlinessBadge.className = 'badge badge-danger';
+            }
+
+            document.getElementById('ai-confidence-badge').textContent = `${Math.round(latestScanResult.confidenceScore * 100)}% confidence`;
+
+            const flagsContainer = document.getElementById('ai-contamination-flags');
+            flagsContainer.innerHTML = '';
+            if (latestScanResult.contaminationFlags && latestScanResult.contaminationFlags.length > 0) {
+              latestScanResult.contaminationFlags.forEach(flag => {
+                const span = document.createElement('span');
+                span.className = 'badge badge-warning';
+                span.style.fontSize = '0.6875rem';
+                span.textContent = flag.replace(/_/g, ' ');
+                flagsContainer.appendChild(span);
+              });
+            } else {
+              const span = document.createElement('span');
+              span.className = 'badge badge-secondary';
+              span.style.fontSize = '0.6875rem';
+              span.textContent = 'None detected (Clean stream)';
+              flagsContainer.appendChild(span);
+            }
+
+            document.getElementById('ai-sorting-instructions').textContent = latestScanResult.instructions;
+
+            // Enable apply button
+            btnApplyToForm.disabled = false;
+            btnApplyToForm.style.opacity = '1';
+            btnApplyToForm.style.cursor = 'pointer';
+            btnApplyToForm.innerHTML = '<i class="fa-solid fa-check"></i> Apply Polymer to Deposit Form';
+
+            resultBox.style.display = 'block';
+            previewZone.style.display = 'block';
+            showToast(`Polymer identified as ${latestScanResult.plasticType}`, 'success');
+          } catch (scanErr) {
+            scanningIndicator.style.display = 'none';
+            previewZone.style.display = 'block';
+            showToast('Scan failed: ' + scanErr.message, 'error');
+          }
+        });
+      }
+
+      if (btnApplyToForm) {
+        btnApplyToForm.addEventListener('click', () => {
+          if (!latestScanResult || !latestScanResult.isPlastic) return;
+          const select = document.getElementById('plasticType');
+          if (select) {
+            select.value = latestScanResult.plasticType;
+            showToast(`Polymer set to ${latestScanResult.plasticType}. Please enter estimated weight.`, 'success');
+            document.getElementById('form-card').scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      }
 
       const form = document.getElementById('deposit-form');
       form.addEventListener('submit', async (e) => {
@@ -205,7 +655,17 @@
 
         const data = await fetchAPI('/api/deposits', {
           method: 'POST',
-          body: JSON.stringify({ centerId, plasticType, weightKg })
+          body: JSON.stringify({
+            centerId,
+            plasticType,
+            weightKg,
+            aiAnalysis: latestScanResult ? {
+              provider: latestScanResult.provider,
+              cleanlinessGrade: latestScanResult.cleanlinessGrade,
+              contaminationFlags: latestScanResult.contaminationFlags,
+              confidenceScore: latestScanResult.confidenceScore
+            } : null
+          })
         });
 
         if (data && data.success) {
@@ -225,7 +685,7 @@
           simBtn.disabled = false;
           simBtn.style.opacity = '1';
           
-          showToast('Deposit code generated successfully.', 'success');
+          showToast(data.message || 'Deposit code generated successfully.', 'success');
         }
       });
 
@@ -250,20 +710,60 @@
       });
     });
 
+    const FALLBACK_DEPOTS = [
+      {
+        _id: 'center_bhimavaram_central',
+        id: 'center_bhimavaram_central',
+        name: 'Bhimavaram Central Depot',
+        address: 'Kovvada Road, Bhimavaram',
+        phone: '+91 8816 225588',
+        polymers: ['PET', 'HDPE', 'PP', 'LDPE']
+      },
+      {
+        _id: 'center_eluru_hub',
+        id: 'center_eluru_hub',
+        name: 'Eluru Recycling Hub',
+        address: 'Powerpet Station Road, Eluru',
+        phone: '+91 8812 233445',
+        polymers: ['PET', 'HDPE', 'PP']
+      },
+      {
+        _id: 'center_vijayawada_green',
+        id: 'center_vijayawada_green',
+        name: 'Vijayawada Green Depot',
+        address: 'MG Road, Vijayawada',
+        phone: '+91 866 2445566',
+        polymers: ['PET', 'HDPE', 'PP', 'LDPE', 'Other']
+      }
+    ];
+
     async function loadCenters() {
-      const data = await fetchAPI('/api/centers');
-      if (data && data.success) {
-        const select = document.getElementById('centerSelect');
-        data.centers.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c._id;
-          opt.textContent = `${c.name} (${c.address})`;
-          select.appendChild(opt);
-        });
+      const select = document.getElementById('centerSelect');
+      try {
+        const data = await fetchAPI('/api/centers');
+        const centers = (data && data.success && Array.isArray(data.centers) && data.centers.length > 0)
+          ? data.centers
+          : FALLBACK_DEPOTS;
+        populateCenterSelect(centers);
+      } catch (err) {
+        console.warn('Failed to load centers from API, using default certified depots:', err);
+        populateCenterSelect(FALLBACK_DEPOTS);
       }
     }
 
-    function resetDepositForm() {
+    function populateCenterSelect(centers) {
+      const select = document.getElementById('centerSelect');
+      if (!select) return;
+      select.innerHTML = '<option value="">Choose nearest certified depot...</option>';
+      centers.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c._id || c.id;
+        opt.textContent = `${c.name} (${c.address})`;
+        select.appendChild(opt);
+      });
+    }
+
+    window.resetDepositForm = function() {
       document.getElementById('deposit-form').reset();
       document.getElementById('code-card').style.display = 'none';
       document.getElementById('form-card').style.display = 'block';
@@ -271,7 +771,7 @@
       simBtn.disabled = true;
       simBtn.style.opacity = '0.5';
       activeDepositCode = '';
-    }
+    };
   </script>
 </body>
 </html>

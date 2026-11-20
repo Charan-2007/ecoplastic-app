@@ -5,7 +5,13 @@
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __getProtoOf = Object.getPrototypeOf;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __commonJS = (cb, mod) => function __require() {
+  var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+    get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+  }) : x)(function(x) {
+    if (typeof require !== "undefined") return require.apply(this, arguments);
+    throw Error('Dynamic require of "' + x + '" is not supported');
+  });
+  var __commonJS = (cb, mod) => function __require2() {
     try {
       return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
     } catch (e) {
@@ -26847,9 +26853,29 @@
         label: "Sign Out Session",
         icon: import_react2.default.createElement("i", { className: "fa-solid fa-right-from-bracket" }),
         destructive: true,
-        onSelect: () => {
-          localStorage.removeItem("ecoplastic_user");
-          window.location.href = "/login.html";
+        onSelect: async () => {
+          if (typeof window !== "undefined" && typeof window.logout === "function") {
+            await window.logout();
+          } else {
+            sessionStorage.setItem("ecoplastic_logging_out", "true");
+            try {
+              if (window.EcoAuth && typeof window.EcoAuth.signOut === "function") {
+                await window.EcoAuth.signOut();
+              } else {
+                const authMod = await import("/js/auth-service.js");
+                await authMod.signOut();
+              }
+            } catch (e) {
+              console.warn("[GlisseBridge] SignOut error:", e);
+            } finally {
+              localStorage.removeItem("ecoplastic_user");
+              localStorage.removeItem("ecoplastic_token");
+              localStorage.removeItem("ecoplastic_role");
+              localStorage.removeItem("ecoplastic_activity_history");
+              sessionStorage.removeItem("ecoplastic_logging_out");
+              window.location.replace("/login.html");
+            }
+          }
         }
       }
     ];

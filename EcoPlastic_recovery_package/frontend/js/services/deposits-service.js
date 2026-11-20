@@ -96,6 +96,7 @@ export async function createDeposit(data) {
       pointsEarned: points,
       depositCode: code,
       status: 'pending',
+      ...(data.clientDraftId ? { clientDraftId: data.clientDraftId } : {}),
       createdAt: serverTimestamp()
     });
 
