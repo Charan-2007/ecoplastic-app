@@ -5,7 +5,7 @@
 import { db, doc, getDoc } from '/js/services/firestore-db.js';
 
 export const CURRENT_APP_VERSION = '1.0.0';
-const DEFAULT_APK_URL = 'https://github.com/ecoplastic/ecoplastic-app/releases/latest';
+const DEFAULT_APK_URL = 'https://github.com/Charan-2007/ecoplastic-app/releases/latest';
 const DISMISS_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24 hours dismissal suppression
 
 /**

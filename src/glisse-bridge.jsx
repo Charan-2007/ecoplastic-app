@@ -525,6 +525,52 @@ export function NavigationDock({ user, currentPath }) {
   ];
 
   const pointsVal = user?.residentProfile?.points || 0;
+  const isAuthPage = currentPath.includes('login.html') || currentPath.includes('signup.html');
+  const [isDark, setIsDark] = useState(() => document.body.classList.contains('dark-theme'));
+
+  useEffect(() => {
+    const syncTheme = () => setIsDark(document.body.classList.contains('dark-theme'));
+    window.addEventListener('ecoplastic-settings-change', syncTheme);
+    return () => window.removeEventListener('ecoplastic-settings-change', syncTheme);
+  }, []);
+
+  const brandLeafSvg = React.createElement(
+    'svg',
+    {
+      viewBox: '0 0 24 24',
+      width: '18',
+      height: '18',
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: '2.2',
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+      'aria-hidden': 'true'
+    },
+    React.createElement('path', { d: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z' }),
+    React.createElement('path', { d: 'M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12' })
+  );
+
+  const themeSvg = isDark
+    ? React.createElement(
+        'svg',
+        { viewBox: '0 0 24 24', width: '16', height: '16', fill: 'none', stroke: 'currentColor', strokeWidth: '2', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        React.createElement('circle', { cx: '12', cy: '12', r: '4' }),
+        React.createElement('path', { d: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41' })
+      )
+    : React.createElement(
+        'svg',
+        { viewBox: '0 0 24 24', width: '16', height: '16', fill: 'none', stroke: 'currentColor', strokeWidth: '2', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        React.createElement('path', { d: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' })
+      );
+
+  const dotsSvg = React.createElement(
+    'svg',
+    { viewBox: '0 0 24 24', width: '16', height: '16', fill: 'currentColor', 'aria-hidden': 'true' },
+    React.createElement('circle', { cx: '12', cy: '5', r: '1.75' }),
+    React.createElement('circle', { cx: '12', cy: '12', r: '1.75' }),
+    React.createElement('circle', { cx: '12', cy: '19', r: '1.75' })
+  );
 
   return React.createElement(
     'div',
@@ -535,7 +581,6 @@ export function NavigationDock({ user, currentPath }) {
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        padding: '0 16px',
         position: 'relative'
       }
     },
@@ -547,7 +592,7 @@ export function NavigationDock({ user, currentPath }) {
         onClick: () => { window.location.href = '/index.html'; },
         style: { cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }
       },
-      React.createElement('div', { className: 'brand-icon' }, React.createElement('i', { className: 'fa-solid fa-leaf' })),
+      React.createElement('div', { className: 'brand-icon' }, brandLeafSvg),
       React.createElement('span', { className: 'brand-text' }, 'EcoPlastic')
     ),
 
@@ -558,7 +603,7 @@ export function NavigationDock({ user, currentPath }) {
       React.createElement(TopNavGlass, { tabs, activeValue })
     ),
 
-    // Right: Actions (Points pill, Quick Menu, Theme Button)
+    // Right: Actions (Points pill, Theme Toggle, Quick Menu, Sign In)
     React.createElement(
       'div',
       { className: 'nav-actions', style: { display: 'flex', alignItems: 'center', gap: '8px' } },
@@ -581,19 +626,34 @@ export function NavigationDock({ user, currentPath }) {
         `${pointsVal.toLocaleString()} pts`
       ),
 
+      React.createElement(
+        Button,
+        {
+          className: 'theme-toggle-btn',
+          'aria-label': isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+          title: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+          onClick: () => {
+            const next = document.body.classList.contains('dark-theme') ? 'light' : 'dark';
+            settingsManager.set('appearance', next);
+          },
+          style: { width: '40px', height: '40px', padding: 0, borderRadius: '50%' }
+        },
+        themeSvg
+      ),
+
       React.createElement(Menu, {
         'aria-label': 'User & Appearance Menu',
         align: 'end',
-        icon: React.createElement('i', { className: 'fa-solid fa-ellipsis-vertical' }),
+        icon: dotsSvg,
         items: menuItems
       }),
 
-      !user && React.createElement(
+      !user && !isAuthPage && React.createElement(
         Button,
         {
           variant: 'filled',
           onClick: () => { window.location.href = '/login.html'; },
-          style: { height: '34px', fontSize: '13px', padding: '0 14px' }
+          style: { height: '36px', fontSize: '13px', padding: '0 16px' }
         },
         'Sign In'
       )
@@ -674,7 +734,9 @@ export function MobileTabBar({ user, currentPath }) {
           }
         }
       },
-      style: { width: '100%', justifyContent: 'space-around' }
+      style: {
+        '--tab-count': tabs.length
+      }
     })
   );
 }
@@ -715,8 +777,8 @@ export function RecycleHubSegmentedControl({ activeRoute }) {
 export function RoleSegmentedControl({ onRoleChange }) {
   const items = [
     { value: 'resident', label: 'Resident' },
-    { value: 'partner', label: 'Depot Partner' },
-    { value: 'business', label: 'Corporate Sponsor' }
+    { value: 'partner', label: 'Partner' },
+    { value: 'business', label: 'Sponsor' }
   ];
 
   return React.createElement(SegmentedControl, {

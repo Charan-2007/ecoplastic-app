@@ -20,6 +20,7 @@
       .locator-layout {
         grid-template-columns: 1fr 1.2fr;
         height: calc(100vh - var(--header-height) - 60px);
+        height: calc(100dvh - var(--header-height) - 60px);
       }
     }
     .centers-panel {
@@ -65,6 +66,14 @@
       background: var(--canvas);
       padding-bottom: var(--space-3);
       border-bottom: 1px solid var(--border-hairline);
+    }
+    @media (max-width: 768px) {
+      .leaflet-bar a,
+      .leaflet-touch .leaflet-bar a {
+        width: 44px !important;
+        height: 44px !important;
+        line-height: 44px !important;
+      }
     }
   </style>
 </head>
@@ -135,19 +144,36 @@
       await loadCenters();
 
       const search = document.getElementById('center-search');
-      search.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase().trim();
-        filterCenters(query);
-      });
+      if (search) {
+        search.addEventListener('input', (e) => {
+          const query = e.target.value.toLowerCase().trim();
+          filterCenters(query);
+        });
+      }
     });
 
     function initMap() {
-      // Default centered in Tokyo (lat: 35.6895, lng: 139.6917)
-      map = L.map('map').setView([35.6895, 139.6917], 13);
-      
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      }).addTo(map);
+      const mapEl = document.getElementById('map');
+      if (typeof L === 'undefined') {
+        if (mapEl) {
+          mapEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;color:var(--text-muted);font-size:0.875rem;">Interactive map unavailable offline. Use the depot directory list.</div>';
+        }
+        return;
+      }
+      try {
+        // Default centered in Tokyo (lat: 35.6895, lng: 139.6917)
+        map = L.map('map').setView([35.6895, 139.6917], 13);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+      } catch (err) {
+        console.warn('[Centers] Map initialization failed:', err);
+        map = null;
+        if (mapEl) {
+          mapEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;color:var(--text-muted);font-size:0.875rem;">Interactive map unavailable. Use the depot directory list.</div>';
+        }
+      }
     }
 
     async function loadCenters() {
@@ -165,7 +191,7 @@
         renderCentersList(centersData);
         addMapMarkers(centersData);
         
-        if (markers.length > 0) {
+        if (markers.length > 0 && map && typeof L !== 'undefined') {
           const group = new L.featureGroup(markers.map(m => m.marker));
           map.fitBounds(group.getBounds().pad(0.1));
         }
@@ -198,6 +224,7 @@
     }
 
     function addMapMarkers(centers) {
+      if (!map || typeof L === 'undefined') return;
       markers.forEach(m => map.removeLayer(m.marker));
       markers = [];
 
@@ -235,7 +262,9 @@
       const activeCard = document.getElementById(`center-card-${id}`);
       if (activeCard) activeCard.classList.add('selected');
 
-      map.setView([lat, lng], 15);
+      if (map) {
+        map.setView([lat, lng], 15);
+      }
       
       const found = markers.find(m => m.id === id);
       if (found) {

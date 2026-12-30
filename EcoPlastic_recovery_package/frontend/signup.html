@@ -13,8 +13,8 @@
   <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-height) - 40px); padding: var(--space-4);">
-    <div class="card" style="width: 100%; max-width: 500px; padding: var(--space-8);">
+  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100dvh - var(--header-height) - 40px); padding: var(--space-4);">
+    <div class="card" style="width: 100%; max-width: 500px; padding: clamp(1.25rem, 5vw, 2rem);">
       <div style="margin-bottom: var(--space-6); text-align: center;">
         <span class="material-stamp" style="margin-bottom: var(--space-2);"><i class="fa-solid fa-user-plus"></i> Community Registration</span>
         <h2 style="font-size: 1.5rem; margin-top: var(--space-2); margin-bottom: var(--space-1);">Create EcoPlastic Account</h2>
@@ -61,7 +61,7 @@
           <label for="password">Password (minimum 6 characters)</label>
           <div style="position: relative; margin-top: 6px;">
             <input type="password" id="password" class="form-control" placeholder="••••••••" required minlength="6" autocomplete="new-password" style="padding-right: 42px;">
-            <button type="button" id="btn-toggle-password" aria-label="Show password" title="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: color 0.15s ease;">
+            <button type="button" id="btn-toggle-password" aria-label="Show password" title="Show password" style="position: absolute; right: 2px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: color 0.15s ease;">
               <i class="fa-solid fa-eye" id="password-eye-icon"></i>
             </button>
           </div>
@@ -127,7 +127,7 @@
 
       <div style="margin-top: var(--space-6); text-align: center; font-size: 0.875rem; border-top: 1px solid var(--border-hairline); padding-top: var(--space-4);">
         <span class="text-muted">Already registered?</span> 
-        <a href="/login.html" style="color: var(--accent); font-weight: 500; margin-left: 4px;">Log in here</a>
+        <a href="/login.html" style="color: var(--accent); font-weight: 500; margin-left: 4px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px;">Log in here</a>
       </div>
     </div>
   </div>

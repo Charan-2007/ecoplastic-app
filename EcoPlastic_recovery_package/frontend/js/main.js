@@ -43,7 +43,7 @@ if (typeof window !== 'undefined') {
 }
 
 // API & Authentication Helpers
-const getApiBaseUrl = () => {
+var getApiBaseUrl = window.getApiBaseUrl || (() => {
   const savedUrl = localStorage.getItem('ecoplastic_api_url');
   if (savedUrl) return savedUrl;
   
@@ -51,7 +51,8 @@ const getApiBaseUrl = () => {
     return 'http://10.0.2.2:3001'; // Default Android Emulator forwarding address
   }
   return ''; // Relative path for standard web environments
-};
+});
+window.getApiBaseUrl = getApiBaseUrl;
 
 async function fetchAPI(endpoint, options = {}) {
   // Await adapter initialization if in progress
@@ -105,6 +106,11 @@ async function fetchAPI(endpoint, options = {}) {
       }
     }
     
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return null;
+    }
+
     const data = await response.json();
     if (!response.ok) {
       if (!endpoint.includes('log-action') && !endpoint.startsWith('/api/rewards')) {

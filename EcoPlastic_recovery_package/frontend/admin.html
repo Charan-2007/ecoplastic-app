@@ -10,28 +10,25 @@
   <style>
     .admin-layout {
       display: grid;
-      gap: var(--space-6);
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
       margin-top: var(--space-6);
-    }
-    @media (min-width: 992px) {
-      .admin-layout {
-        grid-template-columns: 240px 1fr;
-        align-items: start;
-      }
     }
     .admin-nav {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      position: sticky;
-      top: 80px;
+      flex-direction: row;
+      gap: 6px;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: var(--space-1);
     }
-    @media (max-width: 991px) {
-      .admin-nav {
-        flex-direction: row;
-        overflow-x: auto;
-        padding-bottom: var(--space-2);
-        position: static;
+    @media (max-width: 768px) {
+      .admin-nav .lg-tab-bar {
+        --lg-tab-width: 64px !important;
+      }
+      .admin-nav .lg-tab-bar :is(.lg-tab, .lg-tab-copy) {
+        font-size: 10.5px !important;
       }
     }
     .admin-menu-item {

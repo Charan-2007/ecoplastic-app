@@ -91,6 +91,14 @@
       background: var(--text-primary);
       color: var(--canvas);
     }
+    @media (max-width: 768px) {
+      .backdrop-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
 
     /* Laboratory Preview Canvas with Live data-glisse-backdrop */
     .lab-stage {
@@ -374,7 +382,7 @@
               <div class="lab-section-title">
                 <i class="fa-solid fa-toggle-on"></i> 6. Sliders & Switches
               </div>
-              <div class="component-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6);">
+              <div class="component-row grid-2" style="gap: var(--space-6);">
                 <div>
                   <div style="font-size: 0.8125rem; font-weight: 600; margin-bottom: 8px;">Continuous Slider</div>
                   <div id="slider-slot-continuous"></div>

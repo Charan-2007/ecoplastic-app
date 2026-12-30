@@ -13,8 +13,8 @@
   <!-- Top Navigation Bar -->
   <header id="main-header" class="header"></header>
 
-  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-height) - 40px); padding: var(--space-4);">
-    <div class="card" style="width: 100%; max-width: 480px; padding: var(--space-8);">
+  <div class="main-wrapper" style="display: flex; align-items: center; justify-content: center; min-height: calc(100dvh - var(--header-height) - 40px); padding: var(--space-4);">
+    <div class="card" style="width: 100%; max-width: 480px; padding: clamp(1.25rem, 5vw, 2rem);">
       <div style="margin-bottom: var(--space-6); text-align: center;">
         <span class="material-stamp" style="margin-bottom: var(--space-2);"><i class="fa-solid fa-id-badge"></i> Profile Onboarding</span>
         <h2 style="font-size: 1.5rem; margin-top: var(--space-2); margin-bottom: var(--space-1);">Choose Your Unique Username</h2>
@@ -22,12 +22,12 @@
       </div>
 
       <!-- User Account Info Pill -->
-      <div id="account-info-pill" style="display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-hairline); border-radius: 12px; padding: 10px 14px; margin-bottom: var(--space-5); font-size: 13px;">
-        <div style="display: flex; align-items: center; gap: 9px; overflow: hidden;">
+      <div id="account-info-pill" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-hairline); border-radius: 12px; padding: 10px 14px; margin-bottom: var(--space-5); font-size: 13px;">
+        <div style="display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 160px;">
           <i class="fa-solid fa-circle-user" style="font-size: 18px; color: var(--accent); flex-shrink: 0;"></i>
           <span id="active-email-display" style="color: var(--text-main); font-weight: 500; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">Loading account...</span>
         </div>
-        <span class="badge badge-success" style="font-size: 11px; text-transform: uppercase;">Authenticated</span>
+        <span class="badge badge-success" style="font-size: 11px; text-transform: uppercase; flex-shrink: 0;">Authenticated</span>
       </div>
 
       <!-- Auth Error Notification Area -->
@@ -80,7 +80,7 @@
               autocomplete="new-password" 
               style="padding-right: 42px;"
             >
-            <button type="button" id="btn-toggle-password" aria-label="Show password" title="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: color 0.15s ease;">
+            <button type="button" id="btn-toggle-password" aria-label="Show password" title="Show password" style="position: absolute; right: 2px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: color 0.15s ease;">
               <i class="fa-solid fa-eye" id="password-eye-icon"></i>
             </button>
           </div>
@@ -99,7 +99,7 @@
       <!-- Account Switcher / Sign-Out Link -->
       <div style="margin-top: var(--space-6); text-align: center; font-size: 0.875rem; border-top: 1px solid var(--border-hairline); padding-top: var(--space-4);">
         <span class="text-muted">Signed into the wrong account?</span> 
-        <button type="button" id="btn-switch-account" style="background: transparent; border: none; color: var(--accent); font-weight: 500; cursor: pointer; font-family: var(--font-body); margin-left: 4px; text-decoration: underline;">
+        <button type="button" id="btn-switch-account" style="background: transparent; border: none; color: var(--accent); font-weight: 500; cursor: pointer; font-family: var(--font-body); margin-left: 4px; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px;">
           Log Out
         </button>
       </div>

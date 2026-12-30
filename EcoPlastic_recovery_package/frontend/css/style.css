@@ -170,21 +170,18 @@ body {
   color: var(--text-primary);
   line-height: 1.5;
   min-height: 100vh;
+  min-height: 100dvh;
+  min-height: 100dvh;
   position: relative;
   overflow-x: hidden;
-  /* Multi-layered environmental light backdrop for true glass refraction */
-  background-image: 
-    radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.09) 0%, transparent 45%),
-    radial-gradient(circle at 82% 18%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 50% 75%, rgba(16, 185, 129, 0.05) 0%, transparent 55%);
-  background-attachment: fixed;
+  /* Subtle ambient backdrop */
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(5, 150, 105, 0.06) 0%, transparent 70%);
 }
 
 body.dark-theme {
-  background-image: 
-    radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 82% 18%, rgba(6, 182, 212, 0.09) 0%, transparent 50%),
-    radial-gradient(circle at 50% 75%, rgba(16, 185, 129, 0.06) 0%, transparent 55%);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
 }
 
 /* Apple-style Sleek Dark Glass Scrollbars */
@@ -228,6 +225,8 @@ body.dark-theme {
   padding-left: var(--space-4);
   padding-right: var(--space-4);
   min-height: 100vh;
+  min-height: 100dvh;
+  min-height: 100dvh;
   box-sizing: border-box;
 }
 
@@ -283,31 +282,39 @@ a:hover {
 
 #main-header {
   position: fixed;
-  top: 14px;
+  top: 16px;
   left: 0;
   right: 0;
   margin: 0 auto;
   width: calc(100% - 32px);
   max-width: 1200px;
   z-index: 1000;
+  transform: translateZ(0);
+  will-change: transform;
   transition: transform var(--duration-normal) var(--ease-apple);
 }
 
 .navbar {
   height: var(--header-height);
   background-color: var(--lg-glass);
-  -webkit-backdrop-filter: blur(var(--lg-blur, 16px)) saturate(1.8);
-  backdrop-filter: blur(var(--lg-blur, 16px)) saturate(1.8);
-  border: 0.5px solid var(--lg-edge);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  border: 1px solid var(--border-hairline);
   border-radius: 20px;
-  box-shadow: 
-    0 4px 20px -2px var(--lg-drop),
-    inset 0 0.5px 0 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 16px -2px var(--lg-drop);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-6);
   position: relative;
+}
+
+.theme-toggle-btn {
+  color: var(--text-primary) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .brand-logo {
@@ -1073,6 +1080,8 @@ a:hover {
     justify-content: center;
     background: transparent;
     pointer-events: none;
+    transform: translateZ(0);
+    will-change: transform;
   }
 
   .mobile-nav > * {
@@ -1080,21 +1089,25 @@ a:hover {
   }
 
   .mobile-nav .lg-tab-bar {
-    width: 100%;
-    max-width: 440px;
-    justify-content: space-around;
-    --lg-tab-width: calc((100% - 8px) / 5);
+    width: fit-content !important;
+    max-width: calc(100vw - 24px);
+    margin: 0 auto;
+    --lg-tab-width: 72px;
     --lg-tab-height: 48px;
-    --lg-lens-grow-x: 10px;
-    --lg-lens-grow-y: 6px;
+    --lg-lens-grow-x: 4px;
+    --lg-lens-grow-y: 3px;
     --lg-tab-inset: 3px;
-    --lg-tab-selected: var(--text-primary);
+    --lg-tab-selected: #FFFFFF;
     height: 54px;
     border-radius: 27px;
-    box-shadow: 0 8px 32px 0 var(--lg-drop), inset 0 0.5px 0 0 rgba(255, 255, 255, 0.45);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22), inset 0 0.5px 0 0 rgba(255, 255, 255, 0.35);
   }
 
   .mobile-nav .lg-tab-bar :is(.lg-tab, .lg-tab-copy) {
+    width: var(--lg-tab-width) !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 2px !important;
     flex-direction: column !important;
     gap: 2px !important;
     font-size: 10.5px !important;
@@ -1115,25 +1128,53 @@ a:hover {
    Glisse Liquid Glass Components (Cards, Buttons, Inputs, Tables)
    ========================================================================== */
 
-/* Glass Cards & Panels */
+/* Glass Cards & Panels (GPU-light surface for 60fps scrolling) */
 .card, .glass-card, .admin-stat-card, .stat-card {
-  background-color: var(--lg-glass);
-  -webkit-backdrop-filter: blur(var(--lg-blur, 16px)) saturate(1.6);
-  backdrop-filter: blur(var(--lg-blur, 16px)) saturate(1.6);
-  border: 0.5px solid var(--lg-edge);
+  background-color: var(--surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-card);
   padding: var(--space-6);
   position: relative;
-  box-shadow: 
-    0 4px 24px -2px var(--lg-drop),
-    inset 0 0.5px 0 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 2px 12px -2px var(--lg-drop);
   transition: transform var(--duration-fast) var(--ease-apple), box-shadow var(--duration-fast) var(--ease-apple);
 }
 
 .card:hover, .glass-card:hover {
-  box-shadow: 
-    0 8px 30px -4px var(--lg-drop),
-    inset 0 0.5px 0 0 rgba(255, 255, 255, 0.5);
+  box-shadow: 0 6px 20px -4px var(--lg-drop);
+}
+
+/* KPI Stat Cards */
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.stat-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.stat-icon {
+  color: var(--accent);
+  font-size: 0.9375rem;
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+.stat-number {
+  font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.stat-subtext {
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 
 /* Apple Liquid Glass Buttons */
@@ -1222,11 +1263,12 @@ a:hover {
   border-radius: 24px;
 }
 
-/* Glass Inputs */
+/* Glass Inputs (8pt grid) */
 .form-group {
   margin-bottom: var(--space-4);
 }
 
+.form-group label,
 .form-label {
   display: block;
   font-size: 0.8125rem;
@@ -1237,19 +1279,16 @@ a:hover {
 
 .form-control {
   width: 100%;
-  height: 42px;
-  padding: 0 16px;
+  height: 44px;
+  padding: 0 var(--space-4);
   font-family: var(--font-body);
   font-size: 0.875rem;
   color: var(--text-primary);
-  background-color: var(--lg-glass);
-  -webkit-backdrop-filter: blur(var(--lg-blur, 10px));
-  backdrop-filter: blur(var(--lg-blur, 10px));
-  border: 0.5px solid var(--lg-edge);
-  border-radius: 12px;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
   outline: none;
-  box-shadow: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.35);
-  transition: all var(--duration-fast) var(--ease-apple);
+  transition: border-color var(--duration-fast) var(--ease-apple), box-shadow var(--duration-fast) var(--ease-apple);
 }
 
 textarea.form-control {
@@ -1425,8 +1464,9 @@ tr:hover td {
 .modal, .modal-overlay {
   position: fixed !important;
   inset: 0 !important;
-  width: 100vw !important;
+  width: 100% !important;
   height: 100vh !important;
+  height: 100dvh !important;
   background: rgba(0, 0, 0, 0.65) !important;
   -webkit-backdrop-filter: blur(12px) saturate(1.4) !important;
   backdrop-filter: blur(12px) saturate(1.4) !important;
@@ -1530,14 +1570,101 @@ tr:hover td {
 .grid-2 { grid-template-columns: repeat(2, 1fr); }
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid > *, .grid-2 > *, .grid-3 > *, .grid-4 > *, .admin-layout > * { min-width: 0; }
+
+.hero-split {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--space-8);
+  align-items: center;
+}
+.hero-split > * {
+  min-width: 0;
+}
 
 @media (max-width: 992px) {
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: repeat(1, 1fr); }
+  .hero-split {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
 }
 
 @media (max-width: 576px) {
   .grid-2, .grid-4 { grid-template-columns: 1fr; }
+}
+
+/* Mobile Touch Target Ergonomics (>= 44px) */
+@media (max-width: 768px) {
+  .navbar .lg-button,
+  .navbar button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .btn,
+  .btn-sm,
+  .lg-button,
+  .form-control,
+  select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  .subnav-tab-btn,
+  .tab-btn,
+  .history-tab-btn,
+  .segment-item,
+  .preset-chip,
+  .modal-close-btn,
+  .modal-close,
+  .toast-close {
+    min-height: 44px !important;
+  }
+
+  .lg-button,
+  .tracker-qty-btn,
+  .modal-close-btn,
+  .modal-close,
+  .toast-close {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .lg-search,
+  .lg-input,
+  .lg-slider,
+  .lg-slider input {
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .lg-search input,
+  .lg-input input {
+    min-height: 44px !important;
+  }
+
+  .lg-segmented {
+    width: fit-content !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    --lg-tab-height: 44px !important;
+    --lg-tab-width: 110px !important;
+  }
+
+  .lg-segmented :is(.lg-tab, .lg-tab-copy) {
+    font-size: clamp(0.65rem, 2.9vw, 0.8125rem) !important;
+    letter-spacing: -0.01em;
+    padding: 0 4px !important;
+    white-space: nowrap !important;
+  }
+
+  .lg-switch {
+    min-height: 44px !important;
+    min-width: 60px !important;
+    padding-top: 9px !important;
+    padding-bottom: 9px !important;
+    background-clip: content-box !important;
+  }
 }
 
 /* ==========================================================================

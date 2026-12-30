@@ -26880,6 +26880,36 @@
       }
     ];
     const pointsVal = user?.residentProfile?.points || 0;
+    const isAuthPage = currentPath.includes("login.html") || currentPath.includes("signup.html");
+    const [isDark, setIsDark] = (0, import_react2.useState)(() => document.body.classList.contains("dark-theme"));
+    (0, import_react2.useEffect)(() => {
+      const syncTheme = () => setIsDark(document.body.classList.contains("dark-theme"));
+      window.addEventListener("ecoplastic-settings-change", syncTheme);
+      return () => window.removeEventListener("ecoplastic-settings-change", syncTheme);
+    }, []);
+    const brandLeafSvg = import_react2.default.createElement(
+      "svg",
+      { viewBox: "0 0 24 24", width: "18", height: "18", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+      import_react2.default.createElement("path", { d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" }),
+      import_react2.default.createElement("path", { d: "M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" })
+    );
+    const themeSvg = isDark ? import_react2.default.createElement(
+      "svg",
+      { viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+      import_react2.default.createElement("circle", { cx: "12", cy: "12", r: "4" }),
+      import_react2.default.createElement("path", { d: "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" })
+    ) : import_react2.default.createElement(
+      "svg",
+      { viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+      import_react2.default.createElement("path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" })
+    );
+    const dotsSvg = import_react2.default.createElement(
+      "svg",
+      { viewBox: "0 0 24 24", width: "16", height: "16", fill: "currentColor", "aria-hidden": "true" },
+      import_react2.default.createElement("circle", { cx: "12", cy: "5", r: "1.75" }),
+      import_react2.default.createElement("circle", { cx: "12", cy: "12", r: "1.75" }),
+      import_react2.default.createElement("circle", { cx: "12", cy: "19", r: "1.75" })
+    );
     return import_react2.default.createElement(
       "div",
       {
@@ -26889,7 +26919,6 @@
           alignItems: "center",
           justifyContent: "space-between",
           width: "100%",
-          padding: "0 16px",
           position: "relative"
         }
       },
@@ -26903,7 +26932,7 @@
           },
           style: { cursor: "pointer", display: "flex", alignItems: "center", gap: "8px" }
         },
-        import_react2.default.createElement("div", { className: "brand-icon" }, import_react2.default.createElement("i", { className: "fa-solid fa-leaf" })),
+        import_react2.default.createElement("div", { className: "brand-icon" }, brandLeafSvg),
         import_react2.default.createElement("span", { className: "brand-text" }, "EcoPlastic")
       ),
       // Center: Top Center Glass Navigation Bar
@@ -26912,7 +26941,7 @@
         { className: "nav-links-center" },
         import_react2.default.createElement(TopNavGlass, { tabs, activeValue })
       ),
-      // Right: Actions (Points pill, Quick Menu, Theme Button)
+      // Right: Actions (Points pill, Theme Toggle, Quick Menu, Sign In)
       import_react2.default.createElement(
         "div",
         { className: "nav-actions", style: { display: "flex", alignItems: "center", gap: "8px" } },
@@ -26934,20 +26963,34 @@
           import_react2.default.createElement("i", { className: "fa-solid fa-coins", style: { color: "#F59E0B" } }),
           `${pointsVal.toLocaleString()} pts`
         ),
+        import_react2.default.createElement(
+          Button,
+          {
+            className: "theme-toggle-btn",
+            "aria-label": isDark ? "Switch to Light Mode" : "Switch to Dark Mode",
+            title: isDark ? "Switch to Light Mode" : "Switch to Dark Mode",
+            onClick: () => {
+              const next = document.body.classList.contains("dark-theme") ? "light" : "dark";
+              settingsManager.set("appearance", next);
+            },
+            style: { width: "40px", height: "40px", padding: 0, borderRadius: "50%" }
+          },
+          themeSvg
+        ),
         import_react2.default.createElement(Menu, {
           "aria-label": "User & Appearance Menu",
           align: "end",
-          icon: import_react2.default.createElement("i", { className: "fa-solid fa-ellipsis-vertical" }),
+          icon: dotsSvg,
           items: menuItems
         }),
-        !user && import_react2.default.createElement(
+        !user && !isAuthPage && import_react2.default.createElement(
           Button,
           {
             variant: "filled",
             onClick: () => {
               window.location.href = "/login.html";
             },
-            style: { height: "34px", fontSize: "13px", padding: "0 14px" }
+            style: { height: "36px", fontSize: "13px", padding: "0 16px" }
           },
           "Sign In"
         )
@@ -27021,7 +27064,9 @@
             }
           }
         },
-        style: { width: "100%", justifyContent: "space-around" }
+        style: {
+          "--tab-count": tabs.length
+        }
       })
     );
   }
@@ -27051,8 +27096,8 @@
   function RoleSegmentedControl({ onRoleChange }) {
     const items = [
       { value: "resident", label: "Resident" },
-      { value: "partner", label: "Depot Partner" },
-      { value: "business", label: "Corporate Sponsor" }
+      { value: "partner", label: "Partner" },
+      { value: "business", label: "Sponsor" }
     ];
     return import_react2.default.createElement(SegmentedControl, {
       defaultValue: "resident",
